@@ -17,7 +17,7 @@ func _initialize() -> void:
 
 
 func _process(_delta: float) -> bool:
-	DirAccess.remove_absolute(FILE)
+	for ext in ["", ".bak", ".tmp"]: DirAccess.remove_absolute(FILE + ext)
 
 	# Jugador nuevo: cuenta partidas y lo guarda
 	var p := Progress.new()
@@ -39,7 +39,7 @@ func _process(_delta: float) -> bool:
 	veteran.path = FILE
 	veteran.load_file()
 	assert(veteran.matches >= Progress.BOT_EASY_MATCHES, "guardado antiguo = veterano")
-	DirAccess.remove_absolute(FILE)
+	for ext in ["", ".bak", ".tmp"]: DirAccess.remove_absolute(FILE + ext)
 
 	# El bot genera elixir al 70 % mientras dura la ayuda
 	m.started = true

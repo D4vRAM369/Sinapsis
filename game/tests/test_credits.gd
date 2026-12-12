@@ -19,18 +19,42 @@ func _process(_delta: float) -> bool:
 		assert(open != null, "el menú tiene botón de créditos")
 		open.pressed.emit()
 		assert(not box.visible, "los créditos tapan el menú")
+		return false
+	if frame == 3:   # deja que el contenedor coloque el texto
 		var text: Label = arena.start_panel.find_child("CreditsText", true, false)
 		assert(text != null, "hay texto de créditos")
+		var flat := flat(text.text)
 		assert("GPL-3.0" in text.text and "todos los derechos reservados" in text.text, "licencias del juego")
-		assert("Godot Engine" in text.text and Engine.get_license_text() in text.text, "licencia de Godot completa")
+		assert("Godot Engine" in text.text and flat(Engine.get_license_text()) in flat, "licencia de Godot completa")
 		assert("FreeType" in text.text, "componentes de terceros de Godot")
 		for name in Engine.get_license_info():
-			assert(Engine.get_license_info()[name] in text.text, "falta la licencia " + name)
+			assert(flat(Engine.get_license_info()[name]) in flat, "falta la licencia " + name)
+		# Las licencias vienen cortadas a 80 columnas: en pantalla, cada párrafo debe fluir entero.
+		assert(not ("obtaining a copy\nof this" in text.text), "párrafos sin saltos de línea a mitad de frase")
+		var scroll: ScrollContainer = text.get_parent().get_parent()
+		var bar := scroll.get_v_scroll_bar()
+		assert(text.get_global_rect().end.x + 12 <= bar.get_global_rect().position.x, "aire entre el texto y la barra")
+		assert(text.get_global_rect().position.x - arena.start_panel.get_global_rect().position.x >= 48, "margen izquierdo como el resto del menú")
 		var back: Button = arena.start_panel.find_child("CreditsBack", true, false)
 		back.pressed.emit()
 		assert(box.visible, "volver enseña el menú")
+		# Recorte de cámara simulado de 152 píxeles: el botón queda por debajo.
+		arena.start_panel.add_child(arena.credits_page(func(): pass, 152))
+		return false
+	if frame == 6:
+		var back: Button = arena.start_panel.find_child("CreditsBack", true, false)
+		var y: float = back.get_global_transform_with_canvas().origin.y
+		assert(y * root.get_stretch_transform().get_scale().y >= 152, "volver queda por debajo de la cámara")
+		back.pressed.emit()
+		return false
+	if frame < 8:
 		return false
 	assert(arena.start_panel.find_child("Credits", true, false) == null, "la página de créditos se cierra")
 	print("OK: créditos con licencias del juego, de Godot y de sus componentes; se abren y se cierran")
 	quit()
 	return true
+
+
+func flat(s: String) -> String:
+	var r := RegEx.create_from_string("\\s+")
+	return r.sub(s, " ", true).strip_edges()

@@ -80,6 +80,12 @@ var reward := 0                  # monedas ganadas en esta partida
 var tutorial := -1               # paso de la primera partida guiada (TUTORIAL); -1 = sin tutorial
 var tutorial_enabled := not ephemeral
 var tutorial_hint_time := 0.0    # los avisos durante el combate dejan libre el mapa tras cinco segundos
+var sound_tip_time := 0.0        # aviso de los controles de sonido, tras el primer aviso de combate
+var sound_tip_shown := false
+var sound_bar: HBoxContainer
+var mute_button: Button
+var music_button: Button
+var volume_slider: HSlider
 var selected := -1               # hueco de la mano seleccionado
 var result := ""                 # "" en juego · "win" · "lose" · "draw"
 var projectiles: Array = []      # {team, data, target, from, pos, last, t, dur, trail}
@@ -169,24 +175,19 @@ func save_deck() -> void:
 	if deck_path == "":
 		return
 	var cfg := ConfigFile.new()
+	cfg.set_value("guardado", "formato", Progress.FORMAT)
 	cfg.set_value("mazo", "cartas", deck)
-	cfg.save(deck_path)
+	Progress.write_safely(cfg, deck_path)
 
 
 # Un guardado ausente, roto o de otra versión del juego se ignora: queda el mazo que había.
 func load_deck() -> void:
-	var cfg := ConfigFile.new()
-	if cfg.load(deck_path) != OK:
+	var cfg := Progress.read_safely(deck_path)
+	if cfg == null:
 		return
 	var saved = cfg.get_value("mazo", "cartas", [])
-	if not saved is Array or saved.size() < Cards.DECK_SIZE or saved.size() > Cards.LIST.size():
-		return
-	var seen := {}
-	for i in saved:
-		if not i is int or i < 0 or i >= Cards.LIST.size() or seen.has(i):
-			return
-		seen[i] = true
-	deck.assign(saved)   # assign y no "=": la colección comparte este mismo array
+	if Progress.valid_deck(saved):
+		deck.assign(saved)   # assign y no "=": la colección comparte este mismo array
 
 
 func _add_tower(team: int, pos: Vector2, radius: float, hp: float, damage: float, kind: String, label: String) -> void:
@@ -787,6 +788,7 @@ func _draw_card(font: Font, card: Dictionary, r: Rect2, is_selected: bool, level
 func _step_tutorial(delta: float) -> void:
 	var previous := tutorial
 	tutorial_hint_time = maxf(tutorial_hint_time - delta, 0.0)
+	sound_tip_time = maxf(sound_tip_time - delta, 0.0)
 	match tutorial:
 		0:
 			if selected >= 0:
@@ -799,6 +801,9 @@ func _step_tutorial(delta: float) -> void:
 		2:
 			if gate_of(1).hp <= 0:
 				tutorial = 3
+			elif tutorial_hint_time <= 0.0 and not sound_tip_shown:
+				sound_tip_shown = true
+				sound_tip_time = 6.0
 		3:
 			if crowns(0) >= 1:
 				_end_tutorial()
@@ -814,6 +819,9 @@ func _end_tutorial() -> void:
 
 # Lo llama fx_layer: marco que late sobre lo que hay que tocar y cartel con la instrucción.
 func draw_tutorial(on: CanvasItem) -> void:
+	if tutorial == 2 and sound_tip_time > 0.0:
+		_draw_sound_tip(on)
+		return
 	if tutorial >= 2 and tutorial_hint_time <= 0.0:
 		return
 	var opacity := minf(tutorial_hint_time, 1.0) if tutorial >= 2 else 1.0
@@ -906,9 +914,11 @@ func _build_controls() -> void:
 	add_child(layer)
 	get_viewport().size_changed.connect(fit_screen)
 	var bar := HBoxContainer.new()
+	sound_bar = bar
 	bar.position = Vector2(210, 1060)
 	layer.add_child(bar)
 	var mute := Button.new()
+	mute_button = mute
 	mute.name = "SoundMute"
 	mute.toggle_mode = true
 	mute.tooltip_text = "Activar o silenciar efectos de sonido"
@@ -923,15 +933,23 @@ func _build_controls() -> void:
 	mute.set_pressed_no_signal(progress.sound_muted)
 	on_mute.call(progress.sound_muted)   # aplica lo guardado (D-043)
 	var volume := HSlider.new()
+	volume_slider = volume
+	volume.name = "SoundVolume"
 	volume.min_value = 0
 	volume.max_value = 1
 	volume.step = 0.05
-	volume.value = sound.volume
+	sound.set_volume(progress.volume)
+	volume.value = progress.volume
 	volume.custom_minimum_size = Vector2(110, 34)
 	volume.tooltip_text = "Volumen de efectos"
 	bar.add_child(volume)
-	volume.value_changed.connect(sound.set_volume)
+	volume.value_changed.connect(func(value: float) -> void:
+		sound.set_volume(value)
+		if progress.volume != value:
+			progress.volume = value
+			progress.save())
 	var music := Button.new()
+	music_button = music
 	music.name = "MusicToggle"
 	music.text = "Música"
 	music.toggle_mode = true
@@ -948,10 +966,12 @@ func _build_controls() -> void:
 	on_music.call(not progress.music_on)
 	lan_leave = Button.new()
 	lan_leave.text = "Salir de sala"
-	lan_leave.position = Vector2(16, 1055)
+	lan_leave.position = Vector2(16, 1050)
 	lan_leave.custom_minimum_size = Vector2(180, 38)
 	lan_leave.add_theme_font_size_override("font_size", 22)
 	layer.add_child(lan_leave)
+	bar.position.y = 1088 - bar.get_combined_minimum_size().y   # encima de la barra de elixir (y = 1090)
+	lan_leave.position.y = 1088 - lan_leave.get_combined_minimum_size().y
 	lan_leave.hide()
 	lan_leave.pressed.connect(_leave_lan)
 	if started:
@@ -1054,6 +1074,19 @@ func _build_controls() -> void:
 	wifi.pressed.connect(func():
 		start_panel.hide()
 		lan_lobby.show())
+	var backup_open := Button.new()
+	backup_open.name = "BackupOpen"
+	backup_open.text = "Copia de seguridad"
+	backup_open.flat = true
+	backup_open.add_theme_font_size_override("font_size", 22)
+	box.add_child(backup_open)
+	backup_open.pressed.connect(func():
+		box.hide()
+		start_panel.add_child(backup_page(func():
+			refresh.call()
+			box.show()
+			backup_open.grab_focus()))
+		sound.play_event("select"))
 	var credits_open := Button.new()
 	credits_open.name = "CreditsOpen"
 	credits_open.text = "Créditos y licencias"
@@ -1069,13 +1102,106 @@ func _build_controls() -> void:
 		sound.play_event("select"))
 
 
+# Aviso del tutorial sobre los controles de sonido: marco que late alrededor y cartel encima.
+const SOUND_TIP := "Abajo tienes el sonido: «Silenciar» quita los efectos, la barra baja su volumen y «Música» la enciende o la apaga."
+
+
+func _draw_sound_tip(on: CanvasItem) -> void:
+	var opacity := minf(sound_tip_time, 1.0)
+	var glow := Color(1, 0.9, 0.25, (0.55 + 0.45 * sin(_anim_t * 5.0)) * opacity)
+	on.draw_rect(Rect2(sound_bar.position, sound_bar.size).grow(6), glow, false, 4.0)
+	var box := Rect2(20, 860, 680, 140)
+	on.draw_rect(box, Color(0.05, 0.02, 0.12, 0.9 * opacity))
+	on.draw_rect(box, Color(1, 0.894, 0.251, opacity), false, 2.0)
+	on.draw_multiline_string(ThemeDB.fallback_font, Vector2(30, 900), SOUND_TIP, HORIZONTAL_ALIGNMENT_CENTER, 660, 26, -1, Color(1, 1, 1, opacity))
+
+
+# Copia de seguridad (D-053): el progreso como un código de texto. Sirve para pasarlo a otro
+# móvil, a la Web, a otra versión de la app o para recuperarlo tras reinstalar.
+func backup_page(on_close: Callable, safe_top: int = -1) -> Control:
+	if safe_top < 0:
+		safe_top = DisplayServer.get_display_safe_area().position.y if OS.has_feature("android") else 0
+	var page := VBoxContainer.new()
+	page.name = "Backup"
+	page.add_theme_constant_override("separation", 20)
+	var top := Control.new()
+	top.custom_minimum_size.y = 24 + ceilf(safe_top / get_viewport().get_stretch_transform().get_scale().y)
+	page.add_child(top)
+	var back := Button.new()
+	back.name = "BackupBack"
+	back.text = "Volver al inicio"
+	back.custom_minimum_size.y = 72
+	back.add_theme_font_size_override("font_size", 28)
+	page.add_child(back)
+	var title := Label.new()
+	title.text = "COPIA DE SEGURIDAD"
+	title.add_theme_font_size_override("font_size", 34)
+	title.add_theme_color_override("font_color", Color("00f5d4"))
+	page.add_child(title)
+	var info := Label.new()
+	info.text = "Tu progreso (monedas, niveles, mazo y ajustes) cabe en un código. Guárdalo en tus notas o envíatelo; pegándolo aquí lo recuperas en otro móvil, en la Web o tras reinstalar."
+	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	info.add_theme_font_size_override("font_size", 24)
+	page.add_child(info)
+	var export := Button.new()
+	export.name = "BackupExport"
+	export.text = "Copiar mi código"
+	export.custom_minimum_size.y = 80
+	export.add_theme_font_size_override("font_size", 30)
+	page.add_child(export)
+	var field := LineEdit.new()
+	field.name = "BackupCode"
+	field.placeholder_text = "Pega aquí tu código"
+	field.custom_minimum_size.y = 72
+	field.add_theme_font_size_override("font_size", 22)
+	field.select_all_on_focus = true
+	page.add_child(field)
+	var restore := Button.new()
+	restore.name = "BackupImport"
+	restore.text = "Restaurar desde el código"
+	restore.custom_minimum_size.y = 80
+	restore.add_theme_font_size_override("font_size", 30)
+	page.add_child(restore)
+	var status := Label.new()
+	status.name = "BackupStatus"
+	status.text = "Restaurar sustituye el progreso de este dispositivo."
+	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	status.add_theme_font_size_override("font_size", 22)
+	status.add_theme_color_override("font_color", Color("fee440"))
+	page.add_child(status)
+	export.pressed.connect(func():
+		field.text = progress.export_code(deck)
+		DisplayServer.clipboard_set(field.text)
+		status.text = "Código copiado. Si no se ha copiado solo, mantén pulsado el recuadro y cópialo."
+		sound.play_event("select"))
+	restore.pressed.connect(func():
+		var restored = progress.import_code(field.text)
+		if restored == null:
+			status.text = "Ese código no es válido. Cópialo entero: empieza por %s" % Progress.CODE_PREFIX
+			return
+		deck.assign(restored)   # assign: la colección comparte este array
+		save_deck()
+		deal()
+		mute_button.button_pressed = progress.sound_muted
+		music_button.button_pressed = not progress.music_on
+		volume_slider.value = progress.volume
+		status.text = "Progreso restaurado: %d monedas y un mazo de %d cartas." % [progress.coins, deck.size()]
+		sound.play_event("select"))
+	back.pressed.connect(func():
+		page.queue_free()
+		on_close.call()
+		sound.play_event("select"))
+	back.grab_focus.call_deferred()
+	return page
+
+
 # Créditos (D-048). La licencia MIT de Godot y las de sus componentes de terceros deben acompañar
 # a todo juego exportado; Engine las da completas y en sincronía con la versión que se exporta.
 const CREDITS := "SINAPSIS\nCreado por D4vRAM369.\n\nCódigo bajo licencia GPL-3.0. El arte, los sonidos, la música y los personajes tienen todos los derechos reservados.\n\nLas voces, los efectos y la música se han generado con IA (ElevenLabs); las ilustraciones, con ayuda de IA.\n\nCódigo fuente: github.com/D4vRAM369/Sinapsis"
 
 
 func credits_text() -> String:
-	var text := CREDITS + "\n\n— Hecho con Godot Engine —\n\n" + Engine.get_license_text()
+	var text := CREDITS + "\n\n— Hecho con Godot Engine —\n\n" + reflow(Engine.get_license_text())
 	text += "\n\n— Componentes de terceros incluidos en Godot —"
 	for info in Engine.get_copyright_info():
 		text += "\n\n" + info.name
@@ -1083,16 +1209,36 @@ func credits_text() -> String:
 			text += "\n© " + ", ".join(part.copyright) + " · " + part.license
 	var licenses := Engine.get_license_info()
 	for name in licenses:
-		text += "\n\n— Licencia %s —\n\n%s" % [name, licenses[name]]
+		text += "\n\n— Licencia %s —\n\n%s" % [name, reflow(licenses[name])]
 	return text
 
 
-func credits_page(on_close: Callable) -> Control:
+# Las licencias vienen cortadas a ~80 columnas; en un móvil ese corte deja frases partidas.
+# Une cada línea larga con la siguiente si esta continúa la frase.
+# ponytail: heurística por longitud; una lista con líneas largas sin sangría se uniría.
+func reflow(src: String) -> String:
+	var lines := src.split("\n")
+	var out := ""
+	for i in lines.size():
+		out += lines[i]
+		if i == lines.size() - 1:
+			break
+		var next := lines[i + 1]
+		var joins := lines[i].length() >= 50 and next != "" and next[0] != " " and next[0] != "\t" \
+			and not next.begins_with("-") and not next.begins_with("*") and not next.begins_with("(") and not next.begins_with("Copyright")
+		out += " " if joins else "\n"
+	return out
+
+
+# safe_top: píxeles de pantalla tapados arriba (cámara, muesca); -1 = preguntar al sistema.
+func credits_page(on_close: Callable, safe_top: int = -1) -> Control:
+	if safe_top < 0:
+		safe_top = DisplayServer.get_display_safe_area().position.y if OS.has_feature("android") else 0
 	var page := VBoxContainer.new()
 	page.name = "Credits"
 	page.add_theme_constant_override("separation", 16)
 	var top := Control.new()
-	top.custom_minimum_size.y = 24
+	top.custom_minimum_size.y = 24 + ceilf(safe_top / get_viewport().get_stretch_transform().get_scale().y)
 	page.add_child(top)
 	var back := Button.new()
 	back.name = "CreditsBack"
@@ -1105,13 +1251,17 @@ func credits_page(on_close: Callable) -> Control:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.scroll_deadzone = 12   # como la colección: arrastrar con el dedo desplaza, tocar no
 	page.add_child(scroll)
+	var pad := MarginContainer.new()   # aire entre el texto y la barra de desplazamiento
+	pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pad.add_theme_constant_override("margin_right", 20)
+	scroll.add_child(pad)
 	var text := Label.new()
 	text.name = "CreditsText"
 	text.text = credits_text()
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text.add_theme_font_size_override("font_size", 20)
-	scroll.add_child(text)
+	pad.add_child(text)
 	var bottom := Control.new()
 	bottom.custom_minimum_size.y = 24
 	page.add_child(bottom)

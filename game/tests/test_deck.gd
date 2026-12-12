@@ -16,7 +16,7 @@ func _new_arena() -> Node:
 
 
 func _initialize() -> void:
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
+	for ext in ["", ".bak", ".tmp"]: DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE + ext))
 	arena = _new_arena()
 
 
@@ -69,7 +69,7 @@ func _process(_delta: float) -> bool:
 		full.load_deck()
 		assert(full.deck == before, "un guardado inválido se ignora")
 
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
+	for ext in ["", ".bak", ".tmp"]: DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE + ext))
 	print("OK: mazo de 8 a 16 editable, bloqueado por debajo de 8, guardado y validado al cargar")
 	quit()
 	return true

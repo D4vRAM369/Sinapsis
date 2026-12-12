@@ -58,7 +58,11 @@ bash game/tests/run_all.sh
 
 Para exportar y probar la Web con su servidor de salas local, instala las plantillas de exportación de esa misma versión de Godot y usa `bash tools/play_web.sh`. Consulta la [guía de compilación](COMPILAR.md) para Web y Android.
 
-El proyecto Godot vive en `game/`. Las cartas se definen en `game/cards.gd` y la partida se simula en `game/main.gd`. Las voces, los efectos y la música se han generado con IA (ElevenLabs), igual que la portada y las ilustraciones de las cartas.
+El proyecto Godot vive en `game/`. Las cartas se definen en `game/cards.gd` y la partida se simula en `game/main.gd`.
+
+## Cómo se ha hecho
+
+Sinapsis lo diseña y dirige D4vRAM369, que aprende a programar construyéndolo. El código se ha escrito con Claude Code (Anthropic) como asistente de programación. Las ilustraciones de los personajes y la portada se generaron con Gemini y ChatGPT, y las voces, los efectos y la música con ElevenLabs. La idea, los personajes, las reglas y cada decisión de juego son humanas.
 
 ## Licencia
 

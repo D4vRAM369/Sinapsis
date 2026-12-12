@@ -15,7 +15,7 @@ func _arena() -> Node:
 
 
 func _initialize() -> void:
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
+	for ext in ["", ".bak", ".tmp"]: DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE + ext))
 	m = _arena()
 
 
@@ -38,7 +38,15 @@ func _process(_delta: float) -> bool:
 	assert(m.sound.music_active, "y la vuelve a encender")
 
 	var mute: Button = m.find_child("SoundMute", true, false)
+	# La barra de elixir empieza en y = 1090: los controles de sonido y «Salir de sala» quedan encima, sin pisarla.
+	var sound_bar: Control = mute.get_parent()
+	assert(sound_bar.position.y + sound_bar.get_combined_minimum_size().y <= 1088, "el sonido no pisa la barra de elixir")
+	assert(m.lan_leave.position.y + m.lan_leave.get_combined_minimum_size().y <= 1088, "salir de sala no pisa la barra de elixir")
 	assert(mute != null, "el botón de efectos tiene nombre")
+	var vol: HSlider = m.find_child("SoundVolume", true, false)
+	assert(vol != null and is_equal_approx(vol.value, 0.8) and is_equal_approx(m.sound.volume, 0.8), "los efectos empiezan fuertes, no a medias")
+	vol.value = 0.4
+	assert(is_equal_approx(m.sound.volume, 0.4), "el deslizador cambia el volumen")
 	mute.button_pressed = true
 	assert(m.sound.muted, "«Silenciar» silencia los efectos")
 	m.step(0.1)
@@ -52,7 +60,8 @@ func _process(_delta: float) -> bool:
 	var again = _arena()
 	assert(not again.sound.music_on and again.find_child("MusicToggle", true, false).button_pressed, "recuerda «Sin música»")
 	assert(again.sound.muted and again.find_child("SoundMute", true, false).button_pressed, "recuerda «Silenciar»")
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
+	assert(is_equal_approx(again.sound.volume, 0.4) and is_equal_approx(again.find_child("SoundVolume", true, false).value, 0.4), "recuerda el volumen")
+	for ext in ["", ".bak", ".tmp"]: DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE + ext))
 	print("OK: música de batalla en bucle, solo en partida, con botón propio y elección guardada")
 	quit()
 	return true

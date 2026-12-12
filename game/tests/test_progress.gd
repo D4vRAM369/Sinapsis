@@ -17,7 +17,7 @@ func _new_arena() -> Node:
 
 
 func _initialize() -> void:
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
+	for ext in ["", ".bak", ".tmp"]: DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE + ext))
 
 
 func _process(_delta: float) -> bool:
@@ -57,7 +57,7 @@ func _process(_delta: float) -> bool:
 		assert(q.coins == 0 and q.levels.size() == Cards.LIST.size(), "un guardado inválido no rompe nada")
 		for level in q.levels:
 			assert(level >= 1 and level <= Progress.MAX_LEVEL)
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
+	for ext in ["", ".bak", ".tmp"]: DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE + ext))
 
 	# --- En el juego: mejorar desde la ficha, combatir con el nivel y cobrar la partida ---
 	var arena := _new_arena()
@@ -116,7 +116,7 @@ func _process(_delta: float) -> bool:
 	assert(again.progress.coins == 40 and again.progress.levels[0] == 5 and again.progress.defense_level == 2, "monedas y niveles sobreviven a cerrar el juego")
 	assert(again.find_child("Coins", true, false).text == "Monedas: 40")
 
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
+	for ext in ["", ".bak", ".tmp"]: DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE + ext))
 	print("OK: monedas por tiempo y partida, mejoras de cartas y defensas con coste, niveles en combate y guardado validado")
 	quit()
 	return true

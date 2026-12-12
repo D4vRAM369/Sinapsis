@@ -25,6 +25,10 @@ var matches := BOT_EASY_MATCHES   # partidas terminadas; sin guardado nuevo cuen
 var last_tick := 0              # hora (unix) desde la que se cuentan las monedas por tiempo
 var music_on := true            # ajustes del jugador: botón «Música» (D-043)
 var sound_muted := false        # y botón «Silenciar» efectos
+var volume := 0.8               # deslizador de volumen de efectos
+
+const CODE_PREFIX := "SINAPSIS1-"   # copia de seguridad (D-053): prefijo + ConfigFile comprimido en base64
+const FORMAT := 1                   # versión del guardado, para migrarlo si algún día cambia
 
 
 func _init() -> void:
@@ -34,18 +38,22 @@ func _init() -> void:
 
 # Lo leído de disco se valida pieza a pieza: lo que no encaja se queda en su valor inicial.
 func load_file() -> void:
-	var cfg := ConfigFile.new()
 	if path == "":
 		return
-	if cfg.load(path) != OK:
+	var cfg := read_safely(path)
+	if cfg == null:
 		matches = 0   # no hay guardado: jugador nuevo, le toca el bot suave
 		return
+	_apply(cfg)
+
+
+func _apply(cfg: ConfigFile) -> void:
 	var saved_matches = cfg.get_value("progreso", "partidas", BOT_EASY_MATCHES)   # guardado antiguo = veterano
 	if saved_matches is int and saved_matches >= 0:
 		matches = saved_matches
 	var saved_coins = cfg.get_value("progreso", "monedas", 0)
-	if saved_coins is int and saved_coins >= 0:
-		coins = saved_coins
+	if saved_coins is int:
+		coins = maxi(saved_coins, 0)
 	var saved_tick = cfg.get_value("progreso", "ultima_hora", 0)
 	if saved_tick is int and saved_tick > 0:
 		last_tick = saved_tick
@@ -61,17 +69,20 @@ func load_file() -> void:
 	var saved_muted = cfg.get_value("ajustes", "silencio", false)
 	if saved_muted is bool:
 		sound_muted = saved_muted
+	var saved_volume = cfg.get_value("ajustes", "volumen", volume)
+	if saved_volume is float or saved_volume is int:
+		volume = clampf(saved_volume, 0.0, 1.0)
 	var saved_levels = cfg.get_value("progreso", "niveles", [])
 	if saved_levels is Array:
+		# ponytail: niveles por posición en Cards.LIST; añadir cartas al final, nunca reordenar ni borrar.
 		for i in mini(saved_levels.size(), levels.size()):
 			if saved_levels[i] is int:
 				levels[i] = clampi(saved_levels[i], 1, MAX_LEVEL)
 
 
-func save() -> void:
-	if path == "":
-		return
+func _to_cfg() -> ConfigFile:
 	var cfg := ConfigFile.new()
+	cfg.set_value("guardado", "formato", FORMAT)
 	cfg.set_value("progreso", "monedas", coins)
 	cfg.set_value("progreso", "ultima_hora", last_tick)
 	cfg.set_value("progreso", "niveles", levels)
@@ -80,7 +91,78 @@ func save() -> void:
 	cfg.set_value("progreso", "partidas", matches)
 	cfg.set_value("ajustes", "musica", music_on)
 	cfg.set_value("ajustes", "silencio", sound_muted)
-	cfg.save(path)
+	cfg.set_value("ajustes", "volumen", volume)
+	return cfg
+
+
+func save() -> void:
+	if path != "":
+		write_safely(_to_cfg(), path)
+
+
+# Escribe primero en .tmp y lo cambia por el bueno de golpe; el anterior queda en .bak.
+# Si el juego se cierra a mitad, el archivo principal sigue entero (o queda la copia).
+static func write_safely(cfg: ConfigFile, file: String) -> void:
+	cfg.set_value("fin", "completo", true)   # última sección: si falta, el archivo quedó cortado
+	if cfg.save(file + ".tmp") != OK:
+		return
+	if FileAccess.file_exists(file):
+		DirAccess.copy_absolute(ProjectSettings.globalize_path(file), ProjectSettings.globalize_path(file + ".bak"))
+	DirAccess.rename_absolute(ProjectSettings.globalize_path(file + ".tmp"), ProjectSettings.globalize_path(file))
+
+
+# El guardado entero más reciente: el principal o, si está roto, la copia anterior. null si no hay ninguno.
+static func read_safely(file: String) -> ConfigFile:
+	for candidate in [file, file + ".bak"]:
+		var cfg := ConfigFile.new()
+		if cfg.load(candidate) == OK and _complete(cfg):
+			return cfg
+	return null
+
+
+# Los guardados anteriores a D-053 no tienen «formato» ni «fin» y se aceptan tal cual.
+static func _complete(cfg: ConfigFile) -> bool:
+	return not cfg.has_section("guardado") or cfg.get_value("fin", "completo", false) == true
+
+
+static func valid_deck(saved) -> bool:
+	if not saved is Array or saved.size() < Cards.DECK_SIZE or saved.size() > Cards.LIST.size():
+		return false
+	var seen := {}
+	for i in saved:
+		if not i is int or i < 0 or i >= Cards.LIST.size() or seen.has(i):
+			return false
+		seen[i] = true
+	return true
+
+
+# Código de copia de seguridad: progreso, ajustes y mazo en una línea para copiar y pegar.
+func export_code(deck: Array) -> String:
+	var cfg := _to_cfg()
+	cfg.set_value("mazo", "cartas", deck)
+	cfg.set_value("fin", "completo", true)
+	var packed := cfg.encode_to_text().to_utf8_buffer().compress(FileAccess.COMPRESSION_GZIP)
+	return CODE_PREFIX + Marshalls.raw_to_base64(packed)
+
+
+# Restaura un código y lo guarda. Devuelve el mazo, o null si el código no vale (entonces no cambia nada).
+func import_code(code: String):
+	code = code.strip_edges()
+	if not code.begins_with(CODE_PREFIX):
+		return null
+	var packed := Marshalls.base64_to_raw(code.substr(CODE_PREFIX.length()))
+	if packed.is_empty():
+		return null
+	var text := packed.decompress_dynamic(1 << 16, FileAccess.COMPRESSION_GZIP).get_string_from_utf8()
+	var cfg := ConfigFile.new()
+	if text == "" or cfg.parse(text) != OK or not cfg.has_section("guardado") or not _complete(cfg):
+		return null
+	var deck = cfg.get_value("mazo", "cartas", [])
+	if not valid_deck(deck):
+		return null
+	_apply(cfg)
+	save()
+	return deck
 
 
 # Entrega las monedas por el tiempo pasado desde la última vez. Devuelve cuántas.

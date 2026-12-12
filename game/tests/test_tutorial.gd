@@ -17,7 +17,7 @@ func _new_arena() -> Node:
 
 
 func _initialize() -> void:
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
+	for ext in ["", ".bak", ".tmp"]: DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE + ext))
 
 
 func _process(_delta: float) -> bool:
@@ -46,6 +46,11 @@ func _process(_delta: float) -> bool:
 	assert(arena.tutorial_hint_time > 0.0)
 	arena._step_tutorial(1.0)
 	assert(arena.tutorial_hint_time == 0.0 and arena.tutorial == 2, "el aviso se oculta sin esperar a romper la compuerta")
+	assert(arena.sound_tip_time > 0.0, "después, un aviso enseña los controles de sonido")
+	arena._step_tutorial(8.0)
+	assert(arena.sound_tip_time == 0.0 and arena.tutorial == 2, "el aviso de sonido se va solo")
+	arena._step_tutorial(20.0)
+	assert(arena.sound_tip_time == 0.0, "y no vuelve")
 
 	arena.gate_of(1).take_damage(99999)
 	arena.step(0.1)
@@ -66,7 +71,7 @@ func _process(_delta: float) -> bool:
 	second.start_panel.get_child(0).get_child(3).pressed.emit()
 	assert(second.tutorial == -1, "el tutorial no se repite")
 
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
+	for ext in ["", ".bak", ".tmp"]: DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE + ext))
 	var lost := _new_arena()     # perder la primera partida también lo da por visto
 	lost.start_panel.get_child(0).get_child(3).pressed.emit()
 	lost.tutorial = 2
@@ -75,7 +80,7 @@ func _process(_delta: float) -> bool:
 	lost.step(0.1)
 	assert(lost.result == "draw" and lost.tutorial == -1 and lost.progress.tutorial_done)
 
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
+	for ext in ["", ".bak", ".tmp"]: DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE + ext))
 	print("OK: tutorial guiado por acciones, reloj en espera y sin repetición")
 	quit()
 	return true
