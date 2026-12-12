@@ -53,6 +53,8 @@ La versión web de Godot necesita WebGL 2 y el juego no puede habilitarlo por s�
 1. Comprueba que la aceleración gráfica está activada en la configuración del navegador (en Brave, `brave://settings/system`) y reinícialo.
 2. Revisa si WebGL 2 está disponible (en Brave, `brave://gpu`). Si sigue deshabilitado, puede depender del controlador gráfico.
 3. Prueba otro navegador con WebGL 2 o juega en el ordenador con `godot --path game`.
+   
+Navegadores en cuales sí funciona por defecto testados: Firefox, Thorium y Vivaldi.
 
 ---
 
