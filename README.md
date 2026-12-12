@@ -14,7 +14,9 @@
 
 **Sinapsis** es un juego de cartas y estrategia en tiempo real. Construye un mazo con 40 personajes inspirados en moléculas y neurotransmisores, abre paso entre las defensas rivales y conquista sus receptores. Juega contra el bot o reta a alguien con un código de sala.
 
-[Descargar la beta Web o Android en GitHub](../../releases/latest) · [Controles y reglas](#cómo-se-juega) · [Ejecutar desde el código](#desde-el-código)
+> **Idioma:** por ahora el juego solo está en español. Más adelante llegará a otros idiomas.
+
+**[▶ Jugar ahora en el navegador](https://d4vram.itch.io/sinapsis)** · [Descargar la beta Web o Android en GitHub](../../releases/latest) · [Controles y reglas](#cómo-se-juega) · [Ejecutar desde el código](#desde-el-código)
 
 ## Así se ve la beta
 
@@ -36,7 +38,7 @@ En **Ver cartas** puedes consultar habilidades, editar tu mazo y mejorar cartas 
 
 | Plataforma | Cómo empezar |
 | --- | --- |
-| **Navegador** | Descarga el ZIP Web de la beta, descomprímelo y sirve su carpeta por HTTP. Necesitas un navegador con WebGL 2. |
+| **Navegador** | Juega sin instalar nada en [itch.io](https://d4vram.itch.io/sinapsis). También puedes descargar el ZIP Web de la beta, descomprimirlo y servir su carpeta por HTTP. Necesitas un navegador con WebGL 2. |
 | **Android** | Descarga la APK de prueba de la beta e instálala en tu teléfono. |
 | **Escritorio** | Abre el proyecto con Godot siguiendo los pasos de abajo. |
 
