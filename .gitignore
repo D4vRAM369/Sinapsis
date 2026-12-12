@@ -1,0 +1,29 @@
+# Godot
+game/.godot/
+*.tmp
+
+# Exportaciones y binarios
+build/
+*.apk
+*.aab
+*.idsig
+game/android/build/
+
+# Firma y secretos: nunca subir
+*.keystore
+*.jks
+*.p12
+*.pem
+*.key
+keystore.properties
+export_credentials.cfg
+google-services.json
+.env
+.env.*
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/

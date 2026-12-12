@@ -1,0 +1,15 @@
+# Render Blueprint (D-036): relay de salas online en el plan gratuito.
+services:
+  - type: web
+    name: sinapsis-relay
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./relay/Dockerfile
+    dockerContext: .
+    autoDeploy: false
+    buildFilter:
+      paths:
+        - relay/**
+        - game/relay.gd
+        - game/project.godot
