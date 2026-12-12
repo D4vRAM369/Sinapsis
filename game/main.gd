@@ -1054,6 +1054,73 @@ func _build_controls() -> void:
 	wifi.pressed.connect(func():
 		start_panel.hide()
 		lan_lobby.show())
+	var credits_open := Button.new()
+	credits_open.name = "CreditsOpen"
+	credits_open.text = "Créditos y licencias"
+	credits_open.flat = true
+	credits_open.add_theme_font_size_override("font_size", 22)
+	box.add_child(credits_open)
+	credits_open.pressed.connect(func():
+		box.hide()
+		# PanelContainer apila sus hijos a pantalla completa: la página tapa el menú sin recolocarse.
+		start_panel.add_child(credits_page(func():
+			box.show()
+			credits_open.grab_focus()))
+		sound.play_event("select"))
+
+
+# Créditos (D-048). La licencia MIT de Godot y las de sus componentes de terceros deben acompañar
+# a todo juego exportado; Engine las da completas y en sincronía con la versión que se exporta.
+const CREDITS := "SINAPSIS\nCreado por D4vRAM369.\n\nCódigo bajo licencia GPL-3.0. El arte, los sonidos, la música y los personajes tienen todos los derechos reservados.\n\nLas voces, los efectos y la música se han generado con IA (ElevenLabs); las ilustraciones, con ayuda de IA.\n\nCódigo fuente: github.com/D4vRAM369/Sinapsis"
+
+
+func credits_text() -> String:
+	var text := CREDITS + "\n\n— Hecho con Godot Engine —\n\n" + Engine.get_license_text()
+	text += "\n\n— Componentes de terceros incluidos en Godot —"
+	for info in Engine.get_copyright_info():
+		text += "\n\n" + info.name
+		for part in info.parts:
+			text += "\n© " + ", ".join(part.copyright) + " · " + part.license
+	var licenses := Engine.get_license_info()
+	for name in licenses:
+		text += "\n\n— Licencia %s —\n\n%s" % [name, licenses[name]]
+	return text
+
+
+func credits_page(on_close: Callable) -> Control:
+	var page := VBoxContainer.new()
+	page.name = "Credits"
+	page.add_theme_constant_override("separation", 16)
+	var top := Control.new()
+	top.custom_minimum_size.y = 24
+	page.add_child(top)
+	var back := Button.new()
+	back.name = "CreditsBack"
+	back.text = "Volver al inicio"
+	back.custom_minimum_size.y = 72
+	back.add_theme_font_size_override("font_size", 28)
+	page.add_child(back)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.scroll_deadzone = 12   # como la colección: arrastrar con el dedo desplaza, tocar no
+	page.add_child(scroll)
+	var text := Label.new()
+	text.name = "CreditsText"
+	text.text = credits_text()
+	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.add_theme_font_size_override("font_size", 20)
+	scroll.add_child(text)
+	var bottom := Control.new()
+	bottom.custom_minimum_size.y = 24
+	page.add_child(bottom)
+	back.pressed.connect(func():
+		page.queue_free()
+		on_close.call()
+		sound.play_event("select"))
+	back.grab_focus.call_deferred()
+	return page
 
 
 func start_lan_match() -> void:

@@ -60,6 +60,8 @@ Antes de empezar una batalla, pulsa **Ver cartas** en el menú. La colección mu
 
 La vida y el daño se muestran **por unidad**. Recarga y preparación son tiempos distintos: cada golpe necesita ambas fases. La ficha indica el receptor que puede activar la carta; Serpiente no activa ninguno. **Volver a la colección** permite elegir otra carta y **Volver al inicio** regresa al menú. El reloj de cinco minutos solo comienza al pulsar **Jugar**.
 
+**Créditos y licencias**, al pie del menú, muestra la autoría, las licencias del juego y las de Godot y sus componentes.
+
 
 ## Demos visuales
 
