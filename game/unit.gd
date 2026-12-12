@@ -185,7 +185,7 @@ func take_damage(amount: float) -> void:
 	if _shield_t > 0:
 		amount *= 0.65                  # escudo de Endorfium
 	if _bond_t > 0 and is_instance_valid(_bond_src) and _bond_src != self and _bond_src.hp > 0:
-		var half := amount / 2.0        # vínculo de Molly: la mitad la absorbe ella
+		var half := amount / 2.0        # vínculo de Amy: la mitad la absorbe ella
 		_bond_src.hp = maxf(_bond_src.hp - half, 0.0)
 		_bond_src._flash = 0.12
 		amount -= half
@@ -210,7 +210,7 @@ func apply_buff(kind: String, time: float) -> void:
 		_confuse_t = maxf(_confuse_t, time)
 
 
-# Estados de aura que dan los aliados (escudo de Endorfium, vínculo de Molly, prisa de Cafeína,
+# Estados de aura que dan los aliados (escudo de Endorfium, vínculo de Amy, prisa de Cafeína,
 # orden de Acetilcolina, limpieza de Naloxono).
 func apply_status(kind: String, time: float, src: Node2D) -> void:
 	arena.sound.play_event(kind)

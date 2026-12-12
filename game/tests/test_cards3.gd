@@ -39,7 +39,7 @@ func run(m, seconds: float) -> void:
 func _process(_delta: float) -> bool:
 	assert(Cards.LIST.size() >= 24)
 	# R-001 (2026-12-12): nombres retirados por aludir a jerga de drogas o a marcas ajenas.
-	for old in ["Krystal", "Dimetiltriptaminiko", "Ketanima", "Baby Blue"]:
+	for old in ["Krystal", "Molly", "Dimetiltriptaminiko", "Ketanima", "Baby Blue"]:
 		assert(card(old).is_empty(), old + " ya no existe")
 	for name in NEW:
 		var c := card(name)

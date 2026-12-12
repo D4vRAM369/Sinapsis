@@ -90,9 +90,9 @@ func _process(_delta: float) -> bool:
 	run(m, 3.0, func(): slept[0] = slept[0] or att.state == "stunned")
 	_check(slept[0], "las espinas de sueño de Oppiunman duermen al atacante")
 
-	# 6 · Molly: vínculo, el daño se reparte a medias con ella
+	# 6 · Amy: vínculo, el daño se reparte a medias con ella
 	m = scenes[5]
-	var kr = m.spawn_unit(Vector2(360, 700), 0, card("Molly"))
+	var kr = m.spawn_unit(Vector2(360, 700), 0, card("Amy"))
 	kr.speed = 0.0
 	ally = m.spawn_unit(Vector2(420, 700), 0, card("GABA"))
 	ally.speed = 0.0
@@ -101,7 +101,7 @@ func _process(_delta: float) -> bool:
 	var k0: float = kr.hp
 	ally.take_damage(100)
 	_check(ally._bond_t > 0 and absf(a0 - ally.hp - 50.0) < 0.01 and absf(k0 - kr.hp - 50.0) < 0.01,
-		"vínculo de Molly: 50 al aliado y 50 a ella (%s / %s)" % [a0 - ally.hp, k0 - kr.hp])
+		"vínculo de Amy: 50 al aliado y 50 a ella (%s / %s)" % [a0 - ally.hp, k0 - kr.hp])
 
 	# 7 · Catecolaminoso: furia ×1 con vida llena, ×2,35 al 10 %
 	m = scenes[6]

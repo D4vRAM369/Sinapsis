@@ -106,7 +106,7 @@ const LIST := [
 	{"sprite": preload("res://assets/units/oppiunman.png"), "name": "Oppiunman", "fact": "La morfina actúa sobre los receptores opioides, los mismos que usan las endorfinas.", "role": "Tanque de sueño", "description": "Su enorme resistencia le permite absorber presión en primera línea. Quien lo golpea cuerpo a cuerpo recibe un breve aturdimiento.", "family": "opioide", "letter": "O", "color": Color("9d0b3b"), "cost": 6,
 		"hp": 3400.0, "damage": 90.0, "hit": 2.0, "speed": 35.0, "range": 12.0, "radius": 26.0, "count": 1,
 		"style": "yawn", "load": 0.8, "thorns": {"type": "stun", "time": 0.7}},
-	{"sprite": preload("res://assets/units/krystal.png"), "name": "Molly", "fact": "La MDMA hace que las neuronas liberen serotonina.", "role": "Vínculo protector", "description": "Dispara cristales a distancia y enlaza a los aliados cercanos. Los regenera y absorbe parte del daño que reciben mientras el vínculo sigue activo.", "family": "serotonina", "letter": "Mo", "color": Color("a0f0ff"), "cost": 4,
+	{"sprite": preload("res://assets/units/krystal.png"), "name": "Amy", "fact": "La MDMA hace que las neuronas liberen serotonina.", "role": "Vínculo protector", "description": "Dispara cristales a distancia y enlaza a los aliados cercanos. Los regenera y absorbe parte del daño que reciben mientras el vínculo sigue activo.", "family": "serotonina", "letter": "Am", "color": Color("a0f0ff"), "cost": 4,
 		"hp": 700.0, "damage": 45.0, "hit": 1.2, "speed": 65.0, "range": 100.0, "radius": 15.0, "count": 1,
 		"style": "glow", "load": 0.4, "projectile": {"speed": 480.0, "color": Color("a0f0ff"), "size": 6.0, "trail": true},
 		"aura": {"radius": 120.0, "kind": "bond", "time": 0.6, "regen": 12.0}},
