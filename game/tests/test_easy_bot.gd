@@ -1,5 +1,5 @@
 # Test headless: godot --headless --path game --script tests/test_easy_bot.gd --quit-after 300
-# Bot suave al empezar (D-031, opción A): las 3 primeras partidas de un jugador nuevo el
+# Bot suave al empezar: las 3 primeras partidas de un jugador nuevo el
 # bot genera elixir al 70 %. Un guardado anterior a esta regla cuenta como veterano.
 # Usa su propio archivo, nunca el guardado real (user://progreso.cfg).
 extends SceneTree

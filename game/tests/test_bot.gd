@@ -1,4 +1,4 @@
-# Test headless del bot rival (D-016): ataca con elixir alto, defiende amenazas tras su tiempo de
+# Test headless del bot rival: ataca con elixir alto, defiende amenazas tras su tiempo de
 # reacción, solo invoca en su zona, nunca gasta elixir que no tiene y presiona tus defensas.
 extends SceneTree
 

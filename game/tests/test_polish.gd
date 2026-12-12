@@ -1,5 +1,5 @@
 # Test headless: godot --headless --path game --script tests/test_polish.gd --quit-after 300
-# Pulido (D-027): ficha viva (rebote y voz), vibración al jugar y al caer torres, y pantalla
+# Pulido: ficha viva (rebote y voz), vibración al jugar y al caer torres, y pantalla
 # alargada sin franjas negras (campo centrado, menús a pantalla completa, toques bien situados).
 extends SceneTree
 

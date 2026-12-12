@@ -16,13 +16,13 @@ const out = join(dirname(fileURLToPath(import.meta.url)), "..", "build", "web_ch
 mkdirSync(out, { recursive: true });
 const port = 9333;
 const scale = 405 / 720;
-// WEB_H=900 simula un móvil alargado (D-027): el campo queda centrado, los clics se desplazan igual.
+// WEB_H=900 simula un móvil alargado: el campo queda centrado, los clics se desplazan igual.
 const H = +(process.env.WEB_H ?? 720);
 const offY = (H - 720) / 2;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const debug = (path, init) => fetch(`http://127.0.0.1:${port}${path}`, init).then((r) => r.json());
 
-// Un navegador anterior en este puerto respondería en lugar del nuevo sin avisar (E-020).
+// Un navegador anterior en este puerto respondería en lugar del nuevo sin avisar.
 if (await debug("/json/version").catch(() => null)) {
   console.error(`Ya hay un navegador en el puerto ${port}. Ciérralo: pkill -f remote-debugging-port=${port}`);
   process.exit(1);

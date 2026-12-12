@@ -1,5 +1,5 @@
 # Test headless: godot --headless --path game --script tests/test_feedback.gd --quit-after 300
-# Respuesta audiovisual (D-025): voz al salir, golpe a torre rival que sube de tono, caída y
+# Respuesta audiovisual: voz al salir, golpe a torre rival que sube de tono, caída y
 # receptores que suenan distinto según a quién favorecen, entrada con rebote y muerte con "puf".
 extends SceneTree
 

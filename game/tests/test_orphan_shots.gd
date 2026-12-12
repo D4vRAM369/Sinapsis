@@ -1,5 +1,5 @@
 # Test headless: godot --headless --path game --script tests/test_orphan_shots.gd --quit-after 300
-# E-024: un proyectil cuyo objetivo ya se liberó (queue_free entre frames) rompía _step_projectiles
+# un proyectil cuyo objetivo ya se liberó (queue_free entre frames) rompía _step_projectiles
 # con un SCRIPT ERROR al pasar el objeto liberado a apply_hit(target: Node2D). El bucle se cortaba
 # antes del filtro: ningún proyectil se borraba y los nuevos se quedaban quietos donde nacían.
 # Los tests corren muchos step() en un mismo frame, así que queue_free nunca llegaba: aquí se usa free().

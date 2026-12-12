@@ -1,5 +1,5 @@
 # Test headless: godot --headless --path game --script tests/test_tension.gd --quit-after 600
-# Tensión y progreso (D-029): latido que se acelera en el último minuto, tu personaje reacciona
+# Tensión y progreso: latido que se acelera en el último minuto, tu personaje reacciona
 # con su voz cuando cae una defensa, y cada receptor manda un destello hasta el marcador.
 extends SceneTree
 

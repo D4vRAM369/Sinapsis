@@ -168,7 +168,7 @@ func show_card(index: int) -> void:
 	portrait.name = "CardPortrait"
 	body.add_child(portrait)
 	_bounce(portrait)
-	if sound and card.has("sprite"):   # ficha viva (D-027): la carta se presenta con su voz
+	if sound and card.has("sprite"):   # ficha viva: la carta se presenta con su voz
 		sound.play_event("voice", card.sprite.resource_path.get_file().get_basename())
 	var title := _label(card.name, 42, text_color)
 	title.name = "CardName"

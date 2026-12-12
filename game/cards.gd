@@ -1,8 +1,8 @@
-# Datos de las 8 cartas. Añadir o equilibrar una carta = tocar solo este archivo (D-002).
+# Datos de las cartas. Añadir o equilibrar una carta = tocar solo este archivo.
 # Stats provisionales. Unidades: speed px/s · range px más allá del borde · hit s entre golpes.
-# sprite = arte recortado de concept/alineacion_8.png con tools/cut_sprites.py
+# sprite = retrato del personaje en assets/units/
 #
-# Ataque compuesto por piezas, mismo método que usa el género (ver docs D-007):
+# Ataque compuesto por piezas, mismo método que usa el género:
 #   style        animación de ataque (whip, cast, bash, zap, slam, lob, spit, lull)
 #   load         s de preparación antes de que salga el golpe
 #   projectile   {speed, color, size, arc, trail}: si existe, el golpe viaja y persigue
@@ -18,7 +18,7 @@
 #   rage         {max}: ritmo de golpe hasta ×max según la vida perdida
 #   invisible    {after, blink}: no se le puede apuntar tras `after` s sin atacar; salta al objetivo a `blink` px
 #   buff.type también puede ser "confuse": el afectado ataca a sus aliados
-#   family       receptor que puede activar al entrar en la neurona rival (D-013); "" = ninguno
+#   family       receptor que puede activar al entrar en la neurona rival; "" = ninguno
 #   fact         dato científico de la molécula (para mostrar en la colección)
 #   aura.kind    además: haste (aliados se mueven más rápido y pierden la ralentización),
 #                command (aliados golpean más rápido), cleanse (aliados pierden aturdimiento,
@@ -29,7 +29,7 @@
 extends RefCounted
 
 const DECK_SIZE := 8   # mínimo de cartas del mazo del jugador (4 en mano + 4 en cola); el máximo son todas
-const HEAVY_COST := 5  # carta "cara" para la mano garantizada (D-040)
+const HEAVY_COST := 5  # carta "cara" para la mano garantizada
 
 
 # Reparte un mazo ya barajado: 4 a la mano y el resto en cola, sin manos imposibles.
@@ -51,7 +51,7 @@ static func cycle(hand: Array, queue: Array, slot: int) -> void:
 	_keep_next_cheap(hand, queue)
 
 
-# Mano garantizada (D-040): con 3 caras en mano, la siguiente pasa a ser la primera barata de la
+# Mano garantizada: con 3 caras en mano, la siguiente pasa a ser la primera barata de la
 # cola. Se decide antes de jugar para que la vista previa nunca mienta.
 static func _keep_next_cheap(hand: Array, queue: Array) -> void:
 	if queue.is_empty() or LIST[queue[0]].cost < HEAVY_COST:
@@ -89,7 +89,7 @@ const LIST := [
 	{"sprite": preload("res://assets/units/melatonina.png"), "name": "Melatonina", "fact": "La melatonina es la hormona que marca el ritmo del sueño.", "role": "Sueño cercano", "description": "Se acerca al rival y lo deja aturdido con cada golpe. Necesita llegar al cuerpo a cuerpo para interrumpir su avance.", "family": "gaba", "letter": "M", "color": Color("6c7bff"), "cost": 3,
 		"hp": 400.0, "damage": 70.0, "hit": 1.3, "speed": 70.0, "range": 12.0, "radius": 15.0, "count": 1,
 		"style": "lull", "load": 0.55, "buff": {"type": "stun", "time": 1.5}},
-	# --- cartas 9-16 (D-010) ---
+	# --- cartas 9-16 ---
 	{"sprite": preload("res://assets/units/cannabyll.png"), "name": "Cannabyll", "fact": "El cerebro tiene su propio sistema cannabinoide, que participa en el dolor, el apetito y la memoria.", "role": "Aura ralentizadora", "description": "Flota lentamente mientras su aura frena a los enemigos cercanos. Ayuda a que el resto del equipo controle el ritmo del combate.", "family": "cannabinoide", "letter": "C", "color": Color("17c3b2"), "cost": 3,
 		"hp": 900.0, "damage": 50.0, "hit": 1.5, "speed": 45.0, "range": 60.0, "radius": 18.0, "count": 1,
 		"style": "float", "load": 0.6, "aura": {"radius": 110.0, "kind": "slow", "time": 0.6}},
@@ -116,7 +116,7 @@ const LIST := [
 	{"sprite": preload("res://assets/units/dimetiltriptaminiko.png"), "name": "Portalius", "fact": "La DMT es una triptamina presente en muchas plantas.", "role": "Infiltración dimensional", "description": "Se vuelve invisible cuando lleva un tiempo sin atacar y salta junto a su objetivo al acercarse. Su golpe rompe el ocultamiento y vuelve a dejarlo expuesto.", "family": "serotonina", "letter": "Po", "color": Color("7b2cff"), "cost": 3,
 		"hp": 450.0, "damage": 140.0, "hit": 1.3, "speed": 85.0, "range": 12.0, "radius": 15.0, "count": 1,
 		"style": "phase", "load": 0.3, "invisible": {"after": 3.0, "blink": 160.0}},
-	# --- cartas 17-24 (D-024, D-025). Stats provisionales, sin partidas de equilibrio ---
+	# --- cartas 17-24. Stats provisionales, sin partidas de equilibrio ---
 	{"sprite": preload("res://assets/units/ketanima.png"), "name": "Ketya", "fact": "La ketamina bloquea los receptores NMDA del glutamato; en medicina se usa como anestésico.", "role": "Desconexión de defensas", "description": "Flota hacia las defensas rivales e ignora a las unidades. Cada disparo deja la defensa desconectada un momento, sin poder atacar.", "family": "glutamato", "letter": "Kt", "color": Color("a9b0d6"), "cost": 4,
 		"hp": 600.0, "damage": 50.0, "hit": 2.6, "speed": 55.0, "range": 150.0, "radius": 16.0, "count": 1,
 		"style": "float", "load": 0.7, "buildings_only": true, "projectile": {"speed": 260.0, "color": Color("a9b0d6"), "size": 9.0}, "buff": {"type": "stun", "time": 1.2}},
@@ -141,8 +141,7 @@ const LIST := [
 	{"sprite": preload("res://assets/units/baby_blue.png"), "name": "Metaxelerón", "fact": "La metanfetamina es una anfetamina con un grupo metilo más; fuerza a las neuronas a vaciar su dopamina.", "role": "Cuerda pasada de vueltas", "description": "El que más rápido golpea, pero se desgasta solo: pierde vida cada segundo aunque nadie le toque.", "family": "dopamina", "letter": "Mx", "color": Color("89cff0"), "cost": 1,
 		"hp": 500.0, "damage": 55.0, "hit": 0.35, "speed": 120.0, "range": 10.0, "radius": 12.0, "count": 1,
 		"style": "dash", "load": 0.1, "decay": 30.0},
-	# --- cartas 25-40 (D-033). Sprites (D-037): 25-31 de concept/alineacion_tanda_a_25_32_v1.png, Neurotrofina de la v2
-	# (concept/alineacion_tanda_a_25_32.png, rediseñada por R-003), 33-40 de _b_33_40.png.
+	# --- cartas 25-40. Retratos recortados de las láminas de arte del autor ---
 	# ponytail: alineaciones a 1344x756 ampliadas x1,65 (Lanczos) antes de cortar; regenerar en alta si se ven blandas ---
 	{"sprite": preload("res://assets/units/adrenalina.png"), "name": "Adrenalina", "fact": "La adrenalina prepara al organismo en segundos para reaccionar ante un peligro inmediato.", "role": "Chispa de alarma", "description": "Pequeña y rapidísima, se lanza directa al choque por muy poca neuroenergía. Cuanta más vida pierde, más deprisa encadena sus golpes.", "family": "dopamina", "letter": "Ad", "color": Color("ff3b30"), "cost": 1,
 		"hp": 180.0, "damage": 70.0, "hit": 0.8, "speed": 115.0, "range": 10.0, "radius": 11.0, "count": 1,

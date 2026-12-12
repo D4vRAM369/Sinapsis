@@ -1,5 +1,5 @@
 # Receptor de una familia dentro de una neurona. Un personaje rival de la misma familia que llega
-# hasta él se une (desaparece) y lo activa. Tres receptores activados = la neurona dispara (D-013).
+# hasta él se une (desaparece) y lo activa. Tres receptores activados = la neurona dispara.
 extends Node2D
 
 const FAMILY_COLORS := {
@@ -38,7 +38,7 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
-# Arte de concept/escenario/ (D-015): apagado o activado; activado late.
+# Arte del escenario: apagado o activado; activado late.
 func _draw() -> void:
 	var col: Color = FAMILY_COLORS[family]
 	var tex: Texture2D = TEX_ON[family] if bound else TEX_OFF[family]

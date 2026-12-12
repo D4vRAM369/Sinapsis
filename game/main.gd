@@ -37,7 +37,7 @@ const CARD_STEP := 152.0
 const CARD_SIZE := Vector2(140, 140)
 const CARD_Y := 1128.0
 
-# Primera partida guiada (D-023). Cada paso avanza cuando el jugador hace lo que pide.
+# Primera partida guiada. Cada paso avanza cuando el jugador hace lo que pide.
 const TUTORIAL := [
 	"Elige una carta de abajo.\nEl número es su coste de elixir.",
 	"Ahora toca tu mitad del campo para invocarla.",
@@ -64,16 +64,16 @@ var units: Array = []
 var elixir := 5.0
 var time_left := MATCH_TIME
 var in_overtime := false
-var impact := [{}, {}]            # por equipo: sprite de carta → peso en la victoria (D-030, D-041)
+var impact := [{}, {}]            # por equipo: sprite de carta → peso en la victoria
 const RECEPTOR_IMPACT := 100000.0  # activar tu receptor pesa más que cualquier daño a defensas
-var heart_t := 0.0                 # tiempo hasta el siguiente latido del último minuto (D-029)
-const VESICLE_ALPHA := 0.25   # D-032: decorado tenue, no se confunde con chispas de muerte ni proyectiles
-const SCORE_POS := Vector2(675, 1100)   # marcador de receptores, adonde viaja el destello (D-029)
+var heart_t := 0.0                 # tiempo hasta el siguiente latido del último minuto
+const VESICLE_ALPHA := 0.25   # decorado tenue, no se confunde con chispas de muerte ni proyectiles
+const SCORE_POS := Vector2(675, 1100)   # marcador de receptores, adonde viaja el destello
 var hand: Array = []             # índices de Cards.LIST en la mano (4)
 var queue: Array = []            # el resto del mazo; queue[0] es la siguiente
 var deck: Array = range(Cards.DECK_SIZE)   # índices de Cards.LIST que forman el mazo del jugador
 var deck_path := "" if ephemeral else "user://mazo.cfg"
-var progress := Progress.new()   # monedas y niveles de cartas (D-020)
+var progress := Progress.new()   # monedas y niveles de cartas
 var progress_path := "" if ephemeral else "user://progreso.cfg"
 var time_bonus := 0              # monedas por tiempo entregadas al abrir el juego
 var reward := 0                  # monedas ganadas en esta partida
@@ -91,12 +91,12 @@ var result := ""                 # "" en juego · "win" · "lose" · "draw"
 var projectiles: Array = []      # {team, data, target, from, pos, last, t, dur, trail}
 var fx: Array = []               # efectos visuales cortos {kind, pos, to, col, r, t, dur}
 var _anim_t := 0.0               # reloj solo para animar el fondo
-# Vibración (D-027), en ms: corta al jugar, distinta según la torre que cae.
+# Vibración, en ms: corta al jugar, distinta según la torre que cae.
 const BUZZ_PLAY := 25
 const BUZZ_FALL_RIVAL := 60
 const BUZZ_FALL_OWN := 180
 var last_vibration := 0
-# Pantalla más alargada que 720×1280 (D-027): el campo va centrado y el fondo la rellena entera.
+# Pantalla más alargada que 720×1280: el campo va centrado y el fondo la rellena entera.
 const BASE_SIZE := Vector2(720, 1280)
 var screen_off := Vector2.ZERO
 var screen_size := BASE_SIZE
@@ -265,7 +265,7 @@ func step(delta: float) -> void:
 		sound.play_event("countdown")
 
 
-# ---------- Ataques: el golpe se compone con las piezas de la carta (D-007) ----------
+# ---------- Ataques: el golpe se compone con las piezas de la carta ----------
 
 static func _card_id(d: Dictionary) -> String:
 	return d.sprite.resource_path.get_file().get_basename() if d.has("sprite") else d.get("parent", d.get("name", d.get("style", ""))).to_snake_case()
@@ -327,7 +327,7 @@ func apply_hit(d: Dictionary, team: int, target: Node2D, at: Vector2, src: Vecto
 		if v.get("kind") == "enzyme":
 			dmg *= d.get("vs_enzyme", 1.0)
 		var key := _impact_key(d)
-		if v in towers and key != "":   # para la lección del resultado (D-030, D-041)
+		if v in towers and key != "":   # para la lección del resultado
 			impact[team][key] = impact[team].get(key, 0.0) + dmg
 		v.take_damage(dmg)
 		if d.has("buff"):
@@ -369,10 +369,10 @@ func _step_projectiles(delta: float) -> void:
 		var k := minf(p.t / p.dur, 1.0)
 		var arc: float = p.data.projectile.get("arc", 0.0)
 		p.pos = p.from.lerp(p.last, k) + Vector2(0, -arc * 4.0 * k * (1.0 - k))   # parábola
-		p.trail.append(p.pos)   # D-028: todo proyectil deja estela, se lee mejor de dónde viene
+		p.trail.append(p.pos)   # todo proyectil deja estela, se lee mejor de dónde viene
 		if p.trail.size() > 8:
 			p.trail.pop_front()
-		if k >= 1.0:   # E-024: un objetivo liberado no se puede pasar a un parámetro Node2D
+		if k >= 1.0:   # un objetivo liberado no se puede pasar a un parámetro Node2D
 			apply_hit(p.data, p.team, p.target if is_instance_valid(p.target) else null, p.last, p.last, p.mult)
 			if p.data.get("style") == "missile":
 				add_fx("impact", p.last, p.last, p.data.projectile.color, 30, 0.3)
@@ -472,7 +472,7 @@ func bind(u: Node2D, r: Node2D) -> void:
 	if r.bound:
 		return
 	r.bound = true
-	# Escalera hacia la victoria (D-025): cada receptor propio sube; los del rival bajan.
+	# Escalera hacia la victoria: cada receptor propio sube; los del rival bajan.
 	var step: int = clampi(crowns(u.team), 1, 3) - 1
 	if u.team == 0:
 		sound.play_event("receptor", "bien", [1.0, 1.26, 1.5][step])
@@ -493,7 +493,7 @@ const BEAT_SLOW := 1.0    # segundos entre latidos al entrar en el último minut
 const BEAT_FAST := 0.45   # y al final
 
 
-# Último minuto y prórroga (D-029): un latido que se acelera cuanto menos tiempo queda.
+# Último minuto y prórroga: un latido que se acelera cuanto menos tiempo queda.
 func _step_heartbeat(delta: float) -> void:
 	if time_left > 60.0 and not in_overtime:
 		heart_t = 0.0
@@ -505,7 +505,7 @@ func _step_heartbeat(delta: float) -> void:
 		heart_t = lerpf(BEAT_FAST, BEAT_SLOW, k)
 
 
-# Cae una defensa (D-029): tu personaje más cercano reacciona con su voz, grave si es tuya,
+# Cae una defensa: tu personaje más cercano reacciona con su voz, grave si es tuya,
 # aguda si es del rival. ponytail: en LAN el invitado oye al personaje del anfitrión.
 func react_to_fall(tower: Node2D) -> void:
 	var near: Node2D = null
@@ -647,7 +647,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _draw() -> void:
 	var font := ThemeDB.fallback_font
 	draw_rect(Rect2(-screen_off, screen_size), Color("080212"))
-	# Pantallas alargadas (D-027): arriba sigue la neurona rival y abajo el panel de la mano,
+	# Pantallas alargadas: arriba sigue la neurona rival y abajo el panel de la mano,
 	# así el sobrante parece parte del escenario y no una franja.
 	draw_rect(Rect2(-screen_off.x, -screen_off.y, screen_size.x, screen_off.y), Color("2c0c36"))
 	draw_rect(Rect2(-screen_off.x, BASE_SIZE.y, screen_size.x, screen_off.y), Color("1a0b33"))
@@ -669,7 +669,7 @@ func _draw() -> void:
 	_draw_hand(font)
 
 
-# ---------- Arena = sinapsis (D-011) ----------
+# ---------- Arena = sinapsis ----------
 # Arriba la terminal de la neurona rival, abajo la tuya. El río es la hendidura sináptica,
 # los puentes son canales iónicos, las torres son receptores y el rey es el núcleo (tower.gd).
 const TRANSMITTERS := [Color("fee440"), Color("3dffb0"), Color("00bbf9"), Color("ff7b00"), Color("ff4fd8"), Color("6c7bff")]
@@ -700,7 +700,7 @@ func _draw_synapse() -> void:
 					pts.append(Vector2(x, my + off + sin(x * 0.05 + t * 2.0) * 2.0))
 					x += 12.0
 				draw_polyline(pts, col * Color(1, 1, 1, 0.7), 2.0)
-	for x in LANES:   # canal iónico: pasillo de luz entre dos columnas de proteína (arte D-015)
+	for x in LANES:   # canal iónico: pasillo de luz entre dos columnas de proteína
 		draw_rect(Rect2(x - 26, RIVER_Y - RIVER_H / 2 - 18, 52, RIVER_H + 36), Color(0.78, 0.49, 1.0, 0.10 + 0.05 * sin(t * 3)))
 		var csize: Vector2 = CANAL[0].get_size() * (96.0 / CANAL[0].get_height())
 		for side in [0, 1]:
@@ -863,8 +863,8 @@ func draw_result(on: CanvasItem) -> void:
 		on.draw_multiline_string(font, Vector2(56, 890), learn, HORIZONTAL_ALIGNMENT_CENTER, 608, 24, -1, Color.WHITE)
 
 
-# La partida como lección contra el bot: al perder, la carta rival clave (D-030); al ganar, la tuya
-# (D-041); con su dato de ciencia. Las minis cuentan como su carta (mismo sprite).
+# La partida como lección contra el bot: al perder, la carta rival clave; al ganar, la tuya;
+# con su dato de ciencia. Las minis cuentan como su carta (mismo sprite).
 # ponytail: ni en LAN (el invitado no lleva la cuenta) ni en empate.
 func lesson() -> String:
 	if result not in ["win", "lose"] or lan.role != "":
@@ -931,7 +931,7 @@ func _build_controls() -> void:
 			progress.save()
 	mute.toggled.connect(on_mute)
 	mute.set_pressed_no_signal(progress.sound_muted)
-	on_mute.call(progress.sound_muted)   # aplica lo guardado (D-043)
+	on_mute.call(progress.sound_muted)   # aplica lo guardado
 	var volume := HSlider.new()
 	volume_slider = volume
 	volume.name = "SoundVolume"
@@ -1116,7 +1116,7 @@ func _draw_sound_tip(on: CanvasItem) -> void:
 	on.draw_multiline_string(ThemeDB.fallback_font, Vector2(30, 900), SOUND_TIP, HORIZONTAL_ALIGNMENT_CENTER, 660, 26, -1, Color(1, 1, 1, opacity))
 
 
-# Copia de seguridad (D-053): el progreso como un código de texto. Sirve para pasarlo a otro
+# Copia de seguridad: el progreso como un código de texto. Sirve para pasarlo a otro
 # móvil, a la Web, a otra versión de la app o para recuperarlo tras reinstalar.
 func backup_page(on_close: Callable, safe_top: int = -1) -> Control:
 	if safe_top < 0:
@@ -1195,7 +1195,7 @@ func backup_page(on_close: Callable, safe_top: int = -1) -> Control:
 	return page
 
 
-# Créditos (D-048). La licencia MIT de Godot y las de sus componentes de terceros deben acompañar
+# Créditos. La licencia MIT de Godot y las de sus componentes de terceros deben acompañar
 # a todo juego exportado; Engine las da completas y en sincronía con la versión que se exporta.
 const CREDITS := "SINAPSIS\nCreado por D4vRAM369.\n\nCódigo bajo licencia GPL-3.0. El arte, los sonidos, la música y los personajes tienen todos los derechos reservados.\n\nLas voces, los efectos y la música se han generado con IA (ElevenLabs); las ilustraciones, con ayuda de IA.\n\nCódigo fuente: github.com/D4vRAM369/Sinapsis"
 

@@ -1,4 +1,4 @@
-# Créditos y licencias desde el menú (D-048): la licencia de Godot y la de sus componentes
+# Créditos y licencias desde el menú: la licencia de Godot y la de sus componentes
 # de terceros deben acompañar a todo juego exportado.
 extends SceneTree
 var arena: Node

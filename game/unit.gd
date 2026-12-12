@@ -3,10 +3,10 @@
 # La mueve arena.step(), no _process.
 extends Node2D
 
-const SPRITE_SCALE := 0.5    # sprites guardados al 60 % de la alineación (D-028); en juego, la mitad.
+const SPRITE_SCALE := 0.5    # sprites guardados al 60 % de la alineación; en juego, la mitad.
                              # En un móvil de 1080 px eso es 0,75 del archivo: nunca se estira.
 const SIGHT := 220.0         # px a los que ve unidades enemigas
-const FALL := 0.3            # s de caída al ser invocada (D-025)
+const FALL := 0.3            # s de caída al ser invocada
 const LAND := 0.25           # s de aplastamiento al aterrizar
 
 var team := 0

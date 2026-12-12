@@ -1,5 +1,5 @@
 # Test headless: godot --headless --path game --script tests/test_closer.gd --quit-after 300
-# Personajes y ataques más grandes y nítidos (D-028): el muñeco se dibuja 1,5× y su archivo
+# Personajes y ataques más grandes y nítidos: el muñeco se dibuja 1,5× y su archivo
 # tiene píxeles de sobra para la pantalla del móvil (1,5× el lienzo); los proyectiles también
 # crecen y todos dejan estela.
 extends SceneTree
@@ -32,7 +32,7 @@ func _process(_delta: float) -> bool:
 	for i in 6:
 		m.step(0.03)
 	assert(m.projectiles.size() == 1 and m.projectiles[0].trail.size() > 2, "todo proyectil deja estela")
-	# D-032: las vesículas del fondo no se confunden con chispas de muerte ni proyectiles
+	# las vesículas del fondo no se confunden con chispas de muerte ni proyectiles
 	assert(m.VESICLE_ALPHA <= 0.3, "vesículas del fondo atenuadas")
 	print("OK: personajes 1,5× más grandes y nítidos, proyectiles más grandes y con estela, fondo tenue")
 	quit()

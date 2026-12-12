@@ -1,4 +1,4 @@
-# Mano garantizada (D-040): nunca 4 cartas caras en la mano, y si ya hay 3, la siguiente es barata.
+# Mano garantizada: nunca 4 cartas caras en la mano, y si ya hay 3, la siguiente es barata.
 # Peor caso: mazo con las 40 cartas y el jugador siempre juega la más barata (las caras se acumulan).
 extends SceneTree
 

@@ -40,7 +40,7 @@ func _initialize() -> void:
 func _process(_delta: float) -> bool:
 	var ip_field: LineEdit = lobby.find_child("HostIP", true, false)
 	assert(ip_field.virtual_keyboard_type == LineEdit.KEYBOARD_TYPE_URL, "teclado de la IP con punto")
-	# E-025: etiquetas con autowrap sin ancho estiraban la sala hasta dejarla vacía en pantalla.
+	# etiquetas con autowrap sin ancho estiraban la sala hasta dejarla vacía en pantalla.
 	assert(lobby.size.y <= 1280, "la sala cabe en la pantalla vertical (mide %d)" % lobby.size.y)
 	print("OK: perfil LAN, mazo único, niveles acotados, protocolo compatible y teclado de IP con punto")
 	return true

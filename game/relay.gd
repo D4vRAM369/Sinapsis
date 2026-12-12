@@ -1,7 +1,7 @@
 # Relay de salas online: empareja anfitrión e invitado por código y reenvía sus paquetes sin leerlos.
-# El anfitrión sigue siendo la autoridad de la partida (D-034); el relay solo hace de cartero.
+# El anfitrión sigue siendo la autoridad de la partida; el relay solo hace de cartero.
 # Arrancar: godot --headless --path game --script relay.gd -- --port=8090
-# En Render (D-036) el puerto llega en la variable PORT; ver relay/Dockerfile.
+# En Render el puerto llega en la variable PORT; ver relay/Dockerfile.
 extends SceneTree
 
 const CODE_LENGTH := 4

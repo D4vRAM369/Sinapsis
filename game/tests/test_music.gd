@@ -1,4 +1,4 @@
-# Música de batalla (D-043): suena en bucle solo durante la partida y tiene su propio botón.
+# Música de batalla: suena en bucle solo durante la partida y tiene su propio botón.
 extends SceneTree
 
 const SAVE := "user://test_musica.cfg"

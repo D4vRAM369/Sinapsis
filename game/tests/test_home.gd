@@ -9,7 +9,7 @@ func _initialize() -> void:
 
 func _process(_delta: float) -> bool:
 	var panel: Control = arena.start_panel
-	# Con stretch "expand" el menú cubre toda la pantalla visible, sea cual sea su forma (D-027)
+	# Con stretch "expand" el menú cubre toda la pantalla visible, sea cual sea su forma
 	assert(panel.position == -arena.screen_off, "el menú no queda fuera del viewport")
 	assert(panel.size == arena.get_viewport().get_visible_rect().size)
 	var before: float = arena.time_left

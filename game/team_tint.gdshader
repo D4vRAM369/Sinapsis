@@ -1,5 +1,5 @@
 // Tiñe del color del equipo solo las zonas casi blancas del arte (poco saturadas y claras).
-// El resto (FAD amarillo, hélices verdes, sombras) conserva su color. D-015.
+// El resto (FAD amarillo, hélices verdes, sombras) conserva su color.
 shader_type canvas_item;
 
 uniform vec4 team_color : source_color = vec4(1.0);

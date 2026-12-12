@@ -1,4 +1,4 @@
-# Primera partida guiada (D-023): los pasos avanzan con las acciones del jugador, la partida espera
+# Primera partida guiada: los pasos avanzan con las acciones del jugador, la partida espera
 # a la primera carta, y el tutorial no se repite.
 extends SceneTree
 

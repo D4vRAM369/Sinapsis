@@ -1,4 +1,4 @@
-# Defensa de una neurona (D-013, D-014):
+# Defensa de una neurona:
 #   enzyme MAO  → torreta de rayo: daño al instante, rayo grueso con destello.
 #   enzyme COMT → lanzamisiles: misil que persigue al objetivo y explota al llegar.
 #   gate        → compuerta de la membrana interior; dispara un rayo corto.
@@ -98,7 +98,7 @@ func take_damage(amount: float) -> void:
 		arena.sound.play_event("tower_hit", side, 1.0 + 0.7 * lost if team == 1 else 0.9 - 0.3 * lost)
 
 
-# Arte de concept/escenario/ (D-015). Las zonas blancas las tiñe team_tint.gdshader.
+# Arte del escenario:. Las zonas blancas las tiñe team_tint.gdshader.
 func _draw() -> void:
 	var col := Color("00f5d4") if team == 0 else Color("f15bb5")
 	_sh = Vector2(sin(_t * 90.0) * 3.0 * _hit_t / 0.15, 0) if hp > 0 else Vector2.ZERO   # temblor del golpe

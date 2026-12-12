@@ -6,7 +6,7 @@ signal status_changed(message: String)
 const Cards = preload("res://cards.gd")
 const Progress = preload("res://progress.gd")
 const OnlinePeer = preload("res://online_peer.gd")
-# Relay en Render (D-036).
+# Relay en Render.
 const RELAY_URL := "wss://sinapsis-relay.onrender.com"
 const LOCAL_RELAY_URL := "ws://127.0.0.1:8090"   # el de tools/play_web.sh
 const PROTOCOL := 1

@@ -17,16 +17,16 @@ const TONES := {
 	"win": [523.25, 0.9, 2.0], "lose": [330.0, 0.8, 0.4],
 	"draw": [330.0, 0.6, 1.0], "countdown": [800.0, 0.06, 1.0],
 	"tower_hit": [300.0, 0.08, 0.7],
-	# Latido (D-029): golpe grave que cae de tono; 120 Hz y su armónico para que se oiga en altavoz de móvil.
+	# Latido: golpe grave que cae de tono; 120 Hz y su armónico para que se oiga en altavoz de móvil.
 	"heartbeat": [120.0, 0.14, 0.5],
 }
-# Solo suenan si existe el archivo: un tono sintetizado no hace de voz (D-025).
+# Solo suenan si existe el archivo: un tono sintetizado no hace de voz.
 const RECORDED_ONLY := ["voice"]
 # Variantes "bien"/"mal" (favorece o no al jugador): si falta su archivo, usan el del evento.
 const SIDES := ["bien", "mal"]
 var volume := 0.55
 var muted := false
-# Música de batalla PROVISIONAL (D-043): neon_1, en bucle (loop=true en su .import).
+# Música de batalla PROVISIONAL: neon_1, en bucle (loop=true en su .import).
 # Para cambiarla basta con sustituir el archivo (y poner loop=true en su .import).
 const MUSIC_PATH := "res://assets/audio/music_battle.mp3"
 const MUSIC_DB := -14.0   # ponytail: nivel fijo por debajo de los efectos; deslizador propio si hace falta

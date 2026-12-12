@@ -4,7 +4,7 @@ extends Node2D
 const IMPACTO := preload("res://assets/defensas/impacto.png")
 const CHISPA := preload("res://assets/defensas/chispa.png")
 
-# D-028: ataques 1,5× más grandes que su tamaño de datos, a juego con los personajes.
+# ataques 1,5× más grandes que su tamaño de datos, a juego con los personajes.
 # Solo dibujo: el alcance y el área de golpe siguen en cards.gd.
 const ATTACK_SCALE := 1.5
 
@@ -61,7 +61,7 @@ func _draw() -> void:
 				draw_polyline(pts, c * Color(1, 1, 1, 0.35), 9.0)   # halo
 				draw_polyline(pts, c, 3.0 * ATTACK_SCALE)
 				draw_polyline(pts, Color(1, 1, 1, 1.0 - k), 1.5)
-			"signal":   # receptor → marcador (D-029): el impulso viaja por un axón ondulado
+			"signal":   # receptor → marcador: el impulso viaja por un axón ondulado
 				var head := minf(k / 0.75, 1.0)
 				var pts := PackedVector2Array()
 				for i in 25:

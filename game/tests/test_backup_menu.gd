@@ -1,4 +1,4 @@
-# Pantalla «Copia de seguridad» (D-053): el código sale en pantalla (y al portapapeles)
+# Pantalla «Copia de seguridad»: el código sale en pantalla (y al portapapeles)
 # y, pegado en otra instalación, devuelve monedas, niveles, mazo y ajustes.
 extends SceneTree
 

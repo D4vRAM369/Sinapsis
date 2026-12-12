@@ -1,4 +1,4 @@
-# Cartas 25-40 (D-033): 16 cartas nuevas con figura y audio provisionales hasta tener arte/voces,
+# Cartas 25-40: 16 cartas nuevas con figura y audio provisionales hasta tener arte/voces,
 # espinas ralentizadoras en la ficha, réplica LAN de todos los minis y lección al perder sin sprite.
 extends SceneTree
 

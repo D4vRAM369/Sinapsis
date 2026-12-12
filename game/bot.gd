@@ -1,4 +1,4 @@
-# Rival controlado por reglas (fase 3, D-016). Juega el bando 1 (arriba) con su propio elixir y mazo.
+# Rival controlado por reglas (fase 3). Juega el bando 1 (arriba) con su propio elixir y mazo.
 # Prioridades: 1) defender si hay amenaza en su mitad, 2) atacar por un canal con elixir alto,
 # 3) con tu compuerta rota, mandar familias cuyo receptor sigue libre.
 # ponytail: reglas fijas; IA con aprendizaje o árbol de comportamiento si las reglas se quedan cortas.

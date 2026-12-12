@@ -1,4 +1,4 @@
-# Piezas de las cartas 17-24 (D-025): prisa, orden de ataque, limpieza, desgaste propio,
+# Piezas de las cartas 17-24: prisa, orden de ataque, limpieza, desgaste propio,
 # desconexión de defensas, aparición junto a la compuerta rival, nana en área y calma prolongada.
 extends SceneTree
 
@@ -38,7 +38,7 @@ func run(m, seconds: float) -> void:
 
 func _process(_delta: float) -> bool:
 	assert(Cards.LIST.size() >= 24)
-	# R-001 (2026-12-12): nombres retirados por aludir a jerga de drogas o a marcas ajenas.
+	# nombres retirados por aludir a jerga de drogas o a marcas ajenas.
 	for old in ["Krystal", "Molly", "Dimetiltriptaminiko", "Ketanima", "Baby Blue"]:
 		assert(card(old).is_empty(), old + " ya no existe")
 	for name in NEW:

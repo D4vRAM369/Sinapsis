@@ -1,5 +1,5 @@
 # Test headless: godot --headless --path game --script tests/test_scenario.gd --quit-after 120
-# Escenario sinapsis (D-013): compuerta que bloquea, entrada por la compuerta, receptor de la
+# Escenario sinapsis: compuerta que bloquea, entrada por la compuerta, receptor de la
 # familia correcta, nada de minis al unirse, y la Serpiente contra enzimas.
 extends SceneTree
 

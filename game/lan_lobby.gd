@@ -107,7 +107,7 @@ func _label(text: String, font_size: int) -> Label:
 	var label := Label.new()
 	label.text = text
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.custom_minimum_size.x = 640   # sin ancho, el autowrap mide a 1 px y el panel crece a miles de px (E-025)
+	label.custom_minimum_size.x = 640   # sin ancho, el autowrap mide a 1 px y el panel crece a miles de px
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", Color("e9e1fa"))

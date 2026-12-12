@@ -1,4 +1,4 @@
-# Progresión (D-020): monedas por tiempo y por partida, mejora de cartas, niveles en combate y guardado.
+# Progresión: monedas por tiempo y por partida, mejora de cartas, niveles en combate y guardado.
 extends SceneTree
 
 const Cards = preload("res://cards.gd")

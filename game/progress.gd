@@ -1,4 +1,4 @@
-# Progresión del jugador: monedas y nivel de cada carta (D-020, economía «B · Media»).
+# Progresión del jugador: monedas y nivel de cada carta (economía «B · Media»).
 # Reequilibrar la economía = cambiar estas constantes; nada más las repite.
 extends RefCounted
 
@@ -12,7 +12,7 @@ const LEVEL_COSTS := [50, 100, 200, 400]   # coste de subir a nivel 2, 3, 4 y 5
 const MAX_LEVEL := 5
 const LEVEL_BONUS := 0.10       # +10 % de vida y de daño por nivel por encima del 1
 const DEFENSE_COST_MULT := 3   # mejorar las defensas cuesta como 3 cartas: sube MAO, COMT y compuerta a la vez
-const BOT_EASY_MATCHES := 3     # partidas con bot suave para un jugador nuevo (D-031, opción A)
+const BOT_EASY_MATCHES := 3     # partidas con bot suave para un jugador nuevo
 const BOT_EASY_ELIXIR := 0.7    # en ellas, el bot genera elixir al 70 %
 const BOT_FOLLOWS := true       # cartas y defensas del bot van al nivel medio del mazo del jugador (hacia abajo)
 
@@ -23,11 +23,11 @@ var defense_level := 1         # nivel de las tres defensas del jugador
 var tutorial_done := false     # la primera partida guiada ya se jugó
 var matches := BOT_EASY_MATCHES   # partidas terminadas; sin guardado nuevo cuenta como veterano
 var last_tick := 0              # hora (unix) desde la que se cuentan las monedas por tiempo
-var music_on := true            # ajustes del jugador: botón «Música» (D-043)
+var music_on := true            # ajustes del jugador: botón «Música»
 var sound_muted := false        # y botón «Silenciar» efectos
 var volume := 0.8               # deslizador de volumen de efectos
 
-const CODE_PREFIX := "SINAPSIS1-"   # copia de seguridad (D-053): prefijo + ConfigFile comprimido en base64
+const CODE_PREFIX := "SINAPSIS1-"   # copia de seguridad: prefijo + ConfigFile comprimido en base64
 const FORMAT := 1                   # versión del guardado, para migrarlo si algún día cambia
 
 
@@ -120,7 +120,7 @@ static func read_safely(file: String) -> ConfigFile:
 	return null
 
 
-# Los guardados anteriores a D-053 no tienen «formato» ni «fin» y se aceptan tal cual.
+# Los guardados anteriores a la copia de seguridad por código no tienen «formato» ni «fin» y se aceptan tal cual.
 static func _complete(cfg: ConfigFile) -> bool:
 	return not cfg.has_section("guardado") or cfg.get_value("fin", "completo", false) == true
 

@@ -1,4 +1,4 @@
-# Relay de salas online (D-034/D-036): Godot headless con solo project.godot y relay.gd.
+# Relay de salas online: Godot headless con solo project.godot y relay.gd.
 # Render lo construye desde render.yaml; el contexto es la raíz del repo.
 FROM debian:bookworm-slim
 ARG GODOT=4.7.2-stable

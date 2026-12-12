@@ -1,5 +1,5 @@
 # Test headless: godot --headless --path game --script tests/test_lesson.gd --quit-after 300
-# La partida como lección (D-030, D-041): al perder contra el bot, la pantalla dice qué carta rival fue
+# La partida como lección: al perder contra el bot, la pantalla dice qué carta rival fue
 # clave (la que activó tus receptores o, si ninguna, la que más dañó tus defensas) y su dato de ciencia.
 # Al ganar, lo mismo con tu carta clave.
 extends SceneTree

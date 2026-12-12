@@ -1,4 +1,4 @@
-# Copia de seguridad del progreso (D-053): un código de texto que se copia en una app
+# Copia de seguridad del progreso: un código de texto que se copia en una app
 # y se pega en otra; y un guardado que no se pierde si el juego se cierra mientras escribe.
 extends SceneTree
 
@@ -69,7 +69,7 @@ func _initialize() -> void:
 	back.load_file()
 	assert(back.coins == 50, "con el principal roto se lee la copia anterior: " + str(back.coins))
 	assert(back.matches != 0, "y no se trata como jugador nuevo")
-	# 4 · Un guardado de antes de D-053 (sin «formato» ni «fin») se sigue leyendo.
+	# 4 · Un guardado de antes de la copia de seguridad por código (sin «formato» ni «fin») se sigue leyendo.
 	_clean()
 	f = FileAccess.open(SAVE, FileAccess.WRITE)
 	f.store_string("[progreso]\n\nmonedas=140\npartidas=15\n\n[ajustes]\n\nmusica=true\n")

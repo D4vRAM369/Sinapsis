@@ -95,7 +95,7 @@ Exportar y servir en un paso (exporta siempre antes, para no servir una versión
 bash tools/play_web.sh
 ```
 
-Abre `http://127.0.0.1:8000`. Ctrl+C para parar. El script arranca también el relay de salas online en `ws://127.0.0.1:8090` (`game/relay.gd`, D-034): abre dos pestañas para jugar una contra otra. A mano, por separado:
+Abre `http://127.0.0.1:8000`. Ctrl+C para parar. El script arranca también el relay de salas online en `ws://127.0.0.1:8090` (`game/relay.gd`): abre dos pestañas para jugar una contra otra. A mano, por separado:
 
 ```bash
 godot --headless --path game --export-release Web ../build/web/index.html
@@ -115,7 +115,7 @@ node --experimental-websocket tools/web_check.mjs "wait 12000" "click 360 992" "
 
 ## 3b · Release pública: APK firmada con tu clave
 
-Las APK de las secciones anteriores llevan la clave de depuración que Godot crea sola en cada PC. Sirven para probar, pero no identifican al autor: otro PC firmaría con otra clave y Android no dejaría actualizar sin desinstalar. Las releases se firman con la **clave de publicación** (D-055).
+Las APK de las secciones anteriores llevan la clave de depuración que Godot crea sola en cada PC. Sirven para probar, pero no identifican al autor: otro PC firmaría con otra clave y Android no dejaría actualizar sin desinstalar. Las releases se firman con la **clave de publicación**.
 
 Crearla (una sola vez; la contraseña la escribes tú):
 
@@ -146,7 +146,7 @@ Deja en `build/release-publica-<versión>/` la APK firmada, el ZIP Web (el que s
 
 ## 5 · Lo que todavía no existe
 
-- **AAB para Google Play** (Gradle activado en el preset; la clave de publicación ya existe, sección 3b). Pasos en ROADMAP.md.
+- **AAB para Google Play** (Gradle activado en el preset; la clave de publicación ya existe, sección 3b).
 - **Escritorio** (Linux/Windows): `export_presets.cfg` solo tiene presets Android y Web. Mientras tanto, `godot --path game` juega en el ordenador.
 
 `build/` está en `.gitignore`: las APK y la Web exportada no se suben al repositorio.
