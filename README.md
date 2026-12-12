@@ -1,4 +1,6 @@
-<h1 align="center">Sinapsis</h1>
+<h1 align="center">
+  <img src="docs/capturas/banner.webp" width="100%" alt="Sinapsis, juego de cartas en tiempo real para Web y Android: Miss Dopamina y otros personajes en una sinapsis neuronal de neón">
+</h1>
 
 <p align="center"><strong>Rompe la compuerta rival. Activa tres receptores. Gana la batalla.</strong></p>
 
@@ -6,10 +8,6 @@
   <img src="docs/capturas/trailer-es.gif" width="720" alt="Tráiler de Sinapsis: elegir cartas, desplegar, romper la compuerta y activar receptores">
   <br>
   <sub><a href="docs/capturas/trailer-es.mp4">Abrir el vídeo MP4 con sonido</a> · 43 s</sub>
-</p>
-
-<p align="center">
-  <img src="docs/capturas/portada.webp" width="520" alt="Miss Dopamina en una arena de neón inspirada en una sinapsis neuronal">
 </p>
 
 **Sinapsis** es un juego de cartas y estrategia en tiempo real. Construye un mazo con 40 personajes inspirados en moléculas y neurotransmisores, abre paso entre las defensas rivales y conquista sus receptores. Juega contra el bot o reta a alguien con un código de sala.
