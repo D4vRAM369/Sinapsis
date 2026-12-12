@@ -113,6 +113,27 @@ Comprobar sin ventana, con el servidor sirviendo (capturas en `build/web_check/`
 node --experimental-websocket tools/web_check.mjs "wait 12000" "click 360 992" "shot coleccion"
 ```
 
+## 3b · Release pública: APK firmada con tu clave
+
+Las APK de las secciones anteriores llevan la clave de depuración que Godot crea sola en cada PC. Sirven para probar, pero no identifican al autor: otro PC firmaría con otra clave y Android no dejaría actualizar sin desinstalar. Las releases se firman con la **clave de publicación** (D-055).
+
+Crearla (una sola vez; la contraseña la escribes tú):
+
+```bash
+mkdir -p ~/.local/share/sinapsis && keytool -genkeypair -keystore ~/.local/share/sinapsis/sinapsis-release.keystore -alias sinapsis -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=D4vRAM369"
+chmod 600 ~/.local/share/sinapsis/sinapsis-release.keystore
+```
+
+Guarda la contraseña en el gestor de contraseñas y haz copia del `.keystore` fuera del PC. Sin cualquiera de los dos no se puede volver a publicar una actualización con la misma firma.
+
+Exportar la release (pide la contraseña, no la guarda):
+
+```bash
+bash tools/exportar_release.sh v1.0.0-beta
+```
+
+Deja en `build/release-publica-<versión>/` la APK firmada, el ZIP Web (el que se sube a itch.io) y `SHA256SUMS.txt`. Falla si la APK sale firmada con la clave de depuración. Para comprobarla a mano: `apksigner verify --print-certs` debe mostrar `CN=D4vRAM369`.
+
 ## 4 · Si falla
 
 | Mensaje o síntoma | Causa habitual | Arreglo |
@@ -125,7 +146,7 @@ node --experimental-websocket tools/web_check.mjs "wait 12000" "click 360 992" "
 
 ## 5 · Lo que todavía no existe
 
-- **AAB firmado para Google Play** (`--export-release`, Gradle activado en el preset, clave de publicación propia fuera del repo). Pasos en ROADMAP.md.
+- **AAB para Google Play** (Gradle activado en el preset; la clave de publicación ya existe, sección 3b). Pasos en ROADMAP.md.
 - **Escritorio** (Linux/Windows): `export_presets.cfg` solo tiene presets Android y Web. Mientras tanto, `godot --path game` juega en el ordenador.
 
 `build/` está en `.gitignore`: las APK y la Web exportada no se suben al repositorio.
