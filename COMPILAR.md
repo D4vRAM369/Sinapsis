@@ -111,6 +111,7 @@ Comprobar sin ventana, con el servidor sirviendo (capturas en `build/web_check/`
 
 ```bash
 node --experimental-websocket tools/web_check.mjs "wait 12000" "click 360 992" "shot coleccion"
+WEB_LANG=en-US node --experimental-websocket tools/web_check.mjs "wait 12000" "shot inicio_en"   # navegador en inglés
 ```
 
 ## 3b · Release pública: APK firmada con tu clave

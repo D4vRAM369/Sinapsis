@@ -26,6 +26,7 @@ var last_tick := 0              # hora (unix) desde la que se cuentan las moneda
 var music_on := true            # ajustes del jugador: botón «Música»
 var sound_muted := false        # y botón «Silenciar» efectos
 var volume := 0.8               # deslizador de volumen de efectos
+var language := ""              # "es" o "en" elegido a mano; "" = el del dispositivo
 
 const CODE_PREFIX := "SINAPSIS1-"   # copia de seguridad: prefijo + ConfigFile comprimido en base64
 const FORMAT := 1                   # versión del guardado, para migrarlo si algún día cambia
@@ -45,6 +46,9 @@ func load_file() -> void:
 		matches = 0   # no hay guardado: jugador nuevo, le toca el bot suave
 		return
 	_apply(cfg)
+	var saved_language = cfg.get_value("ajustes", "idioma", "")
+	if saved_language in ["es", "en"]:
+		language = saved_language
 
 
 func _apply(cfg: ConfigFile) -> void:
@@ -97,7 +101,9 @@ func _to_cfg() -> ConfigFile:
 
 func save() -> void:
 	if path != "":
-		write_safely(_to_cfg(), path)
+		var cfg := _to_cfg()
+		cfg.set_value("ajustes", "idioma", language)   # solo aquí: la copia por código no cambia el idioma de otro dispositivo
+		write_safely(cfg, path)
 
 
 # Escribe primero en .tmp y lo cambia por el bueno de golpe; el anterior queda en .bak.

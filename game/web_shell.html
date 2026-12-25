@@ -94,11 +94,11 @@ body {
 	</head>
 	<body>
 		<canvas id="canvas">
-			Tu navegador no admite el canvas del juego.
+			Tu navegador no admite el canvas del juego. / Your browser doesn't support the game's canvas.
 		</canvas>
 
 		<noscript>
-			Activa JavaScript para jugar a Sinapsis.
+			Activa JavaScript para jugar a Sinapsis. / Enable JavaScript to play Sinapsis.
 		</noscript>
 
 		<div id="status">
@@ -192,8 +192,10 @@ const engine = new Engine(GODOT_CONFIG);
 			});
 		} else {
 			// Display the message as usual
-			const missingMsg = 'Sinapsis no puede iniciar en este navegador.\nFaltan estas capacidades:\n';
-			displayFailureNotice(missingMsg + missing.join('\n') + '\n\nSi falta WebGL2: revisa la aceleración gráfica del navegador y reinícialo. En Brave, consulta brave://gpu. También puedes probar otro navegador compatible o jugar con Godot en escritorio.');
+			const es = navigator.language.startsWith('es');   // como el juego: español o, si no, inglés
+			const missingMsg = es ? 'Sinapsis no puede iniciar en este navegador.\nFaltan estas capacidades:\n' : 'Sinapsis can\'t start in this browser.\nThese features are missing:\n';
+			const help = es ? 'Si falta WebGL2: revisa la aceleración gráfica del navegador y reinícialo. En Brave, consulta brave://gpu. También puedes probar otro navegador compatible o jugar con Godot en escritorio.' : 'If WebGL2 is missing: check your browser\'s graphics acceleration and restart it. In Brave, see brave://gpu. You can also try another compatible browser or play with Godot on desktop.';
+			displayFailureNotice(missingMsg + missing.join('\n') + '\n\n' + help);
 		}
 	} else {
 		setStatusMode('progress');

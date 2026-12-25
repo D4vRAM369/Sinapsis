@@ -48,7 +48,7 @@ func check_gallery(collection: PanelContainer) -> void:
 	for i in Cards.LIST.size():
 		var card: Dictionary = Cards.LIST[i]
 		var entry: Button = collection.entries.get_child(i)
-		var parts := {"EntryCost": str(card.cost), "EntryName": card.name, "EntryRole": card.role, "EntryLevel": "Niv. %d" % arena.progress.levels[i]}
+		var parts := {"EntryCost": str(card.cost), "EntryName": card.name, "EntryRole": card.role, "EntryLevel": arena.tr("Niv. %d") % arena.progress.levels[i]}
 		for id in parts:
 			var label := entry.find_child(id, true, false) as Label
 			assert(label != null and label.text == parts[id], "%s enseña %s" % [card.name, id])
@@ -185,8 +185,10 @@ func run() -> void:
 	var before: float = arena.time_left
 	arena.step(20.0)
 	assert(arena.time_left == before, "consultar cartas no consume tiempo de batalla")
-	await check_gallery(collection)
-	await check_sheet(collection)
+	for language in ["en", "es"]:   # el inglés mide distinto; acaba en español
+		TranslationServer.set_locale(language)
+		await check_gallery(collection)
+		await check_sheet(collection)
 	await check_position(collection)
 	collection.set_safe_top(0)
 	for i in Cards.LIST.size():

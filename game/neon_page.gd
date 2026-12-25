@@ -224,7 +224,7 @@ func _card_button(card: Dictionary, height: int, caption := "", tint := TEXT) ->
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.mouse_filter = Control.MOUSE_FILTER_PASS
 	button.tooltip_text = card.get("name", "")
-	button.accessibility_name = card.get("name", caption)
+	button.accessibility_name = tr(card.get("name", caption))
 	_pick_frame(button, false)
 	for layer in [["Halo", _halo(), 4], ["Portrait", card.get("sprite"), 12]]:
 		var image := TextureRect.new()

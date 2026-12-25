@@ -1,0 +1,1247 @@
+# Inglés de Sinapsis. msgid = el texto en español tal como está en el código; msgstr = en inglés.
+# Si cambias una frase en español, cambia aquí su msgid: test_i18n.gd avisa si falta alguna.
+# Los huecos (%d, %s) deben ser los mismos y en el mismo orden.
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+# ---------- Partida y tutorial ----------
+
+msgid "Tú"
+msgstr "You"
+
+msgid "Rival"
+msgstr "Rival"
+
+msgid "Sig."
+msgstr "Next"
+
+msgid "Nv %d"
+msgstr "Lv %d"
+
+msgid "Elige una carta de abajo.\nEl número es su coste de elixir."
+msgstr "Pick a card from below.\nThe number is its elixir cost."
+
+msgid "Ahora toca tu mitad del campo para invocarla."
+msgstr "Now tap your half of the field to summon it."
+
+msgid "Tus unidades avanzan solas.\nRompe la compuerta rival para entrar."
+msgstr "Your units advance on their own.\nBreak the enemy gate to get in."
+
+msgid "¡Compuerta rota! Cada carta activa el receptor\nde su familia. Activa 3 para ganar."
+msgstr "Gate broken! Each card activates the receptor\nof its family. Activate 3 to win."
+
+msgid "Aquí abajo, a la derecha, pausas la partida. Dentro tienes el volumen de los efectos y la música."
+msgstr "Pause the game down here, on the right. Inside you'll find the effects volume and the music."
+
+# ---------- Inicio ----------
+
+msgid "Monedas: %d"
+msgstr "Coins: %d"
+
+msgid "+%d por volver"
+msgstr "+%d for coming back"
+
+msgid "Rompe la compuerta rival.\nActiva %d receptores para ganar."
+msgstr "Break the enemy gate.\nActivate %d receptors to win."
+
+msgid "Jugar"
+msgstr "Play"
+
+msgid "Contra el bot · 5 minutos"
+msgstr "Against the bot · 5 minutes"
+
+msgid "Jugar con otra persona"
+msgstr "Play with someone else"
+
+msgid "Ver cartas"
+msgstr "View cards"
+
+msgid "Practicar"
+msgstr "Practice"
+
+msgid "Defensas · nivel %d"
+msgstr "Defenses · level %d"
+
+msgid "Nivel máximo"
+msgstr "Max level"
+
+msgid "Mejorar por %d monedas · +10 %%"
+msgstr "Upgrade for %d coins · +10%%"
+
+msgid "Conoce tus defensas"
+msgstr "Meet your defenses"
+
+msgid "Idioma, copia de seguridad y créditos"
+msgstr "Language, backup and credits"
+
+msgid "Copia de seguridad"
+msgstr "Backup"
+
+msgid "Créditos y licencias"
+msgstr "Credits and licenses"
+
+msgid "Ajustes"
+msgstr "Settings"
+
+msgid "AJUSTES"
+msgstr "SETTINGS"
+
+msgid "Idioma"
+msgstr "Language"
+
+msgid "Volver al inicio"
+msgstr "Back to home"
+
+msgid "‹ Inicio"
+msgstr "‹ Home"
+
+msgid "‹ Volver"
+msgstr "‹ Back"
+
+msgid "‹ Salir"
+msgstr "‹ Exit"
+
+# ---------- Copia de seguridad ----------
+
+msgid "COPIA"
+msgstr "BACKUP"
+
+msgid "Tu progreso cabe en un código: monedas, niveles, mazo y ajustes."
+msgstr "Your progress fits in a code: coins, levels, deck and settings."
+
+msgid "Guardar"
+msgstr "Save"
+
+msgid "Cópialo y pégalo en tus notas."
+msgstr "Copy it and paste it into your notes."
+
+msgid "Copiar mi código"
+msgstr "Copy my code"
+
+msgid "Recuperar"
+msgstr "Restore"
+
+msgid "Pega aquí tu código"
+msgstr "Paste your code here"
+
+msgid "Sustituye el progreso de este dispositivo."
+msgstr "This replaces the progress on this device."
+
+msgid "Restaurar"
+msgstr "Restore progress"
+
+msgid "Código copiado. Si no se ha copiado solo, mantén pulsado el recuadro de abajo y cópialo."
+msgstr "Code copied. If it didn't copy by itself, press and hold the box below and copy it."
+
+msgid "Ese código no es válido. Cópialo entero: empieza por %s"
+msgstr "That code isn't valid. Copy all of it: it starts with %s"
+
+msgid "Progreso restaurado: %d monedas y un mazo de %d cartas."
+msgstr "Progress restored: %d coins and a deck of %d cards."
+
+# ---------- Créditos ----------
+
+msgid "CRÉDITOS"
+msgstr "CREDITS"
+
+msgid "Creado por D4vRAM369"
+msgstr "Created by D4vRAM369"
+
+msgid "Código GPL-3.0. Arte, sonidos, música y personajes: todos los derechos reservados.\n\nVoces, efectos y música generados con IA (ElevenLabs); ilustraciones, con ayuda de IA."
+msgstr "GPL-3.0 code. Art, sounds, music and characters: all rights reserved.\n\nVoices, effects and music generated with AI (ElevenLabs); illustrations made with the help of AI."
+
+msgid "Hecho con Godot Engine · licencias"
+msgstr "Made with Godot Engine · licenses"
+
+msgid "Componentes de terceros incluidos en Godot"
+msgstr "Third-party components included in Godot"
+
+msgid "Licencia %s"
+msgstr "%s license"
+
+# ---------- Pausa ----------
+
+msgid "Pausa, sonido y salir"
+msgstr "Pause, sound and exit"
+
+msgid "Pausa"
+msgstr "Pause"
+
+msgid "PAUSA"
+msgstr "PAUSED"
+
+msgid "MENÚ"
+msgstr "MENU"
+
+msgid "La partida sigue mientras miras este menú."
+msgstr "The match goes on while you look at this menu."
+
+msgid "Continuar"
+msgstr "Continue"
+
+msgid "Abandonar partida"
+msgstr "Abandon match"
+
+msgid "Salir de sala"
+msgstr "Leave room"
+
+msgid "¿Seguro que quieres salir?"
+msgstr "Are you sure you want to leave?"
+
+msgid "La partida terminará sin resultado para los dos."
+msgstr "The match will end with no result for either player."
+
+msgid "Contará como derrota y no ganarás monedas."
+msgstr "It will count as a defeat and you won't earn coins."
+
+msgid "Sí, salir"
+msgstr "Yes, leave"
+
+msgid "Seguir jugando"
+msgstr "Keep playing"
+
+msgid "Efectos"
+msgstr "Effects"
+
+msgid "Música"
+msgstr "Music"
+
+msgid "Volumen de efectos; a cero, en silencio"
+msgstr "Effects volume; zero is mute"
+
+msgid "Volumen de efectos"
+msgstr "Effects volume"
+
+# ---------- Resultado y revancha ----------
+
+msgid "VICTORIA"
+msgstr "VICTORY"
+
+msgid "DERROTA"
+msgstr "DEFEAT"
+
+msgid "EMPATE"
+msgstr "DRAW"
+
+msgid "%s fue clave"
+msgstr "%s was key"
+
+msgid "%s te frenó"
+msgstr "%s stopped you"
+
+msgid "+%d monedas"
+msgstr "+%d coins"
+
+msgid "· tienes %d"
+msgstr "· you have %d"
+
+msgid "Abandono · sin monedas"
+msgstr "Abandoned · no coins"
+
+msgid "Jugar otra vez"
+msgstr "Play again"
+
+msgid "Cambiar una carta"
+msgstr "Swap a card"
+
+msgid "Probar la jugada\n(unos 20 s)"
+msgstr "Try the move\n(about 20 s)"
+
+msgid "REVANCHA"
+msgstr "REMATCH"
+
+msgid "Ya están todas las cartas en tu mazo. Puedes repetir sin cambiarlo."
+msgstr "All the cards are already in your deck. You can play again without changing it."
+
+msgid "Cambia una carta y repite contra el mismo rival."
+msgstr "Swap one card and play again against the same rival."
+
+msgid "Jugar revancha"
+msgstr "Play rematch"
+
+msgid "Elige la que entra"
+msgstr "Choose the one going in"
+
+msgid "Elige la que sale"
+msgstr "Choose the one coming out"
+
+msgid "SALE"
+msgstr "OUT"
+
+msgid "ENTRA"
+msgstr "IN"
+
+msgid "Toca una carta"
+msgstr "Tap a card"
+
+# ---------- Defensas ----------
+
+msgid "DEFENSAS"
+msgstr "DEFENSES"
+
+msgid "Compuerta"
+msgstr "Gate"
+
+msgid "Descompone monoaminas, como dopamina y serotonina."
+msgstr "Breaks down monoamines, such as dopamine and serotonin."
+
+msgid "En el juego: dispara un rayo"
+msgstr "In the game: fires a beam"
+
+msgid "Ayuda a degradar catecolaminas, como la dopamina."
+msgstr "Helps break down catecholamines, such as dopamine."
+
+msgid "En el juego: lanza misiles"
+msgstr "In the game: launches missiles"
+
+msgid "Protege la entrada a los receptores."
+msgstr "Protects the way in to the receptors."
+
+msgid "Si cae, el rival puede activarlos"
+msgstr "If it falls, the rival can activate them"
+
+msgid "Nivel %d · las tres suben juntas\nCada nivel: +10 %% de vida y daño"
+msgstr "Level %d · all three level up together\nEach level: +10%% health and damage"
+
+msgid "Mejorar · %d monedas"
+msgstr "Upgrade · %d coins"
+
+# ---------- Práctica ----------
+
+msgid "PRACTICAR"
+msgstr "PRACTICE"
+
+msgid "DEFENDER"
+msgstr "DEFEND"
+
+msgid "¿Y en el cerebro?"
+msgstr "And in the brain?"
+
+msgid "Dos unidades se acercan. Solo puedes frenar una. ¿Cuál amenaza tu receptor?"
+msgstr "Two units are approaching. You can only stop one. Which one threatens your receptor?"
+
+msgid "La compuerta está abierta. ¿Qué carta desplegarías?"
+msgstr "The gate is open. Which card would you deploy?"
+
+msgid "Interceptar"
+msgstr "Intercept"
+
+msgid "Desplegar"
+msgstr "Deploy"
+
+msgid "Elige la unidad que vas a detener."
+msgstr "Choose the unit you're going to stop."
+
+msgid "Compara el color y las siglas de la carta con los del receptor."
+msgstr "Compare the card's color and initials with the receptor's."
+
+msgid "Puedes cambiar tu elección."
+msgstr "You can change your choice."
+
+msgid "Interceptaste a Miss Dopamina. Serotonina llegó, pero el receptor DA sigue libre."
+msgstr "You intercepted Miss Dopamine. Serotonin got through, but the DA receptor is still free."
+
+msgid "Frenaste a Serotonina. Miss Dopamina pasó y activó tu receptor DA."
+msgstr "You stopped Serotonin. Miss Dopamine got through and activated your DA receptor."
+
+msgid "Miss Dopamina llegó con el símbolo DA y activó el receptor."
+msgstr "Miss Dopamine arrived with the DA symbol and activated the receptor."
+
+msgid "Serotonina llegó. Su símbolo es 5-HT y el receptor DA sigue libre."
+msgstr "Serotonin arrived. Its symbol is 5-HT and the DA receptor is still free."
+
+msgid "Volver a intentarlo"
+msgstr "Try again"
+
+msgid "Terminar el reto"
+msgstr "Finish the challenge"
+
+msgid "Ahora defiéndelo"
+msgstr "Now defend it"
+
+msgid "En el cerebro, un neurotransmisor puede actuar en varios tipos de receptores. El efecto depende del receptor y de la célula que recibe la señal."
+msgstr "In the brain, a neurotransmitter can act on several types of receptors. The effect depends on the receptor and on the cell receiving the signal."
+
+msgid "TU RECEPTOR"
+msgstr "YOUR RECEPTOR"
+
+msgid "RECEPTOR RIVAL"
+msgstr "ENEMY RECEPTOR"
+
+msgid "Compuerta abierta"
+msgstr "Gate open"
+
+# ---------- Salas ----------
+
+msgid "JUGAR JUNTOS"
+msgstr "PLAY TOGETHER"
+
+msgid "Por Internet"
+msgstr "Online"
+
+msgid "Misma Wi-Fi"
+msgstr "Same Wi-Fi"
+
+msgid "Invitar"
+msgstr "Invite"
+
+msgid "Creas la sala y le pasas las 4 letras."
+msgstr "Create the room and share the 4 letters."
+
+msgid "Crear sala"
+msgstr "Create room"
+
+msgid "Me han invitado"
+msgstr "I've been invited"
+
+msgid "Unirse"
+msgstr "Join"
+
+msgid "Sin Internet: creas la sala y le dices tu IP."
+msgstr "No Internet: create the room and tell them your IP."
+
+msgid "Tu IP: %s"
+msgstr "Your IP: %s"
+
+msgid "conecta el dispositivo a la Wi-Fi"
+msgstr "connect the device to Wi-Fi"
+
+msgid "Crear sala Wi-Fi"
+msgstr "Create Wi-Fi room"
+
+msgid "IP del anfitrión, por ejemplo 192.168.1.20"
+msgstr "Host IP, for example 192.168.1.20"
+
+msgid "Unirse por Wi-Fi"
+msgstr "Join over Wi-Fi"
+
+msgid "Crea una sala o escribe un código."
+msgstr "Create a room or enter a code."
+
+msgid "Los dos tenéis que estar en la misma Wi-Fi."
+msgstr "You both need to be on the same Wi-Fi."
+
+msgid "Código de sala de 4 letras"
+msgstr "4-letter room code"
+
+msgid "No se pudo conectar con el servidor de salas. Comprueba tu conexión."
+msgstr "Couldn't connect to the room server. Check your connection."
+
+msgid "No se pudo conectar. Comprueba la IP y la misma Wi-Fi."
+msgstr "Couldn't connect. Check the IP and that you're on the same Wi-Fi."
+
+msgid "Se perdió la conexión con el servidor de salas."
+msgstr "The connection to the room server was lost."
+
+msgid "El anfitrión se ha desconectado. Partida detenida."
+msgstr "The host has disconnected. Match stopped."
+
+msgid "Las salas Wi-Fi requieren la app Android o de escritorio."
+msgstr "Wi-Fi rooms require the Android or desktop app."
+
+msgid "No se pudo crear la sala. El puerto puede estar ocupado."
+msgstr "Couldn't create the room. The port may be in use."
+
+msgid "Sala creada. Esperando al otro jugador…"
+msgstr "Room created. Waiting for the other player…"
+
+msgid "Introduce la IP local del anfitrión desde la app Android o de escritorio."
+msgstr "Enter the host's local IP from the Android or desktop app."
+
+msgid "No se pudo iniciar la conexión con esa IP."
+msgstr "Couldn't start the connection to that IP."
+
+msgid "Conectando con la sala…"
+msgstr "Connecting to the room…"
+
+msgid "Escribe el código que te ha pasado el anfitrión."
+msgstr "Enter the code the host gave you."
+
+msgid "No se pudo conectar con el servidor de salas."
+msgstr "Couldn't connect to the room server."
+
+msgid "Código de sala: %s\nPásaselo al otro jugador. Esperando…"
+msgstr "Room code: %s\nShare it with the other player. Waiting…"
+
+msgid "No existe ninguna sala libre con ese código."
+msgstr "There's no open room with that code."
+
+msgid "Conectando con el servidor de salas…"
+msgstr "Connecting to the room server…"
+
+msgid "El invitado se ha desconectado. Partida detenida."
+msgstr "The guest has disconnected. Match stopped."
+
+msgid "Jugador conectado. ¡Empieza la partida!"
+msgstr "Player connected. The match begins!"
+
+msgid "Versiones o datos incompatibles. Los dos tenéis que jugar con la misma versión."
+msgstr "Incompatible versions or data. You both need to play the same version."
+
+msgid "Conectado. ¡Empieza la partida!"
+msgstr "Connected. The match begins!"
+
+msgid "La conexión ha tardado demasiado. Vuelve a intentarlo."
+msgstr "The connection took too long. Try again."
+
+msgid "La conexión ha tardado demasiado. Comprueba la misma Wi-Fi y vuelve a intentarlo."
+msgstr "The connection took too long. Check that you're on the same Wi-Fi and try again."
+
+# ---------- Colección y ficha ----------
+
+msgid "COLECCIÓN"
+msgstr "COLLECTION"
+
+msgid "FICHA"
+msgstr "CARD"
+
+msgid "‹ Colección"
+msgstr "‹ Cards"
+
+msgid "%d monedas"
+msgstr "%d coins"
+
+msgid "Usar las %d cartas"
+msgstr "Use all %d cards"
+
+msgid "Mazo · %d cartas"
+msgstr "Deck · %d cards"
+
+msgid "Mínimo %d: añade %d"
+msgstr "Minimum %d: add %d"
+
+msgid "Ver ficha de %s"
+msgstr "View %s"
+
+msgid "%s, coste %d, nivel %d"
+msgstr "%s, cost %d, level %d"
+
+msgid ", en el mazo"
+msgstr ", in the deck"
+
+msgid "Niv. %d"
+msgstr "Lv. %d"
+
+msgid "Mazo"
+msgstr "Deck"
+
+msgid "No activa receptores · Especialista contra enzimas"
+msgstr "Doesn't activate receptors · Enzyme specialist"
+
+msgid "Receptor de %s · %s"
+msgstr "%s receptor · %s"
+
+msgid "Nivel %d de %d"
+msgstr "Level %d of %d"
+
+msgid " · +%d %% de vida y daño"
+msgstr " · +%d%% health and damage"
+
+msgid "Nivel %d: %d monedas · Te faltan %d"
+msgstr "Level %d: %d coins · You need %d more"
+
+msgid "Mejorar a nivel %d · %d monedas"
+msgstr "Upgrade to level %d · %d coins"
+
+msgid "Quitar del mazo"
+msgstr "Remove from deck"
+
+msgid "Añadir al mazo"
+msgstr "Add to deck"
+
+msgid "Ciencia: %s"
+msgstr "Science: %s"
+
+msgid "VIDA / UNIDAD"
+msgstr "HEALTH / UNIT"
+
+msgid "DAÑO / GOLPE"
+msgstr "DAMAGE / HIT"
+
+msgid "COSTE DE ELIXIR"
+msgstr "ELIXIR COST"
+
+msgid "UNIDADES"
+msgstr "UNITS"
+
+msgid "RECARGA"
+msgstr "RECHARGE"
+
+msgid "PREPARACIÓN"
+msgstr "WIND-UP"
+
+msgid "ALCANCE"
+msgstr "RANGE"
+
+msgid "VELOCIDAD"
+msgstr "SPEED"
+
+msgid "HABILIDADES"
+msgstr "ABILITIES"
+
+msgid "Valores por unidad. Cada ataque necesita preparación además de la recarga. Alcance y velocidad usan las unidades del campo."
+msgstr "Values per unit. Each attack needs a wind-up as well as the recharge. Range and speed use field units."
+
+msgid "Invoca %d unidades que se mueven y atacan por separado."
+msgstr "Summons %d units that move and attack separately."
+
+msgid "Al atacar, cura %s de vida a aliados en un radio de %s."
+msgstr "When attacking, heals %s health to allies within a radius of %s."
+
+msgid "Su rayo alcanza hasta %d objetivos en total."
+msgstr "Its bolt reaches up to %d targets in total."
+
+msgid "Golpe en área con radio de %s."
+msgstr "Area hit with a radius of %s."
+
+msgid "Busca defensas y compuertas como objetivo; su golpe en área también puede alcanzar unidades cercanas."
+msgstr "Targets defenses and gates; its area hit can also reach nearby units."
+
+msgid "Busca defensas y compuertas como objetivo e ignora a las unidades."
+msgstr "Targets defenses and gates and ignores units."
+
+msgid "Ralentiza al objetivo"
+msgstr "Slows the target"
+
+msgid "Aturde al objetivo"
+msgstr "Stuns the target"
+
+msgid "Hace que el objetivo ataque a sus aliados"
+msgstr "Makes the target attack its allies"
+
+msgid "%s durante %s s."
+msgstr "%s for %s s."
+
+msgid "Al morir en combate, libera %d %s."
+msgstr "When it dies in battle, it releases %d × %s."
+
+msgid "Inflige %s de daño base contra enzimas (%s× su golpe normal)."
+msgstr "Deals %s base damage to enzymes (%s× its normal hit)."
+
+msgid "Ralentiza el movimiento y el ataque de enemigos en un radio de %s."
+msgstr "Slows the movement and attacks of enemies within a radius of %s."
+
+msgid "Reduce el daño que reciben los aliados en un radio de %s, incluida ella misma."
+msgstr "Reduces the damage taken by allies within a radius of %s, itself included."
+
+msgid "Los aliados en un radio de %s se mueven un 35 %% más rápido y dejan de estar ralentizados."
+msgstr "Allies within a radius of %s move 35%% faster and are no longer slowed."
+
+msgid "Los aliados en un radio de %s golpean un 40 %% más rápido."
+msgstr "Allies within a radius of %s strike 40%% faster."
+
+msgid "Libra a los aliados en un radio de %s, incluido él mismo, de aturdimiento, confusión y ralentización."
+msgstr "Frees allies within a radius of %s, itself included, from stun, confusion and slowing."
+
+msgid "Vincula aliados en un radio de %s: regenera %s de vida/s y absorbe la mitad del daño que reciben."
+msgstr "Links allies within a radius of %s: regenerates %s health/s and absorbs half the damage they take."
+
+msgid "Tras recorrer %s, corre a %s× su velocidad y duplica el primer golpe de la carga."
+msgstr "After travelling %s, it runs at %s× its speed and doubles the first hit of the charge."
+
+msgid "Aturde"
+msgstr "Stuns"
+
+msgid "Ralentiza"
+msgstr "Slows"
+
+msgid "Confunde"
+msgstr "Confuses"
+
+msgid "%s durante %s s a quien le ataque cuerpo a cuerpo."
+msgstr "%s for %s s anyone who attacks it in melee."
+
+msgid "Al perder vida, acelera hasta %s× la recarga y la preparación de sus golpes."
+msgstr "As it loses health, its recharge and wind-up speed up by as much as %s×."
+
+msgid "Pierde %s de vida por segundo ella sola: dura como mucho %d s en el campo."
+msgstr "Loses %s health per second on its own: lasts at most %d s on the field."
+
+msgid "Al invocarla aparece delante de la compuerta rival, no donde tocas."
+msgstr "When summoned, it appears in front of the enemy gate, not where you tap."
+
+msgid "Se oculta tras %s s sin atacar. Al acercarse a %s del objetivo, salta hasta él y rompe el sigilo al golpear."
+msgstr "Hides after %s s without attacking. When within %s of its target, it leaps to it and breaks stealth on striking."
+
+msgid "dopamina"
+msgstr "Dopamine"
+
+msgid "serotonina"
+msgstr "Serotonin"
+
+msgid "gaba"
+msgstr "GABA"
+
+msgid "glutamato"
+msgstr "Glutamate"
+
+msgid "opioide"
+msgstr "Opioid"
+
+msgid "cannabinoide"
+msgstr "Cannabinoid"
+
+# ---------- Cartas: nombre, función, descripción y ciencia ----------
+
+msgid "Miss Dopamina"
+msgstr "Miss Dopamine"
+
+msgid "Trío veloz"
+msgstr "Swift trio"
+
+msgid "Un pequeño escuadrón de látigos rápidos que rodea al rival. Su fuerza está en atacar juntos, no en resistir golpes."
+msgstr "A small squad of quick whips that surrounds the enemy. Their strength is attacking together, not taking hits."
+
+msgid "La dopamina interviene en la motivación y en la sensación de recompensa."
+msgstr "Dopamine is involved in motivation and in the feeling of reward."
+
+msgid "Serotonina"
+msgstr "Serotonin"
+
+msgid "Apoyo sanador"
+msgstr "Healing support"
+
+msgid "Lanza un orbe a distancia y cura a los aliados cercanos cada vez que ataca. Mantenerla acompañada aprovecha su lado protector."
+msgstr "Throws an orb from range and heals nearby allies with every attack. Keep her in company to make the most of her protective side."
+
+msgid "La serotonina ayuda a regular el ánimo, el sueño y el apetito."
+msgstr "Serotonin helps regulate mood, sleep and appetite."
+
+msgid "GABA"
+msgstr "GABA"
+
+msgid "Tanque inhibidor"
+msgstr "Inhibitory tank"
+
+msgid "Avanza con calma y aguanta en primera línea. Sus golpes ralentizan al objetivo y dificultan que responda."
+msgstr "Advances calmly and holds the front line. Its blows slow the target and make it harder to strike back."
+
+msgid "El GABA es el principal freno del cerebro: calma la actividad de las neuronas."
+msgstr "GABA is the brain's main brake: it calms the activity of neurons."
+
+msgid "Glutamato"
+msgstr "Glutamate"
+
+msgid "Descarga en cadena"
+msgstr "Chain discharge"
+
+msgid "Su rayo salta entre objetivos cercanos y los aturde brevemente. Castiga a los enemigos que avanzan demasiado juntos."
+msgstr "Its bolt jumps between nearby targets and briefly stuns them. Punishes enemies that advance too close together."
+
+msgid "El glutamato es el principal acelerador del cerebro: excita a las neuronas."
+msgstr "Glutamate is the brain's main accelerator: it excites neurons."
+
+msgid "Hongo Sabio"
+msgstr "Wise Mushroom"
+
+msgid "Asedio fúngico"
+msgstr "Fungal siege"
+
+msgid "Un gigante de paso lento que busca las defensas e ignora a las unidades al elegir objetivo. Su puñetazo sacude una zona alrededor del impacto."
+msgstr "A slow-moving giant that seeks out defenses and ignores units when choosing a target. Its punch shakes the area around the impact."
+
+msgid "Personaje mitológico: en muchas culturas, los hongos simbolizan la sabiduría y la conexión entre seres vivos."
+msgstr "A mythological character: in many cultures, mushrooms symbolize wisdom and the connection between living beings."
+
+msgid "Psilocina"
+msgstr "Psilocin"
+
+msgid "Artillería de esporas"
+msgstr "Spore artillery"
+
+msgid "Lanza esporas en arco que estallan en área. Al caer en combate libera pequeñas Psilocinas que continúan la pelea."
+msgstr "Lobs spores that burst over an area. When it falls in battle it releases little Psilocins that carry on the fight."
+
+msgid "La psilocina es una triptamina: su estructura está emparentada con la de la serotonina."
+msgstr "Psilocin is a tryptamine: its structure is related to that of serotonin."
+
+msgid "Serpiente"
+msgstr "Serpent"
+
+msgid "Cazadora de enzimas"
+msgstr "Enzyme hunter"
+
+msgid "Escupe a larga distancia y hace daño extra a las enzimas defensivas. Abre camino para el equipo, pero no puede activar receptores."
+msgstr "Spits from long range and deals extra damage to defensive enzymes. It clears the way for the team, but cannot activate receptors."
+
+msgid "La harmina es una molécula de una liana amazónica que inhibe la enzima MAO."
+msgstr "Harmine is a molecule from an Amazonian vine that inhibits the MAO enzyme."
+
+msgid "Melatonina"
+msgstr "Melatonin"
+
+msgid "Sueño cercano"
+msgstr "Close-range slumber"
+
+msgid "Se acerca al rival y lo deja aturdido con cada golpe. Necesita llegar al cuerpo a cuerpo para interrumpir su avance."
+msgstr "Closes in on the enemy and stuns it with every hit. It has to get into melee to interrupt an advance."
+
+msgid "La melatonina es la hormona que marca el ritmo del sueño."
+msgstr "Melatonin is the hormone that sets the rhythm of sleep."
+
+msgid "Cannabyll"
+msgstr "Cannabyll"
+
+msgid "Aura ralentizadora"
+msgstr "Slowing aura"
+
+msgid "Flota lentamente mientras su aura frena a los enemigos cercanos. Ayuda a que el resto del equipo controle el ritmo del combate."
+msgstr "Floats slowly while its aura holds back nearby enemies. Helps the rest of the team control the pace of the battle."
+
+msgid "El cerebro tiene su propio sistema cannabinoide, que participa en el dolor, el apetito y la memoria."
+msgstr "The brain has its own cannabinoid system, which plays a part in pain, appetite and memory."
+
+msgid "Endorfium"
+msgstr "Endorfium"
+
+msgid "Protección de grupo"
+msgstr "Group protection"
+
+msgid "Envuelve de protección a los aliados cercanos y reduce el daño que reciben. Rinde mejor en el corazón de un grupo."
+msgstr "Wraps nearby allies in protection and reduces the damage they take. Works best at the heart of a group."
+
+msgid "Las endorfinas son analgésicos naturales que el cuerpo libera, por ejemplo, al hacer ejercicio."
+msgstr "Endorphins are natural painkillers that the body releases, for example, during exercise."
+
+msgid "Powerfriend"
+msgstr "Powerfriend"
+
+msgid "Carga explosiva"
+msgstr "Explosive charge"
+
+msgid "Toma impulso al avanzar y acelera hacia su objetivo. El primer golpe tras cargar llega con fuerza duplicada."
+msgstr "Builds momentum as it advances and speeds toward its target. The first hit after charging lands with double force."
+
+msgid "La anfetamina es una feniletilamina, de la misma familia química que la dopamina."
+msgstr "Amphetamine is a phenethylamine, from the same chemical family as dopamine."
+
+msgid "Lisérgic"
+msgstr "Lysergia"
+
+msgid "Confusión en área"
+msgstr "Area confusion"
+
+msgid "Proyecta un prisma que golpea en área y confunde a los alcanzados. Los enemigos confundidos buscan atacar a sus propios aliados."
+msgstr "Projects a prism that hits an area and confuses everyone it reaches. Confused enemies try to attack their own allies."
+
+msgid "La molécula de LSD se construye sobre un esqueleto de cuatro anillos llamado ergolina."
+msgstr "The LSD molecule is built on a four-ring skeleton called ergoline."
+
+msgid "Oppiunman"
+msgstr "Oppiunman"
+
+msgid "Tanque de sueño"
+msgstr "Sleepy tank"
+
+msgid "Su enorme resistencia le permite absorber presión en primera línea. Quien lo golpea cuerpo a cuerpo recibe un breve aturdimiento."
+msgstr "Its huge endurance lets it soak up pressure on the front line. Anyone who hits it in melee is briefly stunned."
+
+msgid "La morfina actúa sobre los receptores opioides, los mismos que usan las endorfinas."
+msgstr "Morphine acts on opioid receptors, the same ones endorphins use."
+
+msgid "Amy"
+msgstr "Amy"
+
+msgid "Vínculo protector"
+msgstr "Protective bond"
+
+msgid "Dispara cristales a distancia y enlaza a los aliados cercanos. Los regenera y absorbe parte del daño que reciben mientras el vínculo sigue activo."
+msgstr "Shoots crystals from range and links nearby allies. While the bond lasts, she regenerates them and absorbs part of the damage they take."
+
+msgid "La MDMA hace que las neuronas liberen serotonina."
+msgstr "MDMA makes neurons release serotonin."
+
+msgid "Catecolaminoso"
+msgstr "Catecholamín"
+
+msgid "Furia creciente"
+msgstr "Rising fury"
+
+msgid "Un luchador de primera línea que se vuelve más feroz al perder vida. Su preparación y recarga de ataque se aceleran cuanto más herido está."
+msgstr "A front-line fighter that grows fiercer as it loses health. The more wounded it is, the faster it winds up and recharges its attacks."
+
+msgid "Dopamina, noradrenalina y adrenalina son catecolaminas: comparten el anillo catecol."
+msgstr "Dopamine, noradrenaline and adrenaline are catecholamines: they share the catechol ring."
+
+msgid "Portalius"
+msgstr "Portalius"
+
+msgid "Infiltración dimensional"
+msgstr "Dimensional infiltration"
+
+msgid "Se vuelve invisible cuando lleva un tiempo sin atacar y salta junto a su objetivo al acercarse. Su golpe rompe el ocultamiento y vuelve a dejarlo expuesto."
+msgstr "Turns invisible after a while without attacking and leaps next to its target when it gets close. Its strike breaks the cover and leaves it exposed again."
+
+msgid "La DMT es una triptamina presente en muchas plantas."
+msgstr "DMT is a tryptamine found in many plants."
+
+msgid "Ketya"
+msgstr "Ketya"
+
+msgid "Desconexión de defensas"
+msgstr "Defense shutdown"
+
+msgid "Flota hacia las defensas rivales e ignora a las unidades. Cada disparo deja la defensa desconectada un momento, sin poder atacar."
+msgstr "Floats toward enemy defenses and ignores units. Each shot leaves the defense disconnected for a moment, unable to attack."
+
+msgid "La ketamina bloquea los receptores NMDA del glutamato; en medicina se usa como anestésico."
+msgstr "Ketamine blocks glutamate's NMDA receptors; in medicine it is used as an anesthetic."
+
+msgid "Roxy"
+msgstr "Roxy"
+
+msgid "Nana en área"
+msgstr "Area lullaby"
+
+msgid "Su acorde viaja a distancia y estalla en una zona pequeña. Los alcanzados se quedan adormecidos un instante."
+msgstr "Her chord travels far and bursts over a small area. Those it reaches doze off for an instant."
+
+msgid "La oxicodona es un analgésico opioide: actúa sobre los mismos receptores que las endorfinas."
+msgstr "Oxycodone is an opioid painkiller: it acts on the same receptors as endorphins."
+
+msgid "Cafeína"
+msgstr "Caffeine"
+
+msgid "Prisa para el grupo"
+msgstr "Group rush"
+
+msgid "Pequeña y rápida. Los aliados cercanos se mueven más deprisa y dejan de estar ralentizados."
+msgstr "Small and fast. Nearby allies move more quickly and shake off slowing effects."
+
+msgid "La cafeína bloquea los receptores de adenosina, la molécula que acumula la sensación de sueño."
+msgstr "Caffeine blocks the receptors for adenosine, the molecule that builds up the feeling of sleepiness."
+
+msgid "Anandanamius"
+msgstr "Anandanamius"
+
+msgid "Mensajero al revés"
+msgstr "Backward messenger"
+
+msgid "No aparece donde tocas: surge delante de la compuerta rival, al alcance de sus defensas. Resistente y lento."
+msgstr "Doesn't appear where you tap: it emerges in front of the enemy gate, within reach of its defenses. Tough and slow."
+
+msgid "La anandamida es un cannabinoide que fabrica el propio cerebro; su nombre viene de «ananda», dicha en sánscrito."
+msgstr "Anandamide is a cannabinoid made by the brain itself; its name comes from “ananda”, Sanskrit for bliss."
+
+msgid "Acetilcolina"
+msgstr "Acetylcholine"
+
+msgid "Orden de ataque"
+msgstr "Attack order"
+
+msgid "Dirige desde atrás con disparos ligeros. Los aliados cercanos golpean más rápido mientras ella marca el ritmo."
+msgstr "Leads from behind with light shots. Nearby allies strike faster while she sets the pace."
+
+msgid "La acetilcolina da la orden de contraerse a los músculos y participa en la atención y la memoria."
+msgstr "Acetylcholine gives muscles the order to contract and plays a part in attention and memory."
+
+msgid "Naloxono"
+msgstr "Naloxono"
+
+msgid "Guardián que despierta"
+msgstr "Awakening guardian"
+
+msgid "Avanza en primera línea. Los aliados cercanos se libran del aturdimiento, la confusión y la ralentización."
+msgstr "Advances on the front line. Nearby allies are freed from stun, confusion and slowing."
+
+msgid "La naloxona ocupa los receptores opioides sin activarlos: por eso revierte el efecto de los opioides."
+msgstr "Naloxone occupies opioid receptors without activating them: that is why it reverses the effect of opioids."
+
+msgid "Diazepino"
+msgstr "Diazepino"
+
+msgid "Calma prolongada"
+msgstr "Lasting calm"
+
+msgid "Un muro paciente. Los enemigos cercanos se mueven y atacan más despacio, y la calma les dura un rato después de alejarse."
+msgstr "A patient wall. Nearby enemies move and attack more slowly, and the calm stays with them for a while after they leave."
+
+msgid "El diazepam potencia el efecto del GABA, el principal freno del cerebro."
+msgstr "Diazepam enhances the effect of GABA, the brain's main brake."
+
+msgid "Metaxelerón"
+msgstr "Metaxeleron"
+
+msgid "Cuerda pasada de vueltas"
+msgstr "Overwound spring"
+
+msgid "El que más rápido golpea, pero se desgasta solo: pierde vida cada segundo aunque nadie le toque."
+msgstr "The fastest hitter of all, but it wears itself out: it loses health every second even if nobody touches it."
+
+msgid "La metanfetamina es una anfetamina con un grupo metilo más; fuerza a las neuronas a vaciar su dopamina."
+msgstr "Methamphetamine is an amphetamine with one more methyl group; it forces neurons to empty out their dopamine."
+
+msgid "Adrenalina"
+msgstr "Adrenaline"
+
+msgid "Chispa de alarma"
+msgstr "Alarm spark"
+
+msgid "Pequeña y rapidísima, se lanza directa al choque por muy poca neuroenergía. Cuanta más vida pierde, más deprisa encadena sus golpes."
+msgstr "Tiny and lightning-fast, it rushes straight into the clash for very little neuroenergy. The more health it loses, the faster it chains its hits."
+
+msgid "La adrenalina prepara al organismo en segundos para reaccionar ante un peligro inmediato."
+msgstr "Adrenaline readies the body within seconds to react to immediate danger."
+
+msgid "Glicina"
+msgstr "Glycine"
+
+msgid "Enjambre de frenos"
+msgstr "Swarm of brakes"
+
+msgid "Cuatro figuras diminutas que rodean al objetivo a latigazos. Cada golpe frena el movimiento y el ataque del rival."
+msgstr "Four tiny figures that surround the target with whip cracks. Each hit slows the enemy's movement and attacks."
+
+msgid "La glicina es el aminoácido más simple y actúa como freno neuronal en la médula espinal."
+msgstr "Glycine is the simplest amino acid and acts as a neural brake in the spinal cord."
+
+msgid "Orexina"
+msgstr "Orexin"
+
+msgid "Despertador"
+msgstr "Wake-up call"
+
+msgid "Dispara chispas desde atrás mientras mantiene despiertos a los compañeros cercanos. Su pulso les quita el aturdimiento, la confusión y la lentitud."
+msgstr "Fires sparks from behind while keeping nearby teammates awake. Its pulse clears their stun, confusion and slowness."
+
+msgid "La orexina sostiene el estado de vigilia; su falta en el cerebro provoca ataques repentinos de sueño."
+msgstr "Orexin sustains wakefulness; a lack of it in the brain causes sudden sleep attacks."
+
+msgid "Histamina"
+msgstr "Histamine"
+
+msgid "Ronchas en área"
+msgstr "Area welts"
+
+msgid "Lanza un proyectil en parábola que estalla sobre grupos enemigos y los ralentiza. No activa receptores, pero controla el paso del carril."
+msgstr "Lobs a projectile that bursts over enemy groups and slows them. It doesn't activate receptors, but it controls the lane."
+
+msgid "Además de intervenir en las alergias, la histamina actúa en el cerebro para mantenernos despiertos."
+msgstr "Besides its role in allergies, histamine works in the brain to keep us awake."
+
+msgid "Noradrenalina"
+msgstr "Noradrenaline"
+
+msgid "Pareja en guardia"
+msgstr "Pair on guard"
+
+msgid "Dos velocistas que toman carrerilla juntos antes de chocar contra la línea rival. Su primer impacto tras cargar golpea con el doble de fuerza."
+msgstr "Two sprinters that take a run-up together before crashing into the enemy line. Their first impact after charging hits with extra force."
+
+msgid "La noradrenalina enfoca la atención del cerebro y pone en alerta al sistema nervioso."
+msgstr "Noradrenaline focuses the brain's attention and puts the nervous system on alert."
+
+msgid "Araquidonia"
+msgstr "Arachidonia"
+
+msgid "Semillero"
+msgstr "Seedbed"
+
+msgid "Avanza flotando a media distancia mientras hostiga al rival. Cuando cae en combate libera dos brotes rápidos que siguen avanzando."
+msgstr "Floats forward at mid range while harassing the enemy. When it falls in battle it releases two quick sprouts that keep advancing."
+
+msgid "El 2-araquidonoilglicerol es el cannabinoide natural más abundante que fabrica el propio cerebro."
+msgstr "2-Arachidonoylglycerol is the most abundant natural cannabinoid made by the brain itself."
+
+msgid "Oxitocina"
+msgstr "Oxytocin"
+
+msgid "Lazo de grupo"
+msgstr "Group bond"
+
+msgid "Acompaña al grupo curando a los aliados cercanos cada vez que dispara y acelerando su ritmo de golpe. No activa receptores por sí sola."
+msgstr "Travels with the group, healing nearby allies with every shot and quickening their attacks. It doesn't activate receptors on its own."
+
+msgid "La oxitocina es una hormona cerebral clave en el apego, la confianza y los lazos sociales."
+msgstr "Oxytocin is a brain hormone that is key to attachment, trust and social bonds."
+
+msgid "Neurotrofina"
+msgstr "Neurotrophin"
+
+msgid "Raíz que crece"
+msgstr "Growing root"
+
+msgid "Un coloso lento que avanza directo hacia las defensas e ignora a las unidades rivales. Cada pisotón sacude un área amplia alrededor del impacto."
+msgstr "A slow colossus that heads straight for the defenses and ignores enemy units. Each stomp shakes a wide area around the impact."
+
+msgid "El factor neurotrófico BDNF impulsa la supervivencia de las neuronas y el crecimiento de nuevas sinapsis."
+msgstr "The neurotrophic factor BDNF supports the survival of neurons and the growth of new synapses."
+
+msgid "Aspartato"
+msgstr "Aspartate"
+
+msgid "Chispa lejana"
+msgstr "Distant spark"
+
+msgid "Dispara pequeños pulsos eléctricos desde lejos por muy poca neuroenergía. Resiste muy poco, pero acompaña cualquier ataque desde atrás."
+msgstr "Fires small electric pulses from afar for very little neuroenergy. It can't take much, but it backs up any attack from behind."
+
+msgid "El aspartato es un aminoácido excitador fabricado por el cuerpo que activa receptores junto al glutamato."
+msgstr "Aspartate is an excitatory amino acid made by the body that activates receptors alongside glutamate."
+
+msgid "Virodamina"
+msgstr "Virodhamine"
+
+msgid "Cebo pegajoso"
+msgstr "Sticky bait"
+
+msgid "Avanza flotando despacio para interponerse en el camino rival. Quien la golpea de cerca queda ralentizado por su capa viscosa."
+msgstr "Drifts forward slowly to get in the enemy's way. Anyone who hits it up close is slowed by its slimy coat."
+
+msgid "La virodamina es un endocannabinoide natural con la estructura química invertida respecto a la anandamida."
+msgstr "Virodhamine is a natural endocannabinoid whose chemical structure is reversed compared with anandamide."
+
+msgid "Noladina"
+msgstr "Noladin"
+
+msgid "Dúo de niebla"
+msgstr "Mist duo"
+
+msgid "Dos tiradoras ligeras que se reparten el espacio y atacan a media distancia. Al ir en pareja resisten mejor frente a disparos sueltos."
+msgstr "Two light shooters that spread out and attack from mid range. As a pair they hold up better against single shots."
+
+msgid "El éter de noladina es un lípido producido en el cerebro que se une a los receptores cannabinoides."
+msgstr "Noladin ether is a lipid produced in the brain that binds to cannabinoid receptors."
+
+msgid "D-Serina"
+msgstr "D-Serine"
+
+msgid "Tormenta sináptica"
+msgstr "Synaptic storm"
+
+msgid "Lanza un pulso luminoso a gran distancia que salta hasta tres enemigos cercanos. Además castiga con daño extra a las enzimas defensivas."
+msgstr "Launches a bright pulse from long range that jumps to up to three nearby enemies. It also deals extra damage to defensive enzymes."
+
+msgid "La D-serina se fabrica en el cerebro y actúa como llave auxiliar imprescindible de los receptores del glutamato."
+msgstr "D-serine is made in the brain and acts as an essential helper key for glutamate receptors."
+
+msgid "Taurina"
+msgstr "Taurine"
+
+msgid "Ariete sereno"
+msgstr "Serene ram"
+
+msgid "Toma carrerilla por el carril y descarga un testarazo que sacude una zona corta. Tras chocar mantiene la pelea cuerpo a cuerpo con buen aguante."
+msgstr "Takes a run-up along the lane and delivers a headbutt that shakes a small area. After the crash it keeps fighting in melee with good endurance."
+
+msgid "La taurina es un aminoácido con azufre propio del organismo que modula la calma neuronal junto al GABA."
+msgstr "Taurine is an amino acid with sulfur, made by the body, that works alongside GABA to modulate neural calm."
+
+msgid "Oleamida"
+msgstr "Oleamide"
+
+msgid "Niebla protectora"
+msgstr "Protective mist"
+
+msgid "Un guardián flotante de gran aguante que envuelve con escudo a todos los aliados cercanos. Dispara ondas pesadas a corta distancia mientras encabeza el avance."
+msgstr "A very sturdy floating guardian that shields all nearby allies. It fires heavy waves at short range while leading the advance."
+
+msgid "La oleamida es un lípido cerebral que se acumula durante la vigilia prolongada y favorece la llegada del sueño."
+msgstr "Oleamide is a brain lipid that builds up during long periods awake and helps sleep arrive."
+
+msgid "Dinorfina"
+msgstr "Dynorphin"
+
+msgid "Guardia triple"
+msgstr "Triple guard"
+
+msgid "Tres luchadoras resistentes que avanzan en formación y reparten el castigo enemigo. Cuanta más vida pierde cada una, más rápido descarga sus golpes."
+msgstr "Three tough fighters that advance in formation and share the enemy's punishment. The more health each one loses, the faster she strikes."
+
+msgid "Las dinorfinas son péptidos opioides naturales del cerebro que regulan el dolor intenso y la respuesta al estrés."
+msgstr "Dynorphins are natural opioid peptides in the brain that regulate intense pain and the response to stress."
+
+msgid "Mnemósine"
+msgstr "Mnemosyne"
+
+msgid "Coloso de ecos"
+msgstr "Colossus of echoes"
+
+msgid "Una gigante solemne que aguanta toda la presión del carril con mazazos pesados. Al caer en combate libera dos ecos veloces que continúan hacia la neurona rival."
+msgstr "A solemn giant who withstands all the pressure of the lane with heavy hammer blows. When she falls in battle she releases two swift echoes that press on toward the enemy neuron."
+
+msgid "En la mitología griega Mnemósine encarna la memoria, que el cerebro fija reforzando conexiones de glutamato."
+msgstr "In Greek mythology Mnemosyne embodies memory, which the brain stores by strengthening glutamate connections."
+
+msgid "Euterpe"
+msgstr "Euterpe"
+
+msgid "Ritmo contagioso"
+msgstr "Catchy rhythm"
+
+msgid "Una musa ligera que dispara notas rápidas a media distancia. Los aliados que la rodean se contagian de su ritmo y avanzan más deprisa."
+msgstr "A light muse who fires quick notes from mid range. The allies around her catch her rhythm and advance faster."
+
+msgid "En la mitología griega Euterpe es la musa de la música. Escuchar una canción que nos emociona libera dopamina en el estriado, el circuito de la recompensa."
+msgstr "In Greek mythology Euterpe is the muse of music. Hearing a song that moves us releases dopamine in the striatum, the reward circuit."
+
+msgid "Morfeo"
+msgstr "Morpheus"
+
+msgid "Sueño a distancia"
+msgstr "Ranged slumber"
+
+msgid "Un hechicero encapuchado que lanza esferas de sueño desde lejos. Cada impacto deja al rival un instante aturdido, más corto que el abrazo de Melatonina pero sin tener que acercarse."
+msgstr "A hooded sorcerer who throws spheres of sleep from afar. Each impact stuns the enemy for an instant: shorter than Melatonin's embrace, but with no need to get close."
+
+msgid "En la mitología griega Morfeo da forma a los sueños. Para dormirnos, neuronas de GABA del hipotálamo apagan los centros que nos mantienen despiertos."
+msgstr "In Greek mythology Morpheus gives shape to dreams. For us to fall asleep, GABA neurons in the hypothalamus switch off the centers that keep us awake."
+
+msgid "2-Araquidon"
+msgstr "Arachidon"
+
+msgid "Freno retrógrado"
+msgstr "Retrograde brake"
+
+msgid "Un ajolote ágil que se lanza al cuerpo a cuerpo. Sus manos brillantes frenan a cada rival que toca y lo dejan ralentizado un momento."
+msgstr "An agile axolotl that throws itself into melee. Its glowing hands hold back every enemy they touch and leave it slowed for a moment."
+
+msgid "El 2-araquidonoilglicerol viaja al revés que la mayoría de mensajeros: lo libera la neurona que recibe la señal y frena a la que la envía."
+msgstr "2-Arachidonoylglycerol travels the opposite way to most messengers: the neuron receiving the signal releases it, and it slows down the one sending it."
+
+msgid "Harmalina"
+msgstr "Harmaline"
+
+msgid "Guardiana de la calma"
+msgstr "Guardian of calm"
+
+msgid "Lanza chispas a media distancia y cura a los aliados cercanos con cada ataque. Su presencia les quita también aturdimientos y ralentizaciones."
+msgstr "Fires sparks from mid range and heals nearby allies with every attack. Her presence also clears their stuns and slowing effects."
+
+msgid "La harmalina es un alcaloide de la planta harmala que frena a la MAO-A, la misma enzima que degrada la serotonina y que en Sinapsis defiende cada neurona."
+msgstr "Harmaline is an alkaloid from the harmala plant that slows down MAO-A, the same enzyme that breaks down serotonin and that defends each neuron in Sinapsis."
+
+msgid "Agmatín"
+msgstr "Agmatin"
+
+msgid "Tridente en arco"
+msgstr "Arcing trident"
+
+msgid "Un caballero de armadura que lanza descargas en arco desde lejos. Cada impacto sacude a todos los rivales de una zona pequeña, ideal contra grupos."
+msgstr "An armored knight who launches arcing discharges from afar. Each impact shakes every enemy in a small area, ideal against groups."
+
+msgid "La agmatina nace del aminoácido arginina y regula los receptores NMDA, la puerta por la que el glutamato excita a la neurona."
+msgstr "Agmatine comes from the amino acid arginine and regulates NMDA receptors, the gate through which glutamate excites the neuron."
+
+msgid "Encefalín"
+msgstr "Enkephalin"
+
+msgid "Coloso protector"
+msgstr "Protective colossus"
+
+msgid "Un gólem de piedra con collar de perlas que aguanta muchísimo castigo. Golpea despacio y escuda a los aliados pegados a él, en un círculo más corto que el de Oleamida."
+msgstr "A stone golem with a pearl necklace that can take a huge amount of punishment. It strikes slowly and shields allies close to it, in a smaller circle than Oleamide's."
+
+msgid "Las encefalinas fueron los primeros opioides naturales descubiertos en el cerebro, en 1975. Son péptidos de cinco aminoácidos que atenúan las señales de dolor."
+msgstr "Enkephalins were the first natural opioids discovered in the brain, in 1975. They are five-amino-acid peptides that dampen pain signals."
+
+msgid "Mini Psilocina"
+msgstr "Mini Psilocin"
+
+msgid "Brote de Araquidonia"
+msgstr "Arachidonia Sprout"
+
+msgid "Eco de Mnemósine"
+msgstr "Echo of Mnemosyne"

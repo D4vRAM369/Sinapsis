@@ -36,7 +36,7 @@ func _ready() -> void:
 	caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	caption.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	tools.add_child(caption)
-	all = _pill("Usar las %d cartas" % Cards.LIST.size(), 24)
+	all = _pill(tr("Usar las %d cartas") % Cards.LIST.size(), 24)
 	all.name = "DeckAll"
 	all.custom_minimum_size = Vector2(290, 72)
 	all.pressed.connect(func():
@@ -70,10 +70,10 @@ func show_collection() -> void:
 	heading.text = "COLECCIÓN"
 	var missing: int = maxi(Cards.DECK_SIZE - deck.size(), 0)
 	back.disabled = missing != 0   # no se vuelve al inicio con el mazo incompleto
-	purse.text = "%d monedas" % progress.coins
-	caption.text = "Mazo · %d cartas" % deck.size()
+	purse.text = tr("%d monedas") % progress.coins
+	caption.text = tr("Mazo · %d cartas") % deck.size()
 	if missing != 0:
-		caption.text += "\nMínimo %d: añade %d" % [Cards.DECK_SIZE, missing]
+		caption.text += "\n" + tr("Mínimo %d: añade %d") % [Cards.DECK_SIZE, missing]
 	all.visible = deck.size() < Cards.LIST.size()
 	entries = GridContainer.new()
 	entries.columns = 2
@@ -94,8 +94,8 @@ func _entry(index: int) -> Button:
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.custom_minimum_size = Vector2(300, ENTRY_HEIGHT)
 	button.mouse_filter = Control.MOUSE_FILTER_PASS
-	button.tooltip_text = "Ver ficha de " + card.name
-	button.accessibility_name = "%s, coste %d, nivel %d%s" % [card.name, card.cost, progress.levels[index], ", en el mazo" if index in deck else ""]
+	button.tooltip_text = tr("Ver ficha de %s") % tr(card.name)
+	button.accessibility_name = tr("%s, coste %d, nivel %d") % [tr(card.name), card.cost, progress.levels[index]] + (tr(", en el mazo") if index in deck else "")
 	_frame(button, Color("1d1036"), 24)
 	var content := VBoxContainer.new()
 	content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 14)
@@ -120,7 +120,7 @@ func _entry(index: int) -> Button:
 	footer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	footer.add_theme_constant_override("separation", 14)
 	content.add_child(footer)
-	_entry_label(footer, "EntryLevel", "Niv. %d" % progress.levels[index], 22, Color("c1b4db"), false)
+	_entry_label(footer, "EntryLevel", tr("Niv. %d") % progress.levels[index], 22, Color("c1b4db"), false)
 	var mark := _entry_label(footer, "DeckMark", "Mazo", 22, ACCENT, false)
 	mark.visible = index in deck
 	mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT   # centrado, Godot no cuenta el hueco de la marca
@@ -161,8 +161,8 @@ func show_card(index: int) -> void:
 	back.text = "‹ Colección"
 	back.disabled = false
 	heading.text = "FICHA"
-	purse.text = "%d monedas" % progress.coins
-	caption.text = "%02d / %02d · %s" % [index + 1, Cards.LIST.size(), card.role]
+	purse.text = tr("%d monedas") % progress.coins
+	caption.text = "%02d / %02d · %s" % [index + 1, Cards.LIST.size(), tr(card.role)]
 	all.hide()
 	var hero := PanelContainer.new()   # la carta en grande: mismo marco, halo y esquinas que en la galería
 	hero.name = "CardHero"
@@ -190,9 +190,9 @@ func show_card(index: int) -> void:
 	_entry_label(column, "CardName", card.name, 42, TEXT)
 	var family_text := "No activa receptores · Especialista contra enzimas"
 	if card.family != "":
-		family_text = "Receptor de %s · %s" % [card.family, Receptor.FAMILY_LABELS[card.family]]
+		family_text = tr("Receptor de %s · %s") % [tr(card.family), Receptor.FAMILY_LABELS[card.family]]
 	_entry_label(column, "CardFamily", family_text, 24, Receptor.FAMILY_COLORS.get(card.family, MUTED))
-	_entry_label(column, "CardLevel", "Nivel %d de %d" % [level, progress.MAX_LEVEL] + (" · +%d %% de vida y daño" % roundi(progress.LEVEL_BONUS * (level - 1) * 100) if level > 1 else ""), 24, Color("d4c6ee"))
+	_entry_label(column, "CardLevel", tr("Nivel %d de %d") % [level, progress.MAX_LEVEL] + (tr(" · +%d %% de vida y daño") % roundi(progress.LEVEL_BONUS * (level - 1) * 100) if level > 1 else ""), 24, Color("d4c6ee"))
 	var price: int = progress.cost(index)
 	var upgrade := _pill("", 28, price >= 0 and progress.coins >= price)
 	upgrade.name = "LevelUp"
@@ -201,10 +201,10 @@ func show_card(index: int) -> void:
 		upgrade.text = "Nivel máximo"
 		upgrade.disabled = true
 	elif progress.coins < price:
-		upgrade.text = "Nivel %d: %d monedas · Te faltan %d" % [level + 1, price, price - progress.coins]
+		upgrade.text = tr("Nivel %d: %d monedas · Te faltan %d") % [level + 1, price, price - progress.coins]
 		upgrade.disabled = true
 	else:
-		upgrade.text = "Mejorar a nivel %d · %d monedas" % [level + 1, price]
+		upgrade.text = tr("Mejorar a nivel %d · %d monedas") % [level + 1, price]
 	upgrade.pressed.connect(func():
 		progress.upgrade(index)
 		show_card(index))
@@ -226,7 +226,7 @@ func show_card(index: int) -> void:
 	science.mouse_filter = Control.MOUSE_FILTER_PASS
 	science.add_theme_stylebox_override("panel", _surface(Color("1d1036"), 18, 16))
 	body.add_child(science)
-	var fact := _label("Ciencia: " + card.fact, 24, Color("d4c6ee"))
+	var fact := _label(tr("Ciencia: %s") % tr(card.fact), 24, Color("d4c6ee"))
 	fact.name = "CardFact"
 	science.add_child(fact)
 	var stats := GridContainer.new()
@@ -302,47 +302,47 @@ func _portrait(card: Dictionary, height: float) -> Control:
 	return badge
 
 
-static func ability_text(card: Dictionary) -> String:
+func ability_text(card: Dictionary) -> String:
 	var lines: Array[String] = []
 	if card.count > 1:
-		lines.append("Invoca %d unidades que se mueven y atacan por separado." % card.count)
+		lines.append(tr("Invoca %d unidades que se mueven y atacan por separado.") % card.count)
 	if card.has("heal"):
-		lines.append("Al atacar, cura %s de vida a aliados en un radio de %s." % [card.heal.amount, card.heal.radius])
+		lines.append(tr("Al atacar, cura %s de vida a aliados en un radio de %s.") % [card.heal.amount, card.heal.radius])
 	if card.has("chain"):
-		lines.append("Su rayo alcanza hasta %d objetivos en total." % card.chain)
+		lines.append(tr("Su rayo alcanza hasta %d objetivos en total.") % card.chain)
 	if card.has("splash"):
-		lines.append("Golpe en área con radio de %s." % card.splash)
+		lines.append(tr("Golpe en área con radio de %s.") % card.splash)
 	if card.get("buildings_only", false):
-		lines.append("Busca defensas y compuertas como objetivo" + ("; su golpe en área también puede alcanzar unidades cercanas." if card.has("splash") else " e ignora a las unidades."))
+		lines.append(tr("Busca defensas y compuertas como objetivo; su golpe en área también puede alcanzar unidades cercanas.") if card.has("splash") else tr("Busca defensas y compuertas como objetivo e ignora a las unidades."))
 	if card.has("buff"):
 		var effects := {"slow": "Ralentiza al objetivo", "stun": "Aturde al objetivo", "confuse": "Hace que el objetivo ataque a sus aliados"}
-		lines.append("%s durante %s s." % [effects[card.buff.type], card.buff.time])
+		lines.append(tr("%s durante %s s.") % [tr(effects[card.buff.type]), card.buff.time])
 	if card.has("death_spawn"):
 		var mini: Dictionary = Cards.MINIS[card.death_spawn.card]
-		lines.append("Al morir en combate, libera %d %s." % [card.death_spawn.count, mini.name])
+		lines.append(tr("Al morir en combate, libera %d %s.") % [card.death_spawn.count, tr(mini.name)])
 	if card.has("vs_enzyme"):
-		lines.append("Inflige %s de daño base contra enzimas (%s× su golpe normal)." % [card.damage * card.vs_enzyme, card.vs_enzyme])
+		lines.append(tr("Inflige %s de daño base contra enzimas (%s× su golpe normal).") % [card.damage * card.vs_enzyme, card.vs_enzyme])
 	if card.has("aura"):
 		var aura: Dictionary = card.aura
 		match aura.kind:
-			"slow": lines.append("Ralentiza el movimiento y el ataque de enemigos en un radio de %s." % aura.radius)
-			"shield": lines.append("Reduce el daño que reciben los aliados en un radio de %s, incluida ella misma." % aura.radius)
-			"haste": lines.append("Los aliados en un radio de %s se mueven un 35 %% más rápido y dejan de estar ralentizados." % aura.radius)
-			"command": lines.append("Los aliados en un radio de %s golpean un 40 %% más rápido." % aura.radius)
-			"cleanse": lines.append("Libra a los aliados en un radio de %s, incluido él mismo, de aturdimiento, confusión y ralentización." % aura.radius)
-			"bond": lines.append("Vincula aliados en un radio de %s: regenera %s de vida/s y absorbe la mitad del daño que reciben." % [aura.radius, aura.regen])
+			"slow": lines.append(tr("Ralentiza el movimiento y el ataque de enemigos en un radio de %s.") % aura.radius)
+			"shield": lines.append(tr("Reduce el daño que reciben los aliados en un radio de %s, incluida ella misma.") % aura.radius)
+			"haste": lines.append(tr("Los aliados en un radio de %s se mueven un 35 %% más rápido y dejan de estar ralentizados.") % aura.radius)
+			"command": lines.append(tr("Los aliados en un radio de %s golpean un 40 %% más rápido.") % aura.radius)
+			"cleanse": lines.append(tr("Libra a los aliados en un radio de %s, incluido él mismo, de aturdimiento, confusión y ralentización.") % aura.radius)
+			"bond": lines.append(tr("Vincula aliados en un radio de %s: regenera %s de vida/s y absorbe la mitad del daño que reciben.") % [aura.radius, aura.regen])
 	if card.has("charge"):
-		lines.append("Tras recorrer %s, corre a %s× su velocidad y duplica el primer golpe de la carga." % [card.charge.dist, card.charge.mult])
+		lines.append(tr("Tras recorrer %s, corre a %s× su velocidad y duplica el primer golpe de la carga.") % [card.charge.dist, card.charge.mult])
 	if card.has("thorns"):
 		var thorn_verbs := {"stun": "Aturde", "slow": "Ralentiza", "confuse": "Confunde"}
-		lines.append("%s durante %s s a quien le ataque cuerpo a cuerpo." % [thorn_verbs[card.thorns.type], card.thorns.time])
+		lines.append(tr("%s durante %s s a quien le ataque cuerpo a cuerpo.") % [tr(thorn_verbs[card.thorns.type]), card.thorns.time])
 	if card.has("rage"):
-		lines.append("Al perder vida, acelera hasta %s× la recarga y la preparación de sus golpes." % card.rage.max)
+		lines.append(tr("Al perder vida, acelera hasta %s× la recarga y la preparación de sus golpes.") % card.rage.max)
 	if card.has("decay"):
-		lines.append("Pierde %s de vida por segundo ella sola: dura como mucho %d s en el campo." % [card.decay, roundi(card.hp / card.decay)])
+		lines.append(tr("Pierde %s de vida por segundo ella sola: dura como mucho %d s en el campo.") % [card.decay, roundi(card.hp / card.decay)])
 	if card.get("infiltrate", false):
-		lines.append("Al invocarla aparece delante de la compuerta rival, no donde tocas.")
+		lines.append(tr("Al invocarla aparece delante de la compuerta rival, no donde tocas."))
 	if card.has("invisible"):
-		lines.append("Se oculta tras %s s sin atacar. Al acercarse a %s del objetivo, salta hasta él y rompe el sigilo al golpear." % [card.invisible.after, card.invisible.blink])
+		lines.append(tr("Se oculta tras %s s sin atacar. Al acercarse a %s del objetivo, salta hasta él y rompe el sigilo al golpear.") % [card.invisible.after, card.invisible.blink])
 	# «3.0 s» se lee «3 s»; \b protege decimales de verdad como 1.05
 	return RegEx.create_from_string("\\.0\\b").sub("• " + "\n\n• ".join(lines), "", true)

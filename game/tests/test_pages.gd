@@ -7,11 +7,22 @@ var arena
 
 
 func _initialize() -> void:
-	arena = load("res://main.tscn").instantiate()
-	arena.started = false
-	arena.bot_enabled = false
-	root.add_child(arena)
-	run.call_deferred()
+	run_all.call_deferred()
+
+
+func run_all() -> void:
+	for language in ["es", "en"]:   # el inglés mide distinto: se comprueba igual
+		arena = load("res://main.tscn").instantiate()
+		arena.started = false
+		arena.bot_enabled = false
+		arena.progress.language = language
+		root.add_child(arena)
+		await run()
+		assert(TranslationServer.get_locale() == language)
+		arena.queue_free()
+		await process_frame
+	print("OK: las seis pantallas neón caben en 720×1280 y en móvil alto, en español y en inglés, y Atrás las cierra")
+	quit()
 
 
 func press(id: String) -> void:
@@ -30,7 +41,7 @@ func check_page(page: Control, title: String) -> void:
 		var rect: Rect2 = node.get_global_rect()
 		assert(bounds.grow(1).encloses(rect), "%s: %s se sale (%s)" % [title, node.name, rect])
 		if node is Label and node.autowrap_mode == TextServer.AUTOWRAP_OFF:
-			var need: float = node.get_theme_font("font").get_multiline_string_size(node.text, HORIZONTAL_ALIGNMENT_LEFT, -1, node.get_theme_font_size("font_size")).x
+			var need: float = node.get_theme_font("font").get_multiline_string_size(node.atr(node.text), HORIZONTAL_ALIGNMENT_LEFT, -1, node.get_theme_font_size("font_size")).x
 			assert(need <= node.get_parent().size.x + 1, "%s: «%s» no cabe" % [title, node.text])
 		if node is Label and node.get_parent() is Button:
 			assert(node.get_parent().get_global_rect().encloses(rect), "%s: «%s» se sale de su botón" % [title, node.text])
@@ -111,5 +122,3 @@ func run() -> void:
 		await check_page(picker, "revancha elegida")
 		arena.go_back()
 		assert(arena.swap_picker == null and arena.result != "")
-	print("OK: las seis pantallas neón caben en 720×1280 y en móvil alto, y Atrás las cierra")
-	quit()

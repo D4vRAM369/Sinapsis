@@ -6,7 +6,8 @@
 // Pasos: wait <ms> · click <x> <y> · drag <n> (arrastra hacia arriba n veces) · reload · shot <nombre>
 //        tab <n> (abre o cambia a la pestaña n: otro jugador) · type <texto> ($code = último código de sala)
 // Las coordenadas son del juego (720x1280). Capturas y perfil van a build/web_check/ (ignorado por git).
-// Otro navegador: BROWSER=chromium node ...
+// Otro navegador: BROWSER=chromium node ... · Idioma del navegador: WEB_LANG=en-US node ...
+// Un idioma por pestaña (sala mixta): WEB_LANG=es-ES,en-US node ...
 import { spawn } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -42,6 +43,8 @@ try {
   const logs = [];
   let code = "";   // último código de sala online que imprimió el juego ("$code" en type)
   // Cada pestaña es un jugador: "tab 2" abre o cambia a otra con su propia conexión CDP.
+  const langs = (process.env.WEB_LANG ?? "").split(",");
+  let opened = 0;
   const openPage = async (target) => {
     const ws = new WebSocket(target.webSocketDebuggerUrl);
     await new Promise((ok, ko) => { ws.onopen = ok; ws.onerror = ko; });
@@ -61,6 +64,8 @@ try {
     await send("Runtime.enable");
     await send("Page.enable");
     await send("Emulation.setDeviceMetricsOverride", { width: 405, height: H, deviceScaleFactor: 1, mobile: false });
+    const lang = langs[Math.min(opened++, langs.length - 1)];
+    if (lang) await send("Emulation.setUserAgentOverride", { userAgent: (await debug("/json/version"))["User-Agent"], acceptLanguage: lang });
     const nav = await send("Page.navigate", { url: "http://127.0.0.1:8000/" });
     if (nav.errorText) throw new Error(`no se pudo abrir http://127.0.0.1:8000 (${nav.errorText}). ¿Está sirviendo tools/play_web.sh?`);
     // Una pestaña en segundo plano frena su bucle de juego; todas se pintan como si estuvieran delante.

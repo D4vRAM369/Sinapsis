@@ -115,7 +115,7 @@ func _start_online(code: String) -> Error:
 		room_code = new_code
 		_deadline = 0
 		print("Sala online creada: ", new_code)   # tools/web_check.mjs lo lee para unirse desde otra pestaña
-		status_changed.emit("Código de sala: %s\nPásaselo al otro jugador. Esperando…" % new_code))
+		status_changed.emit(tr("Código de sala: %s\nPásaselo al otro jugador. Esperando…") % new_code))
 	peer.room_missing.connect(func(): _fail("No existe ninguna sala libre con ese código."))
 	_deadline = Time.get_ticks_msec() + ONLINE_TIMEOUT_MS
 	multiplayer.multiplayer_peer = peer

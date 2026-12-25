@@ -72,7 +72,7 @@ func _reset_position() -> void:
 	options.clear()
 	for i in 2:
 		var card := _card(i)
-		var button := _card_button(card, 224, "%s\n%s" % [card.name, Receptor.FAMILY_LABELS[card.family]], Receptor.FAMILY_COLORS[card.family])
+		var button := _card_button(card, 224, "%s\n%s" % [tr(card.name), Receptor.FAMILY_LABELS[card.family]], Receptor.FAMILY_COLORS[card.family])
 		button.pressed.connect(_choose.bind(i))
 		_cards.add_child(button)
 		options.append(button)
@@ -92,7 +92,7 @@ func _choose(slot: int) -> void:
 		_pick_frame(options[i], i == slot)
 	options[slot].grab_focus()
 	var card := _card(slot)
-	feedback.text = "%s · %s\nPuedes cambiar tu elección." % [card.name, Receptor.FAMILY_LABELS[card.family]]
+	feedback.text = "%s · %s\n" % [tr(card.name), Receptor.FAMILY_LABELS[card.family]] + tr("Puedes cambiar tu elección.")
 	action.disabled = false
 	field.queue_redraw()
 
@@ -162,9 +162,9 @@ func _draw_field() -> void:
 		field.draw_style_box(style, Rect2(0, half[1], FIELD.x, half[2] - half[1]))
 	var frame := _surface(Color.TRANSPARENT, 24)
 	field.draw_style_box(frame, Rect2(Vector2.ZERO, FIELD))
-	field.draw_string(font, Vector2(20, gate_y + 36 if defending else 36.0), "TU RECEPTOR" if defending else "RECEPTOR RIVAL", HORIZONTAL_ALIGNMENT_LEFT, -1, 23, Color("8fd3ff") if defending else Color("ff88b4"))
+	field.draw_string(font, Vector2(20, gate_y + 36 if defending else 36.0), tr("TU RECEPTOR") if defending else tr("RECEPTOR RIVAL"), HORIZONTAL_ALIGNMENT_LEFT, -1, 23, Color("8fd3ff") if defending else Color("ff88b4"))
 	field.draw_dashed_line(Vector2(4, gate_y), Vector2(FIELD.x - 4, gate_y), ACCENT, 5, 18)
-	field.draw_string(font, Vector2(0, gate_y - 12 if defending else gate_y + 32), "Compuerta abierta", HORIZONTAL_ALIGNMENT_CENTER, FIELD.x, 22, ACCENT)
+	field.draw_string(font, Vector2(0, gate_y - 12 if defending else gate_y + 32), tr("Compuerta abierta"), HORIZONTAL_ALIGNMENT_CENTER, FIELD.x, 22, ACCENT)
 	var color: Color = Receptor.FAMILY_COLORS[TARGET]
 	for ring in 4:   # brillo del receptor
 		field.draw_circle(target, 60.0 + 12.0 * ring, Color(color, 0.05))

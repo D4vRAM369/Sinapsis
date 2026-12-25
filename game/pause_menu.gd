@@ -126,7 +126,7 @@ func _sound_controls() -> void:
 	volume.custom_minimum_size.y = 76
 	volume.size_flags_horizontal = SIZE_EXPAND_FILL
 	volume.tooltip_text = "Volumen de efectos; a cero, en silencio"
-	volume.accessibility_name = "Volumen de efectos"
+	volume.accessibility_name = tr("Volumen de efectos")
 	for part in [["slider", Color("4a3a63")], ["grabber_area", Color("c77dff")], ["grabber_area_highlight", Color("d9a6ff")]]:
 		var track := _box(part[1], Color.TRANSPARENT, 7)
 		track.set_border_width_all(0)

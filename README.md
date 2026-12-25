@@ -12,7 +12,7 @@
 
 **Sinapsis** es un juego de cartas y estrategia en tiempo real. Construye un mazo con 46 personajes inspirados en moléculas y neurotransmisores, abre paso entre las defensas rivales y conquista sus receptores. Juega contra el bot o reta a alguien con un código de sala.
 
-> **Idioma:** por ahora el juego solo está en español. Más adelante llegará a otros idiomas.
+> **Idioma / Language:** español e inglés. The game is also in English: it follows your device, and you can switch it in Settings.
 
 **[▶ Jugar ahora en el navegador](https://d4vram.itch.io/sinapsis)** · [Descargar la beta Web o Android en GitHub](../../releases/latest) · [Controles y reglas](#cómo-se-juega) · [Ejecutar desde el código](#desde-el-código)
 

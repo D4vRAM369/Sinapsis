@@ -55,7 +55,7 @@ func _ready() -> void:
 			ips.append(ip)
 	var wifi_invite := _section(_pages[1], "Invitar")
 	wifi_invite.add_child(_label("Sin Internet: creas la sala y le dices tu IP.", 25, SOFT))
-	wifi_invite.add_child(_label("Tu IP: " + (", ".join(ips) if not ips.is_empty() else "conecta el dispositivo a la Wi-Fi"), 25, GOLD))
+	wifi_invite.add_child(_label(tr("Tu IP: %s") % (", ".join(ips) if not ips.is_empty() else tr("conecta el dispositivo a la Wi-Fi")), 25, GOLD))
 	host_button = _action(wifi_invite, "WifiHost", "Crear sala Wi-Fi", true)
 	host_button.pressed.connect(func(): arena.lan.host())
 	var wifi_guest := _section(_pages[1], "Me han invitado")
@@ -112,7 +112,7 @@ func _code_boxes() -> LineEdit:
 	field.name = "RoomCode"
 	field.max_length = CODE_LENGTH
 	field.custom_minimum_size.y = 108
-	field.accessibility_name = "Código de sala de 4 letras"
+	field.accessibility_name = tr("Código de sala de 4 letras")
 	for tint in ["font_color", "font_uneditable_color", "font_selected_color", "caret_color", "selection_color"]:
 		field.add_theme_color_override(tint, Color.TRANSPARENT)
 	for state in ["normal", "focus", "read_only"]:

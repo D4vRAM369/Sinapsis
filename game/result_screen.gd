@@ -211,9 +211,9 @@ func open(info: Dictionary) -> void:
 		_hero.queue_redraw()
 	_fact_card.visible = _has_fact
 	if _has_fact:
-		_fact_title.text = "%s fue clave" % card.name if _mode == "win" else "%s te frenó" % card.name
+		_fact_title.text = (tr("%s fue clave") if _mode == "win" else tr("%s te frenó")) % tr(card.name)
 		_fact_title.add_theme_color_override("font_color", WIN_COLOR if _mode == "win" else Color("ff9dbd"))
-		_fact_body.text = str(card.fact)
+		_fact_body.text = tr(card.fact)   # traducido ya: _fit_hero mide este texto
 	_fit_hero()
 
 	_rec_families.assign(info.get("receptor_families", ["dopamina", "serotonina", "glutamato"]))
@@ -344,12 +344,12 @@ func _apply_anim() -> void:
 	if _abandoned:
 		_shown_coins = 0
 		_coins_label.text = "Abandono · sin monedas"
-		_coins_total_label.text = "· tienes %d" % _total_coins
+		_coins_total_label.text = tr("· tienes %d") % _total_coins
 	else:
 		_shown_coins = int(round(_reward * coin_ease))
 		var shown_total := _total_coins - _reward + _shown_coins
-		_coins_label.text = "+%d monedas" % _shown_coins
-		_coins_total_label.text = "· tienes %d" % shown_total
+		_coins_label.text = tr("+%d monedas") % _shown_coins
+		_coins_total_label.text = tr("· tienes %d") % shown_total
 
 	# Tarjeta de carta entra suavemente al final
 	if _has_fact:

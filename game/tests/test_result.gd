@@ -146,6 +146,13 @@ func run() -> void:
 		assert(m.result_screen.fact_title() == card.name + " te frenó", card.name + " / " + m.result_screen.fact_title())
 		assert(m.result_screen.fact_body() == card.fact, card.name)
 		await check_fits()
+	TranslationServer.set_locale("en")   # y también en inglés
+	for card in Cards.LIST:
+		m.impact[1] = {m._impact_key(card): 1.0}
+		m.show_result()
+		assert(m.result_screen.fact_title() == m.tr(card.name) + " stopped you", m.result_screen.fact_title())
+		await check_fits()
+	TranslationServer.set_locale("es")
 	m.queue_free()
 	await process_frame
 

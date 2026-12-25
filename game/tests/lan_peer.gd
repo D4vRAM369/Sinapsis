@@ -46,6 +46,8 @@ func run() -> void:
 	arena.progress_path = ""
 	arena.deck_path = ""
 	root.add_child(arena)
+	# Sala mixta: el anfitrión juega en español y el invitado en inglés.
+	TranslationServer.set_locale("es" if host_side else "en")
 	if host_side:
 		assert(arena.lan.host(int(args[1])) == OK)
 		mark("listening")
@@ -53,6 +55,7 @@ func run() -> void:
 		assert(arena.lan.join("127.0.0.1", int(args[1])) == OK)
 	await until(func(): return arena.lan.active_match and arena.started, "inicia sesión")
 	assert(not arena.bot_enabled and arena.tutorial == -1)
+	assert(TranslationServer.get_locale() == ("es" if host_side else "en") and arena.tr("Jugar") == ("Jugar" if host_side else "Play"), "cada jugador conserva su idioma")
 	if host_side:
 		arena.towers[0].hp = 777.0
 		assert(arena.play_card(affordable_slot(), Vector2(540, 800)))

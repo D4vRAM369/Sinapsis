@@ -163,6 +163,7 @@ func _ready() -> void:
 		if tutorial_enabled and not progress.tutorial_done:
 			tutorial = 0
 	time_bonus = progress.collect_time(int(Time.get_unix_time_from_system()))
+	apply_language()
 	_build_controls()
 	fit_screen()
 	# team 0 = jugador (abajo), team 1 = bot (arriba)
@@ -198,6 +199,28 @@ func _ready() -> void:
 			var pos := Vector2(70 + i * 82, 760)
 			assert(in_deploy_zone(pos, 0))
 			spawn_unit(pos, 0, Cards.LIST[8 + i])
+
+
+# ---------- Idioma: el español del código es la clave; el inglés sale de i18n/en.po ----------
+
+# Manda el elegido a mano. Si no hay, español solo con el dispositivo en español.
+static func locale_for(chosen: String, device: String) -> String:
+	if chosen != "":
+		return chosen
+	return "es" if device == "es" else "en"
+
+
+func apply_language() -> void:
+	# Los tests comparan textos en español: sin ventana no cuenta el idioma del equipo.
+	var device := "es" if DisplayServer.get_name() == "headless" else OS.get_locale_language()
+	TranslationServer.set_locale(locale_for(progress.language, device))
+
+
+# Lo escrito tal cual en un botón o etiqueta cambia solo; lo compuesto con tr() necesita rehacer el menú.
+func set_language(code: String) -> void:
+	progress.language = code
+	progress.save()
+	apply_language()
 
 
 # ---------- Mazo del jugador: 8 cartas elegidas en la colección, guardadas en disco ----------
@@ -920,7 +943,7 @@ func _draw_score(font: Font) -> void:
 	for team in 2:
 		var col := Color("68ffe0") if team == 0 else Color("ff88b4")
 		var x := 10 if team == 0 else 538
-		draw_string(font, Vector2(x, 1100), "Tú" if team == 0 else "Rival", HORIZONTAL_ALIGNMENT_CENTER, 90, 28, col)
+		draw_string(font, Vector2(x, 1100), tr("Tú") if team == 0 else tr("Rival"), HORIZONTAL_ALIGNMENT_CENTER, 90, 28, col)
 		var slots := score_slots(team)
 		for i in slots.size():
 			var point := _score_point(team, i)
@@ -1040,7 +1063,7 @@ func card_size() -> Vector2:
 
 func _draw_hand(font: Font) -> void:
 	# Siguiente carta, en pequeño
-	draw_string(font, Vector2(14, CARD_Y + 14), "Sig.", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, COL_TEXT)
+	draw_string(font, Vector2(14, CARD_Y + 14), tr("Sig."), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, COL_TEXT)
 	_draw_card(font, Cards.LIST[queue[0]], Rect2(14, CARD_Y + 22, 80, 80), false)
 	for i in 4:
 		var y := CARD_Y - (CARD_LIFT if selected == i else 0.0)
@@ -1064,13 +1087,13 @@ func _draw_card(font: Font, card: Dictionary, r: Rect2, is_selected: bool, level
 		draw_circle(r.position + Vector2(r.size.x / 2, 56 * s), 30 * s, col)
 		draw_string(font, r.position + Vector2(0, 66 * s), card.letter, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, int(26 * s), Color("2a0b4a"))
 	if s > 0.9:
-		draw_string(font, r.position + Vector2(0, r.size.y - 7), card.name, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 16, COL_TEXT)
+		draw_string(font, r.position + Vector2(0, r.size.y - 7), tr(card.name), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 16, COL_TEXT)
 	if is_selected and card.family != "":
 		Receptor.draw_family_badge(self, card.family, Rect2(r.position + Vector2(70, r.size.y - 48), Vector2(66, 23)))
 	draw_circle(r.position + Vector2(16, 16) * s, 15 * s, Color("9b5de5"))
 	draw_string(font, r.position + Vector2(1, 23 * s), str(card.cost), HORIZONTAL_ALIGNMENT_CENTER, 30 * s, int(20 * s), Color.WHITE)
 	if level > 1:   # nivel de la carta, arriba a la derecha
-		draw_string(font, r.position + Vector2(r.size.x - 62, 24), "Nv %d" % level, HORIZONTAL_ALIGNMENT_RIGHT, 54, 18, Color("fee440"))
+		draw_string(font, r.position + Vector2(r.size.x - 62, 24), tr("Nv %d") % level, HORIZONTAL_ALIGNMENT_RIGHT, 54, 18, Color("fee440"))
 
 
 # ---------- Primera partida guiada ----------
@@ -1132,7 +1155,7 @@ func draw_tutorial(on: CanvasItem) -> void:
 	var box := Rect2(20, 410, 680, 104)
 	on.draw_rect(box, Color(0.05, 0.02, 0.12, 0.9 * opacity))
 	on.draw_rect(box, Color(1, 0.894, 0.251, opacity), false, 2.0)
-	on.draw_multiline_string(ThemeDB.fallback_font, Vector2(30, 452), TUTORIAL[tutorial], HORIZONTAL_ALIGNMENT_CENTER, 660, 26, -1, Color(1, 1, 1, opacity))
+	on.draw_multiline_string(ThemeDB.fallback_font, Vector2(30, 452), tr(TUTORIAL[tutorial]), HORIZONTAL_ALIGNMENT_CENTER, 660, 26, -1, Color(1, 1, 1, opacity))
 
 
 # La partida como lección contra el bot: al perder, la carta rival clave; al ganar, la tuya;
@@ -1272,7 +1295,7 @@ func _build_controls() -> void:
 	pause_button = Button.new()
 	pause_button.name = "PauseOpen"
 	pause_button.tooltip_text = "Pausa, sonido y salir"
-	pause_button.accessibility_name = "Pausa"
+	pause_button.accessibility_name = tr("Pausa")
 	pause_button.focus_mode = Control.FOCUS_NONE   # Espacio e Intro no deben pausar a mitad de partida
 	pause_button.position = Vector2(642, 1074)
 	pause_button.size = Vector2(74, 76)
@@ -1347,17 +1370,17 @@ func _build_controls() -> void:
 	purse.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var bonus := _home_label(header, "", 25, Color("f5dc8e"))
 	bonus.name = "TimeBonus"
-	var more := _home_button(header, "HomeMore", "•••", 76, 35)
-	more.tooltip_text = "Copia de seguridad y créditos"
-	more.accessibility_name = more.tooltip_text
-	more.custom_minimum_size.x = 88
+	var more := _home_button(header, "HomeMore", "Ajustes", 76, 28)
+	more.tooltip_text = "Idioma, copia de seguridad y créditos"
+	more.accessibility_name = tr(more.tooltip_text)
+	more.custom_minimum_size.x = 132
 	more.size_flags_horizontal = Control.SIZE_SHRINK_END
 	var title := _home_label(box, "SINAPSIS", 78, Color("6effe2"))
 	title.z_index = 1  # por delante del halo
 	title.add_theme_constant_override("outline_size", 4)
 	title.add_theme_color_override("font_outline_color", Color("6effe2"))
 	_home_portrait(box)
-	_home_label(box, "Rompe la compuerta rival.\nActiva %d receptores para ganar." % FIRE_THRESHOLD, 30, Color("dcd3f2"))
+	_home_label(box, tr("Rompe la compuerta rival.\nActiva %d receptores para ganar.") % FIRE_THRESHOLD, 30, Color("dcd3f2"))
 	var start := _home_button(box, "StartGame", "Jugar", 102, 46)
 	start.pressed.connect(func():
 		started = true
@@ -1377,13 +1400,13 @@ func _build_controls() -> void:
 	practice.pressed.connect(_open_practice.bind(practice))
 	var fort := _home_button(box, "DefenseUp", "", 118, 27)
 	var refresh := func():
-		purse.text = "Monedas: %d" % progress.coins
-		bonus.text = "+%d por volver" % time_bonus
+		purse.text = tr("Monedas: %d") % progress.coins
+		bonus.text = tr("+%d por volver") % time_bonus
 		bonus.visible = time_bonus > 0
 		var price: int = progress.defense_cost()
 		fort.disabled = price < 0 or progress.coins < price
-		fort.text = "Defensas · nivel %d\n" % progress.defense_level
-		fort.text += "Nivel máximo" if price < 0 else "Mejorar por %d monedas · +10 %%" % price
+		fort.text = tr("Defensas · nivel %d") % progress.defense_level + "\n"
+		fort.text += tr("Nivel máximo") if price < 0 else tr("Mejorar por %d monedas · +10 %%") % price
 	refresh.call()
 	fort.pressed.connect(func():
 		if progress.upgrade_defense():
@@ -1434,6 +1457,29 @@ func _build_controls() -> void:
 	menu.add_theme_constant_override("separation", 24)
 	start_panel.add_child(menu)
 	menu.hide()
+	var heading := _home_label(menu, "AJUSTES", 46, Color("6effe2"))
+	heading.name = "SettingsTitle"
+	_home_label(menu, "Idioma", 28, Color("dcd3f2"))
+	var languages := HBoxContainer.new()
+	languages.add_theme_constant_override("separation", 16)
+	menu.add_child(languages)
+	# Cada idioma con su propio nombre: se encuentra aunque no se entienda el resto de la pantalla.
+	for option in [["LanguageEs", "Español", "es"], ["LanguageEn", "English", "en"]]:
+		var pick := _home_button(languages, option[0], option[1], 88, 30)
+		pick.toggle_mode = true
+		pick.set_pressed_no_signal(TranslationServer.get_locale() == option[2])
+		if pick.button_pressed:
+			var marked := pick.get_theme_stylebox("normal").duplicate() as StyleBoxFlat
+			marked.bg_color = Color("502a80")
+			marked.border_color = Color("6effe2")
+			for state in ["pressed", "hover_pressed"]:
+				pick.add_theme_stylebox_override(state, marked)
+		pick.pressed.connect(func():
+			if TranslationServer.get_locale() == option[2]:
+				pick.set_pressed_no_signal(true)   # tocar el idioma actual no lo desmarca
+				return
+			set_language(option[2])
+			get_tree().reload_current_scene())
 	var backup_open := _home_button(menu, "BackupOpen", "Copia de seguridad", 88, 30)
 	var credits_open := _home_button(menu, "CreditsOpen", "Créditos y licencias", 88, 30)
 	var back := _home_button(menu, "HomeMoreBack", "Volver al inicio", 88, 30)
@@ -1471,7 +1517,7 @@ func _draw_sound_tip(on: CanvasItem) -> void:
 	var box := Rect2(20, 860, 680, 140)
 	on.draw_rect(box, Color(0.05, 0.02, 0.12, 0.9 * opacity))
 	on.draw_rect(box, Color(1, 0.894, 0.251, opacity), false, 2.0)
-	on.draw_multiline_string(ThemeDB.fallback_font, Vector2(30, 900), SOUND_TIP, HORIZONTAL_ALIGNMENT_CENTER, 660, 26, -1, Color(1, 1, 1, opacity))
+	on.draw_multiline_string(ThemeDB.fallback_font, Vector2(30, 900), tr(SOUND_TIP), HORIZONTAL_ALIGNMENT_CENTER, 660, 26, -1, Color(1, 1, 1, opacity))
 
 
 # Copia de seguridad: el progreso como un código de texto. Sirve para pasarlo a otro
@@ -1510,13 +1556,13 @@ func backup_page(on_close: Callable, safe_top: int = -1) -> Control:
 	restore.pressed.connect(func():
 		var restored = progress.import_code(field.text)
 		if restored == null:
-			status.text = "Ese código no es válido. Cópialo entero: empieza por %s" % Progress.CODE_PREFIX
+			status.text = tr("Ese código no es válido. Cópialo entero: empieza por %s") % Progress.CODE_PREFIX
 			return
 		deck.assign(restored)   # assign: la colección comparte este array
 		save_deck()
 		deal()
 		pause_menu.refresh()
-		status.text = "Progreso restaurado: %d monedas y un mazo de %d cartas." % [progress.coins, deck.size()]
+		status.text = tr("Progreso restaurado: %d monedas y un mazo de %d cartas.") % [progress.coins, deck.size()]
 		sound.play_event("select"))
 	return _closable(page, on_close)
 
@@ -1539,14 +1585,14 @@ func _closable(page: NeonPage, on_close: Callable) -> Control:
 
 func credits_text() -> String:
 	var text := "Godot Engine\n\n" + reflow(Engine.get_license_text())
-	text += "\n\n— Componentes de terceros incluidos en Godot —"
+	text += "\n\n— %s —" % tr("Componentes de terceros incluidos en Godot")
 	for info in Engine.get_copyright_info():
 		text += "\n\n" + info.name
 		for part in info.parts:
 			text += "\n© " + ", ".join(part.copyright) + " · " + part.license
 	var licenses := Engine.get_license_info()
 	for name in licenses:
-		text += "\n\n— Licencia %s —\n\n%s" % [name, reflow(licenses[name])]
+		text += "\n\n— " + tr("Licencia %s") % name + " —\n\n" + reflow(licenses[name])
 	return text
 
 

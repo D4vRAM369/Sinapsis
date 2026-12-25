@@ -61,9 +61,9 @@ func _defense(parent: Control, title: String, science: String, game: String, ima
 
 func refresh() -> void:
 	var cost: int = progress.defense_cost()
-	purse.text = "%d monedas" % progress.coins
-	balance.text = "Nivel %d · las tres suben juntas\nCada nivel: +10 %% de vida y daño" % progress.defense_level
-	buy.text = "Nivel máximo" if cost < 0 else "Mejorar · %d monedas" % cost
+	purse.text = tr("%d monedas") % progress.coins
+	balance.text = tr("Nivel %d · las tres suben juntas\nCada nivel: +10 %% de vida y daño") % progress.defense_level
+	buy.text = "Nivel máximo" if cost < 0 else tr("Mejorar · %d monedas") % cost
 	buy.disabled = cost < 0 or progress.coins < cost
 
 
