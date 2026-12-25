@@ -13,9 +13,12 @@ const ReceptorLesson = preload("res://receptor_lesson.gd")
 const RematchPicker = preload("res://rematch_picker.gd")
 const DefenseInfo = preload("res://defense_info.gd")
 const CardCollection = preload("res://card_collection.gd")
+const PauseMenu = preload("res://pause_menu.gd")
+const ResultScreen = preload("res://result_screen.gd")
 const Progress = preload("res://progress.gd")
 const LanSession = preload("res://lan_session.gd")
 const LanLobby = preload("res://lan_lobby.gd")
+const NeonPage = preload("res://neon_page.gd")
 const NetworkView = preload("res://network_view.gd")
 const TEAM_TINT := preload("res://team_tint.gdshader")
 const CANAL := [preload("res://assets/defensas/canal_l.png"), preload("res://assets/defensas/canal_r.png")]
@@ -82,8 +85,8 @@ var impact := [{}, {}]            # por equipo: sprite de carta → peso en la v
 const RECEPTOR_IMPACT := 100000.0  # activar tu receptor pesa más que cualquier daño a defensas
 var heart_t := 0.0                 # tiempo hasta el siguiente latido del último minuto
 const VESICLE_ALPHA := 0.25   # decorado tenue, no se confunde con chispas de muerte ni proyectiles
-const SCORE_RECT := Rect2(0, 1070, 720, 40)
-const SCORE_OFFSET := 390.0   # distancia de un punto al mismo punto del otro bando
+const SCORE_RECT := Rect2(0, 1070, 636, 40)   # a su derecha va el botón de pausa
+const SCORE_OFFSET := 312.0   # distancia de un punto al mismo punto del otro bando
 var hand: Array = []             # índices de Cards.LIST en la mano (4)
 var queue: Array = []            # el resto del mazo; queue[0] es la siguiente
 var deck: Array = range(Cards.DECK_SIZE)   # índices de Cards.LIST que forman el mazo del jugador
@@ -97,15 +100,18 @@ var tutorial_enabled := not ephemeral
 var tutorial_hint_time := 0.0    # los avisos durante el combate dejan libre el mapa tras cinco segundos
 var sound_tip_time := 0.0        # aviso de los controles de sonido, tras el primer aviso de combate
 var sound_tip_shown := false
-var sound_bar: HBoxContainer
-var mute_button: Button
-var music_button: Button
-var volume_slider: HSlider
+var pause_button: Button
+var pause_menu: PauseMenu
+var result_screen: ResultScreen
+var abandoned := false          # la partida acabó abandonándola: derrota sin monedas
 var selected := -1               # hueco de la mano seleccionado
 var result := ""                 # "" en juego · "win" · "lose" · "draw"
+var draw_order: Array = []       # las mismas unidades, de detrás a delante
 var projectiles: Array = []      # {team, data, target, from, pos, last, t, dur, trail}
 var fx: Array = []               # efectos visuales cortos {kind, pos, to, col, r, t, dur}
 var _anim_t := 0.0               # reloj solo para animar el fondo
+var _elixir_seen := 0            # último número dibujado, para el destello al ganar un punto
+var _elixir_pop := -1.0          # cuándo empezó ese destello (reloj _anim_t)
 # Vibración, en ms: corta al jugar, distinta según la torre que cae.
 const BUZZ_PLAY := 25
 const BUZZ_FALL_RIVAL := 60
@@ -121,7 +127,6 @@ var bot                          # bot.gd, se crea en el primer step
 var deploy_log: Array = []       # [team, pos, nombre] de cada carta jugada (lo leen los tests)
 var lan: Node
 var lan_lobby: PanelContainer
-var lan_leave: Button
 var lan_match_played := false
 var network_view := NetworkView.new()
 var network_events: Array = []
@@ -149,6 +154,14 @@ func _ready() -> void:
 		rematch_bot_level = pending.level
 		started = true
 		tutorial_enabled = false
+	var replay = get_tree().root.get_meta("sinapsis_play_again", {})
+	if replay is Dictionary and not replay.is_empty():
+		get_tree().root.remove_meta("sinapsis_play_again")
+		progress = replay.progress
+		deck.assign(replay.deck)   # el de la partida que acaba, también si venía de «Cambiar una carta»
+		started = true
+		if tutorial_enabled and not progress.tutorial_done:
+			tutorial = 0
 	time_bonus = progress.collect_time(int(Time.get_unix_time_from_system()))
 	_build_controls()
 	fit_screen()
@@ -247,8 +260,13 @@ func _process(delta: float) -> void:
 
 
 func step(delta: float) -> void:
-	sound.sync_music(started and result == "")
-	if result != "" or not started:
+	var playing := started and result == ""
+	sound.sync_music(playing)
+	pause_button.visible = playing
+	if not playing:
+		pause_menu.close()   # también si la sala termina o se corta con el menú abierto
+		return
+	if pause_menu.visible and lan.role == "":   # en sala la partida es de dos: el menú no la para
 		return
 	if lan.role == "client":
 		network_view.advance(self, delta)
@@ -290,25 +308,123 @@ func step(delta: float) -> void:
 			_on_death(u)
 			u.queue_free()
 	units = units.filter(func(u): return u.hp > 0)
+	draw_order = Unit.stack(draw_order, units)
 	_check_end()
 	if result != "":
+		_finish_match()
+	elif int(ceil(time_left)) != previous_second and time_left <= 10.0:
+		sound.play_event("countdown")
+
+
+func _finish_match() -> void:
+	if abandoned:   # sin monedas, y la partida guiada queda pendiente para la próxima
+		tutorial = -1
+		progress.forfeit()
+	else:
 		if tutorial >= 0:   # acabar la primera partida cuenta como tutorial visto, se haya completado o no
 			_end_tutorial()
 		reward = progress.reward(result)
-		result_practice.visible = lan.role == "" and not lan_match_played
-		sound_bar.visible = not result_practice.visible
-		result_rematch.visible = result_practice.visible and bot != null
-		if result_practice.visible and gate_of(1).hp <= 0 and crowns(0) == 0:
-			result_practice.text = "Abriste la compuerta · 0 receptores\nProbar la jugada (unos 20 s)"
-			result_practice.add_theme_font_size_override("font_size", 25)
+	show_result()
+	sound.play_event(result)
+	if lan.role == "host":
+		lan.finish()
+
+
+func show_result() -> void:
+	var in_room: bool = lan.role != "" or lan_match_played
+	var rival_recs := receptors.filter(func(r): return r.team == 1)
+	var lit_fams: Array[String] = []
+	var off_fams: Array[String] = []
+	for r in rival_recs:
+		if r.bound:
+			lit_fams.append(r.family)
 		else:
-			result_practice.text = "Practicar receptores"
-			result_practice.add_theme_font_size_override("font_size", 32)
-		sound.play_event(result)
-		if lan.role == "host":
-			lan.finish()
-	elif int(ceil(time_left)) != previous_second and time_left <= 10.0:
-		sound.play_event("countdown")
+			off_fams.append(r.family)
+	var rec_families: Array[String] = []
+	var rec_states: Array[bool] = []
+	for fam in lit_fams:
+		if rec_families.size() < 3:
+			rec_families.append(fam)
+			rec_states.append(true)
+	for fam in off_fams:
+		if rec_families.size() < 3:
+			rec_families.append(fam)
+			rec_states.append(false)
+	var contextual: bool = not in_room and gate_of(1).hp <= 0 and crowns(0) == 0
+	result_screen.open({
+		"result": result,
+		"abandoned": abandoned,
+		"card": key_card(),
+		"receptor_families": rec_families,
+		"receptor_states": rec_states,
+		"reward": reward,
+		"total_coins": progress.coins,
+		"in_room": in_room,
+		"can_rematch": not in_room and bot != null,
+		"contextual_practice": contextual,
+	})
+
+
+func play_again() -> void:
+	if lan.role != "" or lan_match_played:
+		_leave_lan()
+		return
+	get_tree().root.set_meta("sinapsis_play_again", {"progress": progress, "deck": deck.duplicate()})
+	get_tree().reload_current_scene()
+
+
+# ---------- Pausa ----------
+
+func open_pause() -> void:
+	if started and result == "" and not pause_menu.visible:
+		selected = -1
+		pause_menu.open(lan.role != "")
+
+
+func _leave_match() -> void:
+	if lan.role != "":
+		_leave_lan()
+		return
+	abandoned = true
+	result = "lose"
+	pause_menu.close()
+	_finish_match()
+
+
+# Botón o gesto Atrás de Android: vuelve a la pantalla anterior; en partida abre o cierra la pausa.
+func go_back() -> void:
+	if practice_layer:
+		practice_layer.get_node("ReceptorLesson").closed.emit()
+	elif swap_layer:
+		swap_picker.cancelled.emit()
+	elif pause_menu.visible:
+		pause_menu.back()
+	elif result != "":
+		_leave_lan()
+	elif started:
+		open_pause()
+	elif collection.visible:
+		collection.back.pressed.emit()
+	elif defense_info.visible:
+		defense_info.closed.emit()
+	elif lan_lobby.visible:
+		_leave_lan()
+	else:
+		for id in ["BackupBack", "CreditsBack", "HomeMoreBack"]:
+			var back := start_panel.find_child(id, true, false) as Button
+			if back and back.is_visible_in_tree():
+				back.pressed.emit()
+				return
+		get_tree().quit()
+
+
+func _notification(what: int) -> void:
+	if not is_node_ready():
+		return
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		go_back()
+	elif what == NOTIFICATION_APPLICATION_PAUSED and lan.role == "":
+		open_pause()
 
 
 # ---------- Ataques: el golpe se compone con las piezas de la carta ----------
@@ -685,16 +801,15 @@ func enemy_units(team: int) -> Array:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if practice_layer or swap_layer or not started:
+	if practice_layer or swap_layer or pause_menu.visible or not started:
 		return
 	if not (event is InputEventScreenTouch and event.pressed):
 		return
 	if result != "":
-		_leave_lan()
-		return
+		return   # fuera de los botones no hace nada (la animación la salta result_screen)
 	var p: Vector2 = make_input_local(event).position
 	if p.y > CARD_Y + card_size().y + 6:
-		return   # franja de los controles de sonido
+		return   # franja libre bajo la mano, junto al gesto de inicio
 	if p.y >= CARD_Y - CARD_LIFT:
 		var slot := int((p.x - HAND_X) / CARD_STEP)
 		if p.x >= HAND_X and slot < 4:
@@ -801,10 +916,10 @@ func _draw_score(font: Font) -> void:
 	draw_rect(SCORE_RECT, Color("523268"), false, 1.5)
 	var secs := int(ceil(time_left))
 	var clock := ("+" if in_overtime else "") + "%d:%02d" % [secs / 60, secs % 60]
-	draw_string(font, Vector2(270, 1102), clock, HORIZONTAL_ALIGNMENT_CENTER, 180, 34, Color("fee440") if in_overtime else Color.WHITE)
+	draw_string(font, Vector2(228, 1102), clock, HORIZONTAL_ALIGNMENT_CENTER, 180, 34, Color("fee440") if in_overtime else Color.WHITE)
 	for team in 2:
 		var col := Color("68ffe0") if team == 0 else Color("ff88b4")
-		var x := 10 if team == 0 else 620
+		var x := 10 if team == 0 else 538
 		draw_string(font, Vector2(x, 1100), "Tú" if team == 0 else "Rival", HORIZONTAL_ALIGNMENT_CENTER, 90, 28, col)
 		var slots := score_slots(team)
 		for i in slots.size():
@@ -815,45 +930,112 @@ func _draw_score(font: Font) -> void:
 
 
 func elixir_rect() -> Rect2:
-	var left := lan_leave.position.x + lan_leave.size.x + 8 if lan_leave.visible else 8.0
-	var right := sound_bar.position.x if sound_bar.position.y < CARD_Y else 720.0
-	return Rect2(left, 1114, right - left - 8, 36)
+	return Rect2(8, 1114, SCORE_RECT.size.x - 14, 36)
+
+
+# Barra E3 · Líquido: un tubo con fluido, el número en un disco como el coste de las cartas,
+# borde amarillo con lo que cuesta la carta elegida y turquesa al llenarse (ya se desperdicia elixir).
+func elixir_bar() -> Rect2:
+	var area := elixir_rect()
+	var bar := Rect2(area.position + Vector2(46, 4), Vector2(area.size.x - 46, 28))
+	if in_overtime or time_left <= 60.0:
+		bar.size.x -= 44   # sitio para «×2»
+	return bar
+
+
+# Parte de la barra (0 a 1) que cuesta la carta elegida.
+func elixir_need() -> float:
+	if selected < 0 or selected >= hand.size():
+		return 0.0
+	return Cards.LIST[hand[selected]].cost / ELIXIR_MAX
+
+
+# Contorno del líquido: el tubo recortado por una superficie que ondula.
+func liquid_shape(bar: Rect2, amount: float, t: float) -> PackedVector2Array:
+	if amount <= 0.0:
+		return PackedVector2Array()
+	var r := bar.size.y / 2.0
+	var tube := PackedVector2Array()
+	for i in 13:
+		tube.append(Vector2(bar.position.x + r, bar.position.y + r) + Vector2.from_angle(PI / 2 + PI * i / 12.0) * r)
+	for i in 13:
+		tube.append(Vector2(bar.end.x - r, bar.position.y + r) + Vector2.from_angle(-PI / 2 + PI * i / 12.0) * r)
+	if amount >= ELIXIR_MAX:
+		return tube
+	var level := bar.position.x + bar.size.x * amount / ELIXIR_MAX
+	var fluid := PackedVector2Array([Vector2(bar.position.x - 9, bar.end.y + 1), Vector2(bar.position.x - 9, bar.position.y - 1)])
+	var wave := minf(2.5, minf(level - bar.position.x, bar.end.x - level) * 0.5)   # se calma junto a los extremos
+	for i in 9:
+		fluid.append(Vector2(level + sin(i * 0.7 + t * 5.0) * wave, bar.position.y - 1 + (bar.size.y + 2) * i / 8.0))
+	var cut := Geometry2D.intersect_polygons(tube, fluid)
+	return cut[0] if not cut.is_empty() else PackedVector2Array()
+
+
+func _tube(rect: Rect2, fill: Color, border := Color.TRANSPARENT, width := 0, glow := Color.TRANSPARENT) -> void:
+	var style := StyleBoxFlat.new()
+	style.bg_color = fill
+	style.draw_center = fill.a > 0.0
+	style.border_color = border
+	style.set_border_width_all(width)
+	style.set_corner_radius_all(int(rect.size.y / 2.0))
+	style.shadow_color = glow
+	style.shadow_size = 7 if glow.a > 0.0 else 0
+	draw_style_box(style, rect)
 
 
 func _draw_elixir(font: Font) -> void:
 	var area := elixir_rect()
-	draw_string(font, area.position + Vector2(0, 27), str(int(elixir)), HORIZONTAL_ALIGNMENT_CENTER, 38, 26, Color("d39aff"))
-	var bar := Rect2(area.position + Vector2(42, 8), Vector2(area.size.x - 42, 20))
-	if in_overtime or time_left <= 60.0:
-		bar.size.x -= 44
-		draw_string(font, bar.end + Vector2(4, -1), "×2", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color("fee440"))
-	draw_rect(bar, Color("37224f"))
-	draw_rect(Rect2(bar.position, Vector2(bar.size.x * elixir / ELIXIR_MAX, bar.size.y)), Color("c77dff"))
-	for i in range(1, int(ELIXIR_MAX)):
+	var bar := elixir_bar()
+	var full := elixir >= ELIXIR_MAX
+	var fast := in_overtime or time_left <= 60.0
+	if fast:
+		draw_string(font, bar.end + Vector2(5, -5), "×2", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color("fee440"))
+	var light := Color("c4fff2") if full else Color("e9bcff")
+	var main := Color("6effe2") if full else Color("b765ff")
+	var dark := Color("1fae98") if full else Color("7a2fd0")
+	var flow := _anim_t * (2.0 if fast else 1.0)
+	_tube(bar, Color("21113c"))
+	var shape := liquid_shape(bar, elixir, flow)
+	if shape.size() >= 3:
+		var width := bar.size.x * elixir / ELIXIR_MAX
+		if width >= bar.size.y:   # más corto no llega a formar un tubo
+			_tube(Rect2(bar.position, Vector2(width, bar.size.y)).grow(-1), Color(main, 0.01), Color.TRANSPARENT, 0, Color(main, 0.35))
+		# Dos franjas de degradado: el color depende solo de la altura, así que no hay costuras.
+		var middle := bar.position.y + bar.size.y * 0.42
+		for half in [[bar.position.y - 1, middle, light, main], [middle, bar.end.y + 1, main, dark]]:
+			var band := PackedVector2Array([Vector2(bar.position.x - 9, half[0]), Vector2(bar.end.x + 9, half[0]), Vector2(bar.end.x + 9, half[1]), Vector2(bar.position.x - 9, half[1])])
+			for piece in Geometry2D.intersect_polygons(shape, band):
+				var colors := PackedColorArray()
+				for p in piece:
+					colors.append(half[2].lerp(half[3], clampf((p.y - half[0]) / (half[1] - half[0]), 0.0, 1.0)))
+				if piece.size() >= 3 and not Geometry2D.triangulate_polygon(piece).is_empty():
+					draw_polygon(piece, colors)
+		var reach := bar.size.x * elixir / ELIXIR_MAX - 8.0
+		for i in int(bar.size.x / 22.0):   # burbujas que derivan hacia la superficie
+			var x := fposmod(i * 22.0 + flow * (9.0 + i % 3 * 4.0), bar.size.x)
+			if x > 10.0 and x < reach:
+				draw_circle(bar.position + Vector2(x, 13.0 + i * 7 % 10), 1.6 + i % 3 * 0.7, Color(1, 1, 1, 0.45), true, -1, true)
+	for i in range(1, int(ELIXIR_MAX)):   # una marca por punto
 		var x := bar.position.x + bar.size.x * i / ELIXIR_MAX
-		draw_line(Vector2(x, bar.position.y), Vector2(x, bar.end.y), Color("080212"), 2)
+		draw_line(Vector2(x, bar.end.y - 11), Vector2(x, bar.end.y - 2), Color(1, 1, 1, 0.55), 2.0)
+	_tube(bar, Color.TRANSPARENT, Color("8154ba"), 2)
+	if elixir_need() > 0.0:
+		_tube(Rect2(bar.position, Vector2(maxf(bar.size.x * elixir_need(), bar.size.y), bar.size.y)), Color.TRANSPARENT, Color("ffe14d"), 3)
+	if int(elixir) != _elixir_seen:
+		_elixir_pop = _anim_t if int(elixir) > _elixir_seen else -1.0
+		_elixir_seen = int(elixir)
+	var center := area.position + Vector2(20, 18)
+	var pop := clampf(1.0 - (_anim_t - _elixir_pop) / 0.35, 0.0, 1.0) if _elixir_pop >= 0.0 else 0.0
+	if pop > 0.0:   # destello al ganar un punto
+		draw_circle(center, 18 + 4 * pop, Color(main, 0.5 * pop), true, -1, true)
+	draw_circle(center, 18, Color("6effe2") if full else Color("9b5de5"), true, -1, true)
+	draw_string(font, center + Vector2(-20, 8), str(int(elixir)), HORIZONTAL_ALIGNMENT_CENTER, 40, 23, Color("10081f") if full else Color.WHITE)
 
 
 # en móviles alargados sobra una franja bajo la mano; las cartas crecen hacia ella.
 # Se dejan 24 libres abajo para el gesto de inicio del teléfono.
 func card_size() -> Vector2:
 	return CARD_SIZE + Vector2(0, clampf(screen_off.y - 24.0, 0.0, CARD_GROW))
-
-
-# con franja libre bajo la mano, el sonido baja allí con botones grandes.
-# ponytail: sin franja (16:9) sigue en su fila de 36 de alto; para agrandarlo ahí haría falta un menú de pausa.
-func place_sound_bar() -> void:
-	var top := CARD_Y + card_size().y + 12
-	var height := minf(BASE_SIZE.y + screen_off.y - 24.0 - top, 84.0)
-	var roomy := height >= 74.0
-	for button in [mute_button, music_button]:
-		button.custom_minimum_size = Vector2(200, height) if roomy else Vector2.ZERO
-		button.add_theme_font_size_override("font_size", 24 if roomy else 16)
-	volume_slider.custom_minimum_size = Vector2(110, height if roomy else 34.0)
-	volume_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sound_bar.add_theme_constant_override("separation", 16 if roomy else 4)
-	sound_bar.position = Vector2(14, top) if roomy else Vector2(354, 1116)
-	sound_bar.size = Vector2(692, height) if roomy else Vector2.ZERO
 
 
 func _draw_hand(font: Font) -> void:
@@ -953,39 +1135,20 @@ func draw_tutorial(on: CanvasItem) -> void:
 	on.draw_multiline_string(ThemeDB.fallback_font, Vector2(30, 452), TUTORIAL[tutorial], HORIZONTAL_ALIGNMENT_CENTER, 660, 26, -1, Color(1, 1, 1, opacity))
 
 
-# Lo llama fx_layer desde su _draw: esa capa va por encima de las unidades, así nada tapa el texto.
-func draw_result(on: CanvasItem) -> void:
-	var font := ThemeDB.fallback_font
-	on.draw_rect(Rect2(-screen_off, screen_size), Color(0.03, 0.01, 0.07, 0.8))
-	var text: String = {"win": "VICTORIA", "lose": "DERROTA", "draw": "EMPATE"}[result]
-	var col: Color = {"win": Color("fee440"), "lose": Color("f15bb5"), "draw": COL_TEXT}[result]
-	on.draw_string(font, Vector2(0, 600), text, HORIZONTAL_ALIGNMENT_CENTER, 720, 80, col)
-	on.draw_string(font, Vector2(0, 670), "%d  -  %d" % [crowns(0), crowns(1)], HORIZONTAL_ALIGNMENT_CENTER, 720, 40, Color.WHITE)
-	on.draw_string(font, Vector2(0, 730), "+%d monedas · Tienes %d" % [reward, progress.coins], HORIZONTAL_ALIGNMENT_CENTER, 720, 32, Color("fee440"))
-	on.draw_string(font, Vector2(0, 800), "Toca para jugar otra vez", HORIZONTAL_ALIGNMENT_CENTER, 720, 28, COL_TEXT)
-	on.draw_rect(Rect2(85, 1010, 550, 216), Color(0.03, 0.01, 0.07, 0.88))
-	var learn := lesson()
-	if learn != "":
-		var box := Rect2(40, 850, 640, 150)
-		on.draw_rect(box, Color(0.05, 0.02, 0.12, 0.9))
-		on.draw_rect(box, Color("00f5d4"), false, 2.0)
-		on.draw_multiline_string(font, Vector2(56, 890), learn, HORIZONTAL_ALIGNMENT_CENTER, 608, 24, -1, Color.WHITE)
-
-
 # La partida como lección contra el bot: al perder, la carta rival clave; al ganar, la tuya;
 # con su dato de ciencia. Las minis cuentan como su carta (mismo sprite).
 # ponytail: ni en LAN (el invitado no lleva la cuenta) ni en empate.
-func lesson() -> String:
-	if result not in ["win", "lose"] or lan.role != "":
-		return ""
+func key_card() -> Dictionary:
+	if result not in ["win", "lose"] or lan.role != "" or abandoned:
+		return {}
 	var weights: Dictionary = impact[0 if result == "win" else 1]
 	if weights.is_empty():
-		return ""
+		return {}
 	var best: String = weights.keys().reduce(func(a, b): return a if weights[a] >= weights[b] else b)
 	for card in Cards.LIST:
 		if (card.has("sprite") and card.sprite.resource_path == best) or card.name == best:
-			return "%s fue clave en tu %s.\n%s" % [card.name, "victoria" if result == "win" else "derrota", card.fact]
-	return ""
+			return card
+	return {}
 
 
 # Controles nativos: teclado, ratón y toque, también sobre el canvas web.
@@ -1008,16 +1171,19 @@ func fit_screen(size := Vector2.ZERO) -> void:
 	screen_size = size.max(BASE_SIZE)
 	screen_off = ((screen_size - BASE_SIZE) / 2.0).floor()
 	get_viewport().canvas_transform = Transform2D(0.0, screen_off)
-	if practice_layer:
-		practice_layer.get_node("ReceptorLesson").position = screen_off
+	# Práctica y revancha van en su propia capa, sin desplazar: ocupan la pantalla desde cero.
+	for page in [practice_layer.get_node("ReceptorLesson") if practice_layer else null, swap_picker]:
+		if page:
+			page.fill(screen_size)
 	if ui_layer:
 		ui_layer.offset = screen_off
-		if music_button:
-			place_sound_bar()
-		for panel in [start_panel, collection, lan_lobby]:
+		for panel in [start_panel, collection, defense_info, lan_lobby, pause_menu, result_screen]:
 			if panel:
 				panel.position = -screen_off
-				panel.size = screen_size
+				if panel is NeonPage:
+					panel.fill(screen_size)
+				else:
+					panel.size = screen_size
 	queue_redraw()
 
 
@@ -1103,93 +1269,45 @@ func _build_controls() -> void:
 	ui_layer = layer
 	add_child(layer)
 	get_viewport().size_changed.connect(fit_screen)
-	var bar := HBoxContainer.new()
-	sound_bar = bar
-	bar.position = Vector2(354, 1116)
-	layer.add_child(bar)
-	var mute := Button.new()
-	mute_button = mute
-	mute.name = "SoundMute"
-	mute.toggle_mode = true
-	mute.tooltip_text = "Activar o silenciar efectos de sonido"
-	bar.add_child(mute)
-	var on_mute := func(value: bool) -> void:
-		sound.set_muted(value)
-		mute.text = "Activar sonido" if value else "Silenciar"
-		if progress.sound_muted != value:
-			progress.sound_muted = value
-			progress.save()
-	mute.toggled.connect(on_mute)
-	mute.set_pressed_no_signal(progress.sound_muted)
-	on_mute.call(progress.sound_muted)   # aplica lo guardado
-	var volume := HSlider.new()
-	volume_slider = volume
-	volume.name = "SoundVolume"
-	volume.min_value = 0
-	volume.max_value = 1
-	volume.step = 0.05
-	sound.set_volume(progress.volume)
-	volume.value = progress.volume
-	volume.custom_minimum_size = Vector2(110, 34)
-	volume.tooltip_text = "Volumen de efectos"
-	bar.add_child(volume)
-	volume.value_changed.connect(func(value: float) -> void:
-		sound.set_volume(value)
-		if progress.volume != value:
-			progress.volume = value
-			progress.save())
-	var music := Button.new()
-	music_button = music
-	music.name = "MusicToggle"
-	music.text = "Música"
-	music.toggle_mode = true
-	music.tooltip_text = "Activar o apagar la música de batalla"
-	bar.add_child(music)
-	var on_music := func(off: bool) -> void:
-		sound.set_music(not off)
-		music.text = "Sin música" if off else "Música"
-		if progress.music_on == off:
-			progress.music_on = not off
-			progress.save()
-	music.toggled.connect(on_music)
-	music.set_pressed_no_signal(not progress.music_on)
-	on_music.call(not progress.music_on)
-	for button in [mute, music]:   # mismo marco que los botones del inicio
-		for state in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
-			var style := StyleBoxFlat.new()
-			style.bg_color = Color("281745")
-			style.border_color = Color("8fffea") if state in ["hover", "focus"] else Color("7550a4")
-			style.draw_center = state != "focus"
-			style.set_border_width_all(2)
-			style.set_corner_radius_all(14)
-			style.content_margin_left = 6
-			style.content_margin_right = 6
-			button.add_theme_stylebox_override(state, style)
-	place_sound_bar()
-	lan_leave = Button.new()
-	lan_leave.text = "Salir de sala"
-	lan_leave.position = Vector2(6, 1114)
-	lan_leave.custom_minimum_size = Vector2(138, 36)
-	lan_leave.add_theme_font_size_override("font_size", 19)
-	layer.add_child(lan_leave)
-	lan_leave.hide()
-	lan_leave.pressed.connect(_leave_lan)
-	result_rematch = Button.new()
-	result_rematch.text = "Revancha · Cambiar una carta"
-	result_rematch.position = Vector2(110, 1026)
-	result_rematch.size = Vector2(500, 84)
-	result_rematch.add_theme_font_size_override("font_size", 28)
-	layer.add_child(result_rematch)
-	result_rematch.hide()
-	result_rematch.pressed.connect(_open_rematch)
-	result_practice = Button.new()
-	result_practice.text = "Practicar receptores"
-	result_practice.position = Vector2(110, 1130)
-	result_practice.size = Vector2(500, 84)
-	result_practice.add_theme_font_size_override("font_size", 32)
-	layer.add_child(result_practice)
-	result_practice.hide()
-	result_practice.pressed.connect(_open_practice.bind(result_practice))
+	pause_button = Button.new()
+	pause_button.name = "PauseOpen"
+	pause_button.tooltip_text = "Pausa, sonido y salir"
+	pause_button.accessibility_name = "Pausa"
+	pause_button.focus_mode = Control.FOCUS_NONE   # Espacio e Intro no deben pausar a mitad de partida
+	pause_button.position = Vector2(642, 1074)
+	pause_button.size = Vector2(74, 76)
+	for state in ["normal", "hover", "pressed"]:
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color("502a80") if state == "pressed" else Color("2a1748")
+		style.border_color = Color("8fffea") if state == "hover" else Color("8154ba")
+		style.set_border_width_all(2)
+		style.set_corner_radius_all(20)
+		pause_button.add_theme_stylebox_override(state, style)
+	pause_button.draw.connect(func():
+		for x in [25, 40]:
+			pause_button.draw_rect(Rect2(x, 24, 9, 28), Color.WHITE))
+	pause_button.pressed.connect(func():
+		sound.play_event("select")
+		open_pause())
+	layer.add_child(pause_button)
+	pause_button.hide()
+	result_screen = ResultScreen.new()
+	result_screen.name = "ResultScreen"
+	layer.add_child(result_screen)
+	result_rematch = result_screen.rematch_button
+	result_practice = result_screen.practice_button
+	result_screen.play_again_requested.connect(play_again)
+	result_screen.rematch_requested.connect(_open_rematch)
+	result_screen.practice_requested.connect(func(): _open_practice(result_practice))
+	result_screen.home_requested.connect(_leave_lan)
+	pause_menu = PauseMenu.new()
+	pause_menu.name = "PauseMenu"
+	pause_menu.sound = sound
+	pause_menu.progress = progress
+	pause_menu.z_index = 1
+	layer.add_child(pause_menu)
+	pause_menu.refresh()   # aplica el sonido guardado
+	pause_menu.left.connect(_leave_match)
 	if started:
 		return
 	start_panel = PanelContainer.new()
@@ -1281,7 +1399,7 @@ func _build_controls() -> void:
 	learn_defenses.pressed.connect(func():
 		start_panel.hide()
 		defense_info.show()
-		defense_info.get_node("Volver").grab_focus())
+		defense_info.back.grab_focus())
 	defense_info.upgraded.connect(refresh)
 	defense_info.closed.connect(func():
 		defense_info.hide()
@@ -1309,7 +1427,8 @@ func _build_controls() -> void:
 	lan_lobby.back_requested.connect(_leave_lan)
 	wifi.pressed.connect(func():
 		start_panel.hide()
-		lan_lobby.show())
+		lan_lobby.show()
+		lan_lobby.back.grab_focus())
 	var menu := VBoxContainer.new()
 	menu.alignment = BoxContainer.ALIGNMENT_CENTER
 	menu.add_theme_constant_override("separation", 24)
@@ -1341,14 +1460,14 @@ func _build_controls() -> void:
 		sound.play_event("select"))
 
 
-# Aviso del tutorial sobre los controles de sonido: marco que late alrededor y cartel encima.
-const SOUND_TIP := "Abajo tienes el sonido: «Silenciar» quita los efectos, la barra baja su volumen y «Música» la enciende o la apaga."
+# Aviso del tutorial sobre la pausa y el sonido: marco que late alrededor y cartel encima.
+const SOUND_TIP := "Aquí abajo, a la derecha, pausas la partida. Dentro tienes el volumen de los efectos y la música."
 
 
 func _draw_sound_tip(on: CanvasItem) -> void:
 	var opacity := minf(sound_tip_time, 1.0)
 	var glow := Color(1, 0.9, 0.25, (0.55 + 0.45 * sin(_anim_t * 5.0)) * opacity)
-	on.draw_rect(Rect2(sound_bar.position, sound_bar.size).grow(2), glow, false, 3.0)
+	on.draw_rect(pause_button.get_rect().grow(4), glow, false, 3.0)
 	var box := Rect2(20, 860, 680, 140)
 	on.draw_rect(box, Color(0.05, 0.02, 0.12, 0.9 * opacity))
 	on.draw_rect(box, Color(1, 0.894, 0.251, opacity), false, 2.0)
@@ -1358,60 +1477,35 @@ func _draw_sound_tip(on: CanvasItem) -> void:
 # Copia de seguridad: el progreso como un código de texto. Sirve para pasarlo a otro
 # móvil, a la Web, a otra versión de la app o para recuperarlo tras reinstalar.
 func backup_page(on_close: Callable, safe_top: int = -1) -> Control:
-	if safe_top < 0:
-		safe_top = DisplayServer.get_display_safe_area().position.y if OS.has_feature("android") else 0
-	var page := VBoxContainer.new()
+	var page := NeonPage.new()
 	page.name = "Backup"
-	page.add_theme_constant_override("separation", 20)
-	var top := Control.new()
-	top.custom_minimum_size.y = 24 + ceilf(safe_top / get_viewport().get_stretch_transform().get_scale().y)
-	page.add_child(top)
-	var back := Button.new()
-	back.name = "BackupBack"
-	back.text = "Volver al menú"
-	back.custom_minimum_size.y = 72
-	back.add_theme_font_size_override("font_size", 28)
-	page.add_child(back)
-	var title := Label.new()
-	title.text = "COPIA DE SEGURIDAD"
-	title.add_theme_font_size_override("font_size", 34)
-	title.add_theme_color_override("font_color", Color("00f5d4"))
-	page.add_child(title)
-	var info := Label.new()
-	info.text = "Tu progreso (monedas, niveles, mazo y ajustes) cabe en un código. Guárdalo en tus notas o envíatelo; pegándolo aquí lo recuperas en otro móvil, en la Web o tras reinstalar."
-	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	info.add_theme_font_size_override("font_size", 24)
-	page.add_child(info)
-	var export := Button.new()
+	var layout := page.build_page("‹ Volver", "COPIA", 0, safe_top)
+	page.back.name = "BackupBack"
+	layout.add_child(page._label("Tu progreso cabe en un código: monedas, niveles, mazo y ajustes.", 26, NeonPage.SOFT))
+	var save := page._section(layout, "Guardar")
+	var copied := page._label("Cópialo y pégalo en tus notas.", 25, NeonPage.SOFT)
+	copied.name = "BackupCopied"
+	save.add_child(copied)
+	var export := page._pill("Copiar mi código", 32, true)
 	export.name = "BackupExport"
-	export.text = "Copiar mi código"
-	export.custom_minimum_size.y = 80
-	export.add_theme_font_size_override("font_size", 30)
-	page.add_child(export)
-	var field := LineEdit.new()
+	export.custom_minimum_size.y = 92
+	save.add_child(export)
+	var recover := page._section(layout, "Recuperar")
+	var field := page._field("Pega aquí tu código", 25)
 	field.name = "BackupCode"
-	field.placeholder_text = "Pega aquí tu código"
-	field.custom_minimum_size.y = 72
-	field.add_theme_font_size_override("font_size", 22)
 	field.select_all_on_focus = true
-	page.add_child(field)
-	var restore := Button.new()
-	restore.name = "BackupImport"
-	restore.text = "Restaurar desde el código"
-	restore.custom_minimum_size.y = 80
-	restore.add_theme_font_size_override("font_size", 30)
-	page.add_child(restore)
-	var status := Label.new()
+	recover.add_child(field)
+	var status := page._label("Sustituye el progreso de este dispositivo.", 25, NeonPage.GOLD)
 	status.name = "BackupStatus"
-	status.text = "Restaurar sustituye el progreso de este dispositivo."
-	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	status.add_theme_font_size_override("font_size", 22)
-	status.add_theme_color_override("font_color", Color("fee440"))
-	page.add_child(status)
+	recover.add_child(status)
+	var restore := page._pill("Restaurar", 30)
+	restore.name = "BackupImport"
+	restore.custom_minimum_size.y = 92
+	recover.add_child(restore)
 	export.pressed.connect(func():
 		field.text = progress.export_code(deck)
 		DisplayServer.clipboard_set(field.text)
-		status.text = "Código copiado. Si no se ha copiado solo, mantén pulsado el recuadro y cópialo."
+		copied.text = "Código copiado. Si no se ha copiado solo, mantén pulsado el recuadro de abajo y cópialo."
 		sound.play_event("select"))
 	restore.pressed.connect(func():
 		var restored = progress.import_code(field.text)
@@ -1421,26 +1515,30 @@ func backup_page(on_close: Callable, safe_top: int = -1) -> Control:
 		deck.assign(restored)   # assign: la colección comparte este array
 		save_deck()
 		deal()
-		mute_button.button_pressed = progress.sound_muted
-		music_button.button_pressed = not progress.music_on
-		volume_slider.value = progress.volume
+		pause_menu.refresh()
 		status.text = "Progreso restaurado: %d monedas y un mazo de %d cartas." % [progress.coins, deck.size()]
 		sound.play_event("select"))
-	back.pressed.connect(func():
-		page.queue_free()
-		on_close.call()
-		sound.play_event("select"))
-	back.grab_focus.call_deferred()
-	return page
+	return _closable(page, on_close)
 
 
 # Créditos. La licencia MIT de Godot y las de sus componentes de terceros deben acompañar
 # a todo juego exportado; Engine las da completas y en sincronía con la versión que se exporta.
-const CREDITS := "SINAPSIS\nCreado por D4vRAM369.\n\nCódigo bajo licencia GPL-3.0. El arte, los sonidos, la música y los personajes tienen todos los derechos reservados.\n\nLas voces, los efectos y la música se han generado con IA (ElevenLabs); las ilustraciones, con ayuda de IA.\n\nCódigo fuente: github.com/D4vRAM369/Sinapsis"
+const CREDITS := "Código GPL-3.0. Arte, sonidos, música y personajes: todos los derechos reservados.\n\nVoces, efectos y música generados con IA (ElevenLabs); ilustraciones, con ayuda de IA."
+
+
+# Volver cierra la página, devuelve el foco al menú y suena.
+func _closable(page: NeonPage, on_close: Callable) -> Control:
+	page.back.pressed.connect(func():
+		page.hide()
+		page.queue_free()
+		on_close.call()
+		sound.play_event("select"))
+	page.back.grab_focus.call_deferred()
+	return page
 
 
 func credits_text() -> String:
-	var text := CREDITS + "\n\n— Hecho con Godot Engine —\n\n" + reflow(Engine.get_license_text())
+	var text := "Godot Engine\n\n" + reflow(Engine.get_license_text())
 	text += "\n\n— Componentes de terceros incluidos en Godot —"
 	for info in Engine.get_copyright_info():
 		text += "\n\n" + info.name
@@ -1471,45 +1569,32 @@ func reflow(src: String) -> String:
 
 # safe_top: píxeles de pantalla tapados arriba (cámara, muesca); -1 = preguntar al sistema.
 func credits_page(on_close: Callable, safe_top: int = -1) -> Control:
-	if safe_top < 0:
-		safe_top = DisplayServer.get_display_safe_area().position.y if OS.has_feature("android") else 0
-	var page := VBoxContainer.new()
+	var page := NeonPage.new()
 	page.name = "Credits"
-	page.add_theme_constant_override("separation", 16)
-	var top := Control.new()
-	top.custom_minimum_size.y = 24 + ceilf(safe_top / get_viewport().get_stretch_transform().get_scale().y)
-	page.add_child(top)
-	var back := Button.new()
-	back.name = "CreditsBack"
-	back.text = "Volver al menú"
-	back.custom_minimum_size.y = 72
-	back.add_theme_font_size_override("font_size", 28)
-	page.add_child(back)
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.scroll_deadzone = 12   # como la colección: arrastrar con el dedo desplaza, tocar no
-	page.add_child(scroll)
+	var layout := page.build_page("‹ Volver", "CRÉDITOS", 0, safe_top)
+	page.back.name = "CreditsBack"
+	var game := page._section(layout)
+	for line in [["SINAPSIS", 52, NeonPage.ACTION], ["Creado por D4vRAM369", 28, NeonPage.TEXT], [CREDITS, 24, NeonPage.SOFT], ["github.com/D4vRAM369/Sinapsis", 24, Color("b9a3ff")]]:
+		var label := page._label(line[0], line[1], line[2])
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		game.add_child(label)
+	game.get_child(2).name = "CreditsGame"
+	layout.add_child(page._label("Hecho con Godot Engine · licencias", 26))
+	var card := PanelContainer.new()
+	card.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	card.add_theme_stylebox_override("panel", page._surface(NeonPage.SURFACE, 24, 20))
+	layout.add_child(card)
+	var scroll := page._scroll()
+	card.add_child(scroll)
 	var pad := MarginContainer.new()   # aire entre el texto y la barra de desplazamiento
 	pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	pad.add_theme_constant_override("margin_right", 20)
+	pad.add_theme_constant_override("margin_right", 12)
 	scroll.add_child(pad)
-	var text := Label.new()
+	var text := page._label(credits_text(), 20, NeonPage.SOFT)
 	text.name = "CreditsText"
-	text.text = credits_text()
-	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	text.add_theme_font_size_override("font_size", 20)
 	pad.add_child(text)
-	var bottom := Control.new()
-	bottom.custom_minimum_size.y = 24
-	page.add_child(bottom)
-	back.pressed.connect(func():
-		page.queue_free()
-		on_close.call()
-		sound.play_event("select"))
-	back.grab_focus.call_deferred()
-	return page
+	return _closable(page, on_close)
 
 
 # La práctica tiene su propia capa: al cerrarla se recuperan el menú o el resultado y su foco.
@@ -1519,13 +1604,8 @@ func _open_practice(origin: Button) -> void:
 	ui_layer.hide()
 	practice_layer = CanvasLayer.new()
 	add_child(practice_layer)
-	var background := ColorRect.new()
-	background.color = COL_BG
-	practice_layer.add_child(background)
-	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var challenge := ReceptorLesson.new()
 	challenge.name = "ReceptorLesson"
-	challenge.position = screen_off
 	challenge.closed.connect(func():
 		practice_layer.hide()
 		practice_layer.queue_free()
@@ -1533,6 +1613,7 @@ func _open_practice(origin: Button) -> void:
 		ui_layer.show()
 		origin.grab_focus(), CONNECT_ONE_SHOT)
 	practice_layer.add_child(challenge)
+	fit_screen()
 
 
 func _open_rematch() -> void:
@@ -1554,10 +1635,11 @@ func _open_rematch() -> void:
 		get_tree().root.set_meta("sinapsis_rematch", {"deck": next_deck, "bot": opening, "level": bot_level(), "progress": progress})
 		get_tree().reload_current_scene())
 	swap_layer.add_child(swap_picker)
+	fit_screen()
 
 
 func start_lan_match() -> void:
-	sound_bar.show()
+	result_screen.close()
 	result_practice.hide()
 	result_rematch.hide()
 	bot_enabled = false
@@ -1574,7 +1656,6 @@ func start_lan_match() -> void:
 		start_panel.hide()
 	if is_instance_valid(lan_lobby):
 		lan_lobby.hide()
-	lan_leave.show()
 	started = true
 
 

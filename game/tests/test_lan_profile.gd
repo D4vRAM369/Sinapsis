@@ -5,6 +5,7 @@ const Cards = preload("res://cards.gd")
 const Progress = preload("res://progress.gd")
 const Lan = preload("res://lan_session.gd")
 
+var frame := 0
 var lobby: Node
 
 
@@ -38,6 +39,10 @@ func _initialize() -> void:
 
 
 func _process(_delta: float) -> bool:
+	frame += 1
+	lobby.show()   # oculta no se coloca: se mide como la ve el jugador
+	if frame < 3:
+		return false
 	var ip_field: LineEdit = lobby.find_child("HostIP", true, false)
 	assert(ip_field.virtual_keyboard_type == LineEdit.KEYBOARD_TYPE_URL, "teclado de la IP con punto")
 	# etiquetas con autowrap sin ancho estiraban la sala hasta dejarla vacía en pantalla.

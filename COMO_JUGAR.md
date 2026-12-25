@@ -11,7 +11,9 @@ La primera parte es para jugar: reglas, cartas y partidas entre dos personas. La
 - Activa **3 receptores rivales** para ganar. Al terminar los **5 minutos**, gana quien haya activado más; si hay igualdad se conservan campo y unidades durante una **prórroga de 90 segundos**, con elixir doble. Al acabar gana quien tenga más receptores; si siguen iguales, empatan. Activar tres sigue ganando inmediatamente.
 - Al terminar una partida, toca la pantalla para jugar otra vez.
 
-El botón **Silenciar** y el deslizador controlan los efectos durante la partida. En el navegador, el audio se habilita después de tu primera interacción.
+El botón **⏸** detiene la partida contra el bot. Dentro están el volumen de los efectos (a cero, silencio), la música y **Abandonar partida**, que cuenta como derrota y no da monedas. En Android, Atrás abre y cierra la pausa. En el navegador, el audio se habilita después de tu primera interacción.
+
+Al terminar ves la carta que más influyó: la tuya si ganas, la rival que te frenó si pierdes. **Jugar otra vez** empieza otra partida con el mismo mazo y **Volver al inicio** sale al menú. Un toque salta la animación.
 
 ## Consultar las cartas
 
@@ -23,17 +25,17 @@ Abre los **tres puntos** de la esquina superior derecha para acceder a **Copia d
 
 ## Dos jugadores por Internet
 
-Desde el navegador o Android, abre **Jugar con otra persona**. Una persona pulsa **Crear sala online** y comparte el código de cuatro caracteres. La otra lo escribe y pulsa **Unirse con código**. La primera conexión puede tardar alrededor de un minuto si el servidor de salas estaba inactivo.
+Desde el navegador o Android, abre **Jugar con otra persona**. Una persona pulsa **Crear sala** y comparte el código de cuatro caracteres. La otra lo escribe y pulsa **Unirse**. La primera conexión puede tardar alrededor de un minuto si el servidor de salas estaba inactivo.
 
 ## Dos jugadores en la misma Wi-Fi: paso a paso
 
 1. Instala **la misma versión** de la APK en los dos teléfonos (ARM64, Android 7.0 o posterior).
 2. Conecta los dos teléfonos a la misma Wi-Fi. Cada uno abre la app y pulsa **Jugar con otra persona**.
-3. En el primero, pulsa **Crear sala Wi-Fi**. La pantalla muestra las IP del dispositivo. Comparte la dirección de la Wi-Fi, por ejemplo `192.168.1.20`.
+3. En los dos, toca la pestaña **Misma Wi-Fi**. En el primero, pulsa **Crear sala Wi-Fi**. La pantalla muestra las IP del dispositivo. Comparte la dirección de la Wi-Fi, por ejemplo `192.168.1.20`.
 4. En el segundo, escribe esa IP y pulsa **Unirse por Wi-Fi**. No escribas `127.0.0.1`: en un teléfono esa dirección significa ese propio teléfono.
 5. La partida empieza cuando el invitado termina de conectar. Cada jugador ve su propia neurona abajo, su mano y su elixir. No hay bot ni tutorial en esta partida.
 6. A los cinco minutos, un empate activa una sola prórroga de 90 s conservando el campo y elixir x2. Tres receptores ganan al instante; al acabar la prórroga se comparan los receptores y un segundo empate es definitivo.
-7. **Salir de sala** vuelve al menú. Si alguien se desconecta durante una partida sin resultado, se detiene sin conceder victoria ni monedas. Al terminar normalmente, cada jugador recibe una sola recompensa local; el anfitrión espera confirmación de entrega del resultado antes de cerrar.
+7. En el menú **⏸**, **Salir de sala** vuelve al inicio. En una sala, la partida no se detiene mientras miras ese menú. Si alguien se desconecta durante una partida sin resultado, se detiene sin conceder victoria ni monedas. Al terminar normalmente, cada jugador recibe una sola recompensa local; el anfitrión espera confirmación de entrega del resultado antes de cerrar.
 
 Si no conecta: comprobar misma red, misma versión, IP correcta, anfitrión esperando y permiso de red de Android. Una Wi-Fi de invitados puede aislar dispositivos aunque muestre el mismo nombre de red. En escritorio, el juego utiliza UDP en el puerto **24567**. No hace falta abrir puertos del router hacia Internet para jugar dentro de la misma LAN. Si la conexión falla, la pantalla ofrece un mensaje tras unos diez segundos; volver o reintentar.
 
@@ -124,7 +126,7 @@ El primer comando comprueba también el flujo de salas online. Cada prueba aprob
 
 ## Practicar receptores
 
-Pulsa **Practicar** en el inicio o **Practicar receptores** después de una partida contra el bot. Primero tienes que activar el receptor DA. Toca cada carta para comparar sus siglas con las del receptor y pulsa **Desplegar** cuando hayas decidido. Puedes repetir la jugada. En **Ahora defiéndelo** cambias de lado y eliges a qué unidad interceptar. Después puedes leer **¿Y en el cerebro?** o volver a la pantalla de origen.
+Pulsa **Practicar** en el inicio o al terminar una partida contra el bot. Primero tienes que activar el receptor DA. Toca cada carta para comparar sus siglas con las del receptor y pulsa **Desplegar** cuando hayas decidido. Puedes repetir la jugada. En **Ahora defiéndelo** cambias de lado y eliges a qué unidad interceptar. Después puedes leer **¿Y en el cerebro?** o volver a la pantalla de origen.
 
 Durante una batalla, seleccionar una carta de familia compatible resalta los receptores rivales libres con un anillo y las mismas siglas. Para alcanzarlos sigue siendo necesario abrir la compuerta.
 
@@ -132,7 +134,7 @@ Al seleccionar una carta, compara sus siglas y su color con los del receptor res
 
 ## Revancha con una carta cambiada
 
-Después de una partida contra el bot, pulsa **Revancha · Cambiar una carta**. Elige la carta que sale y la que entra, y juega contra el mismo rival. Este cambio sirve para comparar dos estrategias durante la revancha; tu mazo guardado sigue disponible para otras partidas.
+Después de una partida contra el bot, pulsa **Cambiar una carta**. Toca la carta que sale, después la que entra, y pulsa **Jugar revancha** para repetir contra el mismo rival. Si te equivocas, toca uno de los dos huecos de arriba y elige otra. Este cambio sirve para comparar dos estrategias durante la revancha; tu mazo guardado sigue disponible para otras partidas.
 
 ## Conoce tus defensas
 

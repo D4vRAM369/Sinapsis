@@ -46,9 +46,9 @@ func _process(_delta: float) -> bool:
 	assert(arena.tutorial_hint_time > 0.0)
 	arena._step_tutorial(1.0)
 	assert(arena.tutorial_hint_time == 0.0 and arena.tutorial == 2, "el aviso se oculta sin esperar a romper la compuerta")
-	assert(arena.sound_tip_time > 0.0, "después, un aviso enseña los controles de sonido")
+	assert(arena.sound_tip_time > 0.0, "después, un aviso enseña la pausa y el sonido")
 	arena._step_tutorial(8.0)
-	assert(arena.sound_tip_time == 0.0 and arena.tutorial == 2, "el aviso de sonido se va solo")
+	assert(arena.sound_tip_time == 0.0 and arena.tutorial == 2, "el aviso de la pausa se va solo")
 	arena._step_tutorial(20.0)
 	assert(arena.sound_tip_time == 0.0, "y no vuelve")
 

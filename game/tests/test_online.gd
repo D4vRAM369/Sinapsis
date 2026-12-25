@@ -57,6 +57,9 @@ func run() -> void:
 	assert(wifi_host.is_visible_in_tree() == false and not OS.has_feature("web"), "botones Wi-Fi existen fuera de la web")
 	host.lan_lobby.show()
 	guest.lan_lobby.show()
+	assert(not wifi_host.is_visible_in_tree() and host.lan_lobby.online_host.is_visible_in_tree(), "se entra por Internet")
+	for side in [host, guest]:
+		side.lan_lobby.find_child("WifiTab", true, false).pressed.emit()
 	assert(wifi_host.is_visible_in_tree() and wifi_join.is_visible_in_tree(), "la parte Wi-Fi se ve en la app")
 	wifi_host.pressed.emit()
 	assert(host.lan.role == "host" and not host.lan.online, "crear sala Wi-Fi usa la red local")

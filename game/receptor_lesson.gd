@@ -1,14 +1,13 @@
 # Reto sin reloj: se repite la misma posición y después se defiende desde el otro lado.
-extends Control
+extends "res://neon_page.gd"
 
 signal closed
 
 const Cards = preload("res://cards.gd")
 const Receptor = preload("res://receptor.gd")
 const TARGET := "dopamina"
-const ACCENT := Color("00f5d4")
-const INK := Color("ede6ff")
 const MOVEMENT_TIME := 1.15
+const FIELD := Vector2(656, 460)
 enum Phase { CHOOSE, MOVING, RESULT }
 
 var phase := Phase.CHOOSE
@@ -18,7 +17,8 @@ var elapsed := 0.0
 var pulse := 0.0
 
 var options: Array[Button] = []
-var heading: Label
+var field: Control        # el campo dibujado: receptor, compuerta y unidades
+var _cards: HBoxContainer
 var prompt: Label
 var feedback: Label
 var action: Button
@@ -26,45 +26,30 @@ var science: Button
 
 
 func _ready() -> void:
-	size = Vector2(720, 1280)
-	mouse_filter = Control.MOUSE_FILTER_STOP
-	heading = _label(Rect2(36, 28, 430, 80), 42)
-	var leave := _button(Rect2(490, 35, 194, 66), "Salir del reto")
-	leave.pressed.connect(func(): closed.emit())
-	prompt = _label(Rect2(38, 658, 644, 110), 30)
-	for i in 2:
-		var b := _button(Rect2(36 + 328 * i, 792, 320, 86), "")
-		b.expand_icon = true
-		b.pressed.connect(_choose.bind(i))
-		options.append(b)
-	feedback = _label(Rect2(38, 904, 644, 140), 27)
-	action = _button(Rect2(36, 1064, 648, 84), "")
-	action.pressed.connect(_act)
-	science = _button(Rect2(36, 1167, 648, 74), "¿Y en el cerebro?")
+	var layout := build_page("‹ Salir", "PRACTICAR")
+	back.pressed.connect(func(): closed.emit())
+	field = Control.new()
+	field.custom_minimum_size = FIELD
+	field.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	field.draw.connect(_draw_field)
+	layout.add_child(field)
+	prompt = _label("", 29)
+	layout.add_child(prompt)
+	_cards = HBoxContainer.new()
+	_cards.add_theme_constant_override("separation", 16)
+	layout.add_child(_cards)
+	feedback = _label("", 25, SOFT)
+	layout.add_child(feedback)
+	_spacer(layout)
+	science = _pill("¿Y en el cerebro?", 26)
+	science.custom_minimum_size.y = 76
 	science.pressed.connect(_show_science)
+	layout.add_child(science)
+	action = _pill("", 34, true)
+	action.custom_minimum_size.y = 96
+	action.pressed.connect(_act)
+	layout.add_child(action)
 	_reset_position()
-
-
-func _button(bounds: Rect2, caption: String) -> Button:
-	var button := Button.new()
-	button.position = bounds.position
-	button.size = bounds.size
-	button.text = caption
-	button.add_theme_font_size_override("font_size", 25)
-	add_child(button)
-	return button
-
-
-func _label(bounds: Rect2, font_size: int) -> Label:
-	var label := Label.new()
-	label.position = bounds.position
-	label.size = bounds.size
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", font_size)
-	label.add_theme_color_override("font_color", INK)
-	add_child(label)
-	return label
 
 
 func _card(slot: int) -> Dictionary:
@@ -79,32 +64,37 @@ func _reset_position() -> void:
 	phase = Phase.CHOOSE
 	elapsed = 0.0
 	selected = -1
-	heading.text = "Defiende el receptor" if defending else "Activa el receptor"
-	prompt.text = "Dos unidades se acercan. Solo puedes frenar una. ¿Cuál amenaza tu receptor?" if defending else "La compuerta está abierta. Tienes elixir para cualquiera de las dos cartas. ¿Cuál desplegarías?"
+	heading.text = "DEFENDER" if defending else "PRACTICAR"
+	prompt.text = "Dos unidades se acercan. Solo puedes frenar una. ¿Cuál amenaza tu receptor?" if defending else "La compuerta está abierta. ¿Qué carta desplegarías?"
+	for old in options:
+		_cards.remove_child(old)
+		old.queue_free()
+	options.clear()
 	for i in 2:
 		var card := _card(i)
-		options[i].icon = card.sprite
-		options[i].text = "%s\n%s" % [card.name, Receptor.FAMILY_LABELS[card.family]]
-		options[i].disabled = false
-		for state in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_disabled_color"]:
-			options[i].add_theme_color_override(state, Receptor.FAMILY_COLORS[card.family])
+		var button := _card_button(card, 224, "%s\n%s" % [card.name, Receptor.FAMILY_LABELS[card.family]], Receptor.FAMILY_COLORS[card.family])
+		button.pressed.connect(_choose.bind(i))
+		_cards.add_child(button)
+		options.append(button)
 	action.text = "Interceptar" if defending else "Desplegar"
 	action.disabled = true
 	science.hide()
-	feedback.text = "Elige la unidad que vas a detener." if defending else "Compara el color y las siglas de cada carta con los del receptor."
+	feedback.text = "Elige la unidad que vas a detener." if defending else "Compara el color y las siglas de la carta con los del receptor."
 	options[0].grab_focus()
-	queue_redraw()
+	field.queue_redraw()
 
 
 func _choose(slot: int) -> void:
 	if phase != Phase.CHOOSE:
 		return
 	selected = slot
+	for i in 2:
+		_pick_frame(options[i], i == slot)
 	options[slot].grab_focus()
 	var card := _card(slot)
 	feedback.text = "%s · %s\nPuedes cambiar tu elección." % [card.name, Receptor.FAMILY_LABELS[card.family]]
 	action.disabled = false
-	queue_redraw()
+	field.queue_redraw()
 
 
 func _act() -> void:
@@ -132,7 +122,7 @@ func _process(delta: float) -> void:
 		elapsed = minf(elapsed + delta, MOVEMENT_TIME)
 		if elapsed >= MOVEMENT_TIME:
 			_finish_move()
-	queue_redraw()
+	field.queue_redraw()
 
 
 func _finish_move() -> void:
@@ -156,33 +146,44 @@ func _show_science() -> void:
 	action.grab_focus()
 
 
-func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color("120525"))
-	draw_rect(Rect2(36, 142, 648, 490), Color("211331"))
-	var target := Vector2(360, 513 if defending else 267)
-	var gate_y := 360.0 if defending else 421.0
+# Mitad rival en rosa oscuro y mitad propia en azul, como el campo de la partida.
+func _draw_field() -> void:
+	var gate_y := 200.0 if defending else 264.0
+	var target := Vector2(FIELD.x / 2, 342 if defending else 122)
 	var font := ThemeDB.fallback_font
+	for half in [[Color("2c0a35"), 0.0, gate_y], [Color("0b1430"), gate_y, FIELD.y]]:
+		var style := StyleBoxFlat.new()
+		style.bg_color = half[0]
+		var top: bool = half[1] == 0.0
+		style.corner_radius_top_left = 24 if top else 0
+		style.corner_radius_top_right = 24 if top else 0
+		style.corner_radius_bottom_left = 0 if top else 24
+		style.corner_radius_bottom_right = 0 if top else 24
+		field.draw_style_box(style, Rect2(0, half[1], FIELD.x, half[2] - half[1]))
+	var frame := _surface(Color.TRANSPARENT, 24)
+	field.draw_style_box(frame, Rect2(Vector2.ZERO, FIELD))
+	field.draw_string(font, Vector2(20, gate_y + 36 if defending else 36.0), "TU RECEPTOR" if defending else "RECEPTOR RIVAL", HORIZONTAL_ALIGNMENT_LEFT, -1, 23, Color("8fd3ff") if defending else Color("ff88b4"))
+	field.draw_dashed_line(Vector2(4, gate_y), Vector2(FIELD.x - 4, gate_y), ACCENT, 5, 18)
+	field.draw_string(font, Vector2(0, gate_y - 12 if defending else gate_y + 32), "Compuerta abierta", HORIZONTAL_ALIGNMENT_CENTER, FIELD.x, 22, ACCENT)
 	var color: Color = Receptor.FAMILY_COLORS[TARGET]
-	draw_string(font, Vector2(54, 184), "TU RECEPTOR" if defending else "RECEPTOR RIVAL", HORIZONTAL_ALIGNMENT_LEFT, -1, 21, INK)
-	for ends in [Vector2(36, 251), Vector2(469, 684)]:
-		draw_line(Vector2(ends.x, gate_y), Vector2(ends.y, gate_y), ACCENT.darkened(0.45), 6)
-	draw_string(font, Vector2(38, gate_y + 8), "Compuerta abierta", HORIZONTAL_ALIGNMENT_CENTER, 644, 20, ACCENT)
+	for ring in 4:   # brillo del receptor
+		field.draw_circle(target, 60.0 + 12.0 * ring, Color(color, 0.05))
 	var bound := phase == Phase.RESULT and _compatible(selected) != defending
 	var texture: Texture2D = Receptor.TEX_ON[TARGET] if bound else Receptor.TEX_OFF[TARGET]
-	draw_texture_rect(texture, Rect2(target - Vector2(45, 45), Vector2(90, 90)), false)
+	field.draw_texture_rect(texture, Rect2(target - Vector2(56, 56), Vector2(112, 112)), false)
 	if phase == Phase.CHOOSE and _compatible(selected):
-		draw_arc(target, 56.0 + 4.0 * sin(pulse), 0.0, TAU, 48, color, 3.0, true)
-	Receptor.draw_family_badge(self, TARGET, Rect2(target + Vector2(-31, 51), Vector2(62, 25)))
+		field.draw_arc(target, 66.0 + 4.0 * sin(pulse), 0.0, TAU, 48, color, 3.0, true)
+	Receptor.draw_family_badge(field, TARGET, Rect2(target + Vector2(-31, 62), Vector2(62, 25)))
 	var progress := elapsed / MOVEMENT_TIME
 	for i in 2:
 		if not defending and i != selected:
 			continue
-		var start := Vector2(205 + i * 309, 235 if defending else 558)
-		var dest := target + Vector2(-85 if i == 0 else 85, -9 if defending else 10)
+		var start := Vector2(170 + i * 316, 70 if defending else 372)
+		var dest := target + Vector2(-100 if i == 0 else 100, -9 if defending else 10)
 		if defending and i == selected:
 			dest = start.lerp(dest, 0.19)
 		var pos := start.lerp(dest, progress)
-		draw_texture_rect(_card(i).sprite, Rect2(pos - Vector2(36, 36), Vector2(72, 72)), false)
-		Receptor.draw_family_badge(self, _card(i).family, Rect2(pos + Vector2(-25, 32), Vector2(50, 25)))
+		field.draw_texture_rect(_card(i).sprite, Rect2(pos - Vector2(46, 46), Vector2(92, 92)), false)
+		Receptor.draw_family_badge(field, _card(i).family, Rect2(pos + Vector2(-25, 42), Vector2(50, 25)))
 		if defending and i == selected and phase != Phase.CHOOSE:
-			draw_arc(pos, 39, 0, TAU, 40, ACCENT, 4, true)
+			field.draw_arc(pos, 50, 0, TAU, 40, ACCENT, 4, true)

@@ -53,6 +53,13 @@ var _aura_cd := 0.0
 var _run_dist := 0.0
 var _since_attack := 999.0
 var _blinked := false
+# Solo para el dibujo, los calcula animate(). El combate no los lee.
+var _walk := 0.0             # 0 quieto → 1 andando
+var _prep := 0.0             # preparación del golpe, 0 → 1
+var _side := 1.0             # hacia dónde se le ve mirar
+var _turn_t := 0.0
+var _hit_glow := 0.0         # destello de golpe visible
+var _hit_wait := 0.0
 
 
 func setup(card: Dictionary) -> void:
@@ -86,8 +93,7 @@ func step(delta: float) -> void:
 	_haste_t = maxf(_haste_t - delta, 0.0)
 	_command_t = maxf(_command_t - delta, 0.0)
 	_since_attack += delta
-	z_index = int(position.y)   # los de más abajo se pintan delante
-	queue_redraw()
+	animate(delta)
 	if hp <= 0:
 		return
 	if data.has("decay"):               # se desgasta sola (Metaxelerón); la arena la retira al llegar a 0
@@ -153,6 +159,45 @@ func step(delta: float) -> void:
 		if data.has("charge"):
 			_run_dist += before.distance_to(position)
 			charging = charging or _run_dist >= data.charge.dist
+
+
+# En un barullo las unidades se empujan en cada fotograma y su estado, su dirección o su orden van y vienen;
+# dibujado tal cual, parpadean. Aquí se suaviza lo que se ve. La llaman step() y la vista del invitado.
+func animate(delta: float) -> void:
+	_walk = move_toward(_walk, 1.0 if state == "walk" else 0.0, delta / 0.15)
+	var w := clampf(_windup / load_time, 0.0, 1.0) if _windup >= 0.0 else 0.0
+	_prep = w if w >= _prep or _strike > 0.0 else move_toward(_prep, w, delta / 0.15)
+	_turn_t = _turn_t + delta if _face != _side else 0.0
+	if _turn_t >= 0.12:
+		_side = _face
+		_turn_t = 0.0
+	_hit_glow = maxf(_hit_glow - delta, 0.0)
+	_hit_wait = maxf(_hit_wait - delta, 0.0)
+	if _flash > 0.0 and _hit_wait == 0.0:   # menos de tres destellos por segundo aunque lluevan golpes
+		_hit_glow = 0.12
+		_hit_wait = 0.36
+	queue_redraw()
+
+
+# Los de más abajo se pintan delante. `order` es el orden del fotograma anterior: quien va delante sigue
+# delante hasta que otro lo adelanta 4 px; así, dos vecinos a la misma altura no se alternan. Devuelve el nuevo.
+static func stack(order: Array, units: Array) -> Array:
+	var sorted: Array = order.filter(func(u): return is_instance_valid(u) and units.has(u))
+	for u in units:
+		if not sorted.has(u):
+			sorted.append(u)
+	for i in range(1, sorted.size()):
+		var u: Node2D = sorted[i]
+		var j := i
+		while j > 0 and sorted[j - 1].position.y > u.position.y + 4.0:
+			sorted[j] = sorted[j - 1]
+			j -= 1
+		sorted[j] = u
+	var z := -4096
+	for u in sorted:
+		z = maxi(int(u.position.y), z + 1)   # sin empates: con la misma altura decidiría el orden de creación
+		u.z_index = z
+	return sorted
 
 
 # Furia: el ritmo de golpe sube con la vida perdida (1 con vida llena, rage.max casi muerto).
@@ -308,20 +353,19 @@ func sprite_size() -> Vector2:
 
 
 func _draw() -> void:
-	var walking := state == "walk"
-	var w := clampf(_windup / load_time, 0.0, 1.0) if _windup >= 0.0 else 0.0   # preparación 0→1
+	var w := _prep   # preparación 0→1
 	var striking := _strike > 0.0
-	var off := Vector2(0, -absf(sin(_t * 10.0)) * 6.0 if walking else 0.0)
-	var squash := 0.06 * sin(_t * 20.0) if walking else 0.025 * sin(_t * 3.0)
+	var off := Vector2(0, -absf(sin(_t * 10.0)) * 6.0 * _walk)
+	var squash := lerpf(0.025 * sin(_t * 3.0), 0.06 * sin(_t * 20.0), _walk)
 	var sx := 1.0 + squash
 	var sy := 1.0 - squash
-	var tilt := sin(_t * 10.0) * 0.07 if walking else 0.0
+	var tilt := sin(_t * 10.0) * 0.07 * _walk
 	var team_col := Color("00f5d4") if team == 0 else Color("f15bb5")
 
 	# Pose de ataque según el estilo de la carta
 	match style:
 		"whip":   # se echa atrás y restalla
-			tilt += -0.3 * w * _face + (0.35 * _face if striking else 0.0)
+			tilt += -0.3 * w * _side + (0.35 * _side if striking else 0.0)
 			off += _aim * (12.0 if striking else 0.0)
 		"cast":   # levita y se carga
 			off.y -= 10.0 * w
@@ -342,7 +386,7 @@ func _draw() -> void:
 		"spit":   # se echa atrás y escupe
 			off += _aim * (14.0 if striking else -8.0 * w)
 		"lull":   # se mece
-			tilt += sin(_t * 4.0) * 0.15 * (1.0 if state == "attack" else 0.0)
+			tilt += sin(_t * 4.0) * 0.15 * (1.0 - _walk)
 			if striking:
 				sx *= 1.08; sy *= 1.08
 		"float":  # levita siempre, se eleva al concentrarse
@@ -354,7 +398,7 @@ func _draw() -> void:
 			if striking:
 				sy *= 1.1
 		"dash":   # siempre inclinado hacia delante; carga = más inclinado
-			tilt += 0.18 * _face + (0.15 * _face if charging else 0.0)
+			tilt += 0.18 * _side + (0.15 * _side if charging else 0.0)
 			off += _aim * (16.0 if striking else 0.0)
 		"prism":  # alza la varita y vibra
 			off.y -= 6.0 * w
@@ -380,8 +424,8 @@ func _draw() -> void:
 		var squish := 0.3 * sin(k * PI) * (1.0 - k)
 		sx *= 1.0 + squish
 		sy *= 1.0 - squish
-	if _flash > 0:   # golpe recibido: se encoge hacia atrás un instante
-		var f := _flash / 0.12
+	if _hit_glow > 0:   # golpe recibido: se encoge hacia atrás un instante
+		var f := _hit_glow / 0.12
 		sx *= 1.0 + 0.12 * f
 		sy *= 1.0 - 0.1 * f
 
@@ -398,18 +442,18 @@ func _draw() -> void:
 		tint = Color.from_hsv(fmod(_t * 1.5, 1.0), 0.5, 1.0)
 	if style == "smash" and hp < max_hp:
 		tint = tint.lerp(Color(1, 0.5, 0.4), (1.0 - hp / max_hp) * 0.5 * absf(sin(_t * 8.0)))
-	if _flash > 0.06:   # destello blanco y después rojo
+	if _hit_glow > 0.06:   # destello blanco y después rojo
 		tint = Color(2.2, 2.2, 2.2)
-	elif _flash > 0:
+	elif _hit_glow > 0:
 		tint = Color(1, 0.45, 0.45)
 	elif _heal_glow > 0:
-		tint = Color(0.6, 1, 0.75)
+		tint = Color.WHITE.lerp(Color(0.6, 1, 0.75), _heal_glow / 0.4)   # se desvanece: las auras curan cada 0,5 s
 	elif _slow_t > 0:
 		tint = Color(0.6, 0.8, 1)
 	if sprite:
 		var size := sprite_size()
 		h = size.y
-		draw_set_transform(off, tilt, Vector2(sx * _face, sy))
+		draw_set_transform(off, tilt, Vector2(sx * _side, sy))
 		if invisible:
 			tint.a = 0.35 if team == 0 else 0.12
 		draw_texture_rect(sprite, Rect2(Vector2(-size.x / 2, -size.y + 4), size), false, tint)
@@ -430,7 +474,7 @@ func _draw() -> void:
 	if charging:                     # líneas de velocidad detrás
 		for i in 3:
 			var y := -h * (0.3 + i * 0.2)
-			draw_line(Vector2(-_face * radius, y), Vector2(-_face * (radius + 18 + i * 6), y), Color("ff2e3b"), 2)
+			draw_line(Vector2(-_side * radius, y), Vector2(-_side * (radius + 18 + i * 6), y), Color("ff2e3b"), 2)
 	if style == "zap" and w > 0.0:   # chispas al cargar
 		for i in 4:
 			var a := _t * 30.0 + i * TAU / 4

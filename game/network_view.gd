@@ -3,12 +3,14 @@ extends RefCounted
 
 const Cards = preload("res://cards.gd")
 const Progress = preload("res://progress.gd")
+const Unit = preload("res://unit.gd")
 const MISSILE := preload("res://assets/defensas/misil.png")
 # shortcut: el vínculo se colorea pero no replica su hilo; añadir su emisor si la lectura visual lo necesita.
 const UNIT_FIELDS := ["hp", "max_hp", "state", "_windup", "_strike", "_t", "_flash", "_heal_glow", "_face", "charging", "invisible", "_slow_t", "_stun_t", "_confuse_t", "_shield_t", "_bond_t"]
 const TOWER_FIELDS := ["hp", "max_hp", "damage", "_shot_t", "_t", "_hit_t"]
 
 var units: Dictionary = {}
+var draw_order: Array = []
 var last_sound := 0
 
 
@@ -124,6 +126,7 @@ func apply(arena: Node, state: Dictionary) -> void:
 				arena.sound.play_event(event.event, side_for_guest(event.variant), event.get("pitch", 1.0))
 	if previous == "" and arena.result != "":
 		arena.reward = arena.progress.reward(arena.result)
+		arena.show_result()
 		arena.sound.play_event(arena.result)
 	arena.queue_redraw()
 
@@ -133,12 +136,12 @@ func advance(arena: Node, delta: float) -> void:
 		if not is_instance_valid(unit):
 			continue
 		unit.position = unit.position.lerp(unit.get_meta("network_goal", unit.position), minf(delta * 18.0, 1.0))
-		unit.z_index = int(unit.position.y)
 		unit._t += delta
 		unit._strike = maxf(unit._strike - delta, 0.0)
 		unit._flash = maxf(unit._flash - delta, 0.0)
 		unit._heal_glow = maxf(unit._heal_glow - delta, 0.0)
-		unit.queue_redraw()
+		unit.animate(delta)
+	draw_order = Unit.stack(draw_order, units.values().filter(func(u): return is_instance_valid(u)))
 	for tower in arena.towers:
 		tower._t += delta
 		tower._shot_t = maxf(tower._shot_t - delta, 0.0)

@@ -193,6 +193,12 @@ func reward(result: String) -> int:
 	return REWARD[result]
 
 
+# Partida abandonada: cuenta como jugada, pero no da monedas.
+func forfeit() -> void:
+	matches += 1
+	save()
+
+
 # Ritmo de elixir del bot: más lento en las primeras partidas de un jugador nuevo.
 func bot_elixir_rate() -> float:
 	return BOT_EASY_ELIXIR if matches < BOT_EASY_MATCHES else 1.0

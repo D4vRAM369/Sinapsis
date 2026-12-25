@@ -24,7 +24,8 @@ func _process(_delta: float) -> bool:
 		var text: Label = arena.start_panel.find_child("CreditsText", true, false)
 		assert(text != null, "hay texto de créditos")
 		var flat := flat(text.text)
-		assert("GPL-3.0" in text.text and "todos los derechos reservados" in text.text, "licencias del juego")
+		var game: Label = arena.start_panel.find_child("CreditsGame", true, false)
+		assert("GPL-3.0" in game.text and "todos los derechos reservados" in game.text and game.is_visible_in_tree(), "licencias del juego")
 		assert("Godot Engine" in text.text and flat(Engine.get_license_text()) in flat, "licencia de Godot completa")
 		assert("FreeType" in text.text, "componentes de terceros de Godot")
 		for name in Engine.get_license_info():

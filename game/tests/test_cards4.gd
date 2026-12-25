@@ -115,7 +115,7 @@ func _process(_delta: float) -> bool:
 	m.impact[1].clear()
 	m.apply_hit(Cards.MINIS["mnemosine_mini"], 1, m.towers[4], m.towers[4].position, m.towers[4].position, 20.0)
 	m.result = "lose"
-	assert(m.lesson().contains("Mnemósine") and m.lesson().contains(card("Mnemósine").fact), "lección reconoce carta y mini sin sprite")
+	assert(m.key_card() == card("Mnemósine"), "lección reconoce carta y mini sin sprite")
 
 	print("OK: 16 cartas nuevas (40 en total), retrato provisional, espinas lentas, cadena a 3, minis en red y lección")
 	quit()

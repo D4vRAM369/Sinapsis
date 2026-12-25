@@ -1,17 +1,9 @@
-extends PanelContainer
+extends "res://neon_page.gd"
 
 signal closed
 
 const Cards = preload("res://cards.gd")
 const Receptor = preload("res://receptor.gd")
-const INK := Color("120525")
-const TEXT := Color("e9e1fa")
-const MUTED := Color("b9a8d1")
-const ACCENT := Color("00f5d4")
-const TOP_MARGIN := 24
-const FRAME := Color("8154ba")    # marcos violetas del contrato visual
-const COST := Color("ae73ff")
-const ACTION := Color("6effe2")   # la acción principal, como Jugar en el inicio
 const ENTRY_HEIGHT := 336         # retrato, nombre, función en dos líneas y nivel
 
 var progress: RefCounted   # progress.gd: monedas y niveles
@@ -20,10 +12,7 @@ var selected_index := -1
 var list_scroll := 0       # por dónde iba la lista al abrir una ficha
 var pending_scroll := 0    # posición por recuperar en cuanto la lista vuelva a tener altura
 var entries: GridContainer
-var back: Button
-var heading: Label
 var caption: Label
-var purse: Label
 var all: Button            # atajo al mazo completo
 var glow: GradientTexture2D
 var scroll: ScrollContainer
@@ -32,41 +21,14 @@ var sound: Node            # banco de sonido de la partida; lo pone main.gd
 
 
 func _ready() -> void:
-	position = Vector2.ZERO
-	size = Vector2(720, 1280)
-	var background := StyleBoxFlat.new()
-	background.bg_color = INK
-	background.content_margin_left = 32
-	background.content_margin_right = 32
-	background.content_margin_top = TOP_MARGIN
-	background.content_margin_bottom = 24
-	add_theme_stylebox_override("panel", background)
-	var layout := VBoxContainer.new()
-	layout.add_theme_constant_override("separation", 16)
-	add_child(layout)
-	var header := HBoxContainer.new()
-	header.add_theme_constant_override("separation", 12)
-	layout.add_child(header)
-	back = _pill("", 24)
-	back.custom_minimum_size = Vector2(168, 80)
-	header.add_child(back)
+	var layout := build_page("", "COLECCIÓN")
 	back.pressed.connect(func():
 		if selected_index >= 0:
 			show_collection()
 		else:
 			hide()
 			closed.emit())
-	heading = _label("COLECCIÓN", 34, ACCENT)
-	heading.autowrap_mode = TextServer.AUTOWRAP_OFF
-	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	header.add_child(heading)
-	purse = _label("", 22, Color("ffda72"))
 	purse.name = "CollectionCoins"
-	purse.autowrap_mode = TextServer.AUTOWRAP_OFF
-	purse.custom_minimum_size.x = 168   # como Volver: el título queda centrado
-	purse.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	header.add_child(purse)
 	var tools := HBoxContainer.new()
 	tools.add_theme_constant_override("separation", 12)
 	layout.add_child(tools)
@@ -81,51 +43,19 @@ func _ready() -> void:
 		deck.assign(range(Cards.LIST.size()))
 		show_collection())
 	tools.add_child(all)
-	glow = GradientTexture2D.new()
-	glow.gradient = Gradient.new()
-	glow.gradient.offsets = PackedFloat32Array([0.0, 1.0])
-	glow.gradient.colors = PackedColorArray([Color("6a35ad"), Color("6a35ad00")])
-	glow.fill = GradientTexture2D.FILL_RADIAL
-	glow.fill_from = Vector2(0.5, 0.5)
-	glow.fill_to = Vector2(1, 0.5)
-	scroll = ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.scroll_deadzone = 12
-	scroll.add_theme_constant_override("scrollbar_h_separation", 8)
+	glow = _halo()
+	scroll = _scroll()
 	layout.add_child(scroll)
-	var scrollbar := scroll.get_v_scroll_bar()
 	# La lista recién creada mide cero: se coloca cuando la barra conoce su altura, antes de dibujar.
-	scrollbar.changed.connect(func():
+	scroll.get_v_scroll_bar().changed.connect(func():
 		if pending_scroll > 0:
 			scroll.scroll_vertical = pending_scroll)
-	var track := StyleBoxFlat.new()
-	track.bg_color = Color("302044")
-	track.set_corner_radius_all(8)
-	# ScrollContainer reserva el ancho mínimo del tema al colocar las cartas.
-	track.content_margin_left = 12
-	track.content_margin_right = 12
-	scrollbar.add_theme_stylebox_override("scroll", track)
-	scrollbar.add_theme_stylebox_override("scroll_focus", track)
-	var grabber := track.duplicate() as StyleBoxFlat
-	grabber.bg_color = ACCENT.darkened(0.25)
-	scrollbar.add_theme_stylebox_override("grabber", grabber)
-	var active_grabber := grabber.duplicate() as StyleBoxFlat
-	active_grabber.bg_color = ACCENT
-	scrollbar.add_theme_stylebox_override("grabber_highlight", active_grabber)
-	scrollbar.add_theme_stylebox_override("grabber_pressed", active_grabber)
 	body = VBoxContainer.new()
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.mouse_filter = Control.MOUSE_FILTER_PASS
 	body.add_theme_constant_override("separation", 20)
 	scroll.add_child(body)
 	hide()
-
-
-func set_safe_top(pixels: int) -> void:
-	var scale_y := get_viewport().get_stretch_transform().get_scale().y
-	var panel := get_theme_stylebox("panel") as StyleBoxFlat
-	panel.content_margin_top = TOP_MARGIN + ceilf(pixels / scale_y)
 
 
 func show_collection() -> void:
@@ -210,17 +140,6 @@ func _entry(index: int) -> Button:
 	return button
 
 
-func _cost_disc(parent: Control, id: String, cost: int, side: int) -> void:
-	var label := _entry_label(parent, id, str(cost), roundi(side * 0.57), Color("160627"), false)
-	var disc := StyleBoxFlat.new()
-	disc.bg_color = COST
-	disc.set_corner_radius_all(side / 2)
-	label.add_theme_stylebox_override("normal", disc)
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.position = Vector2(12, 12)
-	label.size = Vector2(side, side)
-
-
 func _entry_label(parent: Control, id: String, text: String, font_size: int, color: Color, wrap := true) -> Label:
 	var label := _label(text, font_size, color)
 	label.name = id
@@ -229,30 +148,6 @@ func _entry_label(parent: Control, id: String, text: String, font_size: int, col
 		label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	parent.add_child(label)
 	return label
-
-
-func _pill(text: String, font_size: int, primary := false) -> Button:
-	var button := Button.new()
-	button.mouse_filter = Control.MOUSE_FILTER_PASS   # un arrastre que empieza en el botón también desliza
-	button.text = text
-	button.add_theme_font_size_override("font_size", font_size)
-	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
-		button.add_theme_color_override(state, Color("100b25") if primary else Color("e3daf7"))
-	button.add_theme_color_override("font_disabled_color", Color("a996c4"))
-	_frame(button, ACTION if primary else Color("281745"), 24, ACTION if primary else FRAME)
-	return button
-
-
-# Marco violeta redondeado; turquesa al pasar por encima y blanco con el foco, como en el inicio.
-func _frame(button: Button, fill: Color, radius: int, border := FRAME) -> void:
-	for state in ["normal", "disabled", "hover", "pressed", "focus"]:
-		var style := _surface(fill, radius)
-		style.border_color = {"hover": ACCENT, "pressed": ACCENT, "focus": Color.WHITE}.get(state, border)
-		if state == "pressed":
-			style.bg_color = Color("38d8bd") if fill == ACTION else Color("502a80")
-		elif state == "focus":
-			style.draw_center = false   # se dibuja encima del estado normal
-		button.add_theme_stylebox_override(state, style)
 
 
 func show_card(index: int) -> void:
@@ -381,16 +276,6 @@ func _clear_body() -> void:
 	scroll.scroll_vertical = 0
 
 
-func _label(text: String, font_size: int, color := TEXT) -> Label:
-	var label := Label.new()
-	label.text = text
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.add_theme_font_size_override("font_size", font_size)
-	label.add_theme_color_override("font_color", color)
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return label
-
-
 func _portrait(card: Dictionary, height: float) -> Control:
 	if card.has("sprite"):
 		var portrait := TextureRect.new()
@@ -415,16 +300,6 @@ func _portrait(card: Dictionary, height: float) -> Control:
 		var fsz := int(r * 0.85)
 		badge.draw_string(ThemeDB.fallback_font, Vector2(center.x - r, center.y + fsz * 0.34), letter, HORIZONTAL_ALIGNMENT_CENTER, r * 2.0, fsz, INK))
 	return badge
-
-
-func _surface(fill: Color, radius: int, margin := 4) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = fill
-	style.border_color = FRAME
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(radius)
-	style.set_content_margin_all(margin)
-	return style
 
 
 static func ability_text(card: Dictionary) -> String:

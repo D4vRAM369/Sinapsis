@@ -24,6 +24,9 @@ class Arena extends Node2D:
 	var progress = preload("res://progress.gd").new()
 	var sound = preload("res://sound_bank.gd").new()
 	var reward := 0
+	var results_shown := 0
+	func show_result() -> void:
+		results_shown += 1
 	func _ready() -> void:
 		add_child(sound)
 		for i in 6:
@@ -115,5 +118,6 @@ func check() -> void:
 	assert(client.result == "lose" and client.progress.coins == 10, "un snapshot tardío no reabre la partida")
 	view.apply(client, view.capture(host))
 	assert(client.result == "lose" and client.progress.coins == 10, "repetir el resultado no duplica monedas")
+	assert(client.results_shown == 1, "el invitado ve el resultado una sola vez")
 	print("OK: network_view reflejo, serialización sin recursos, unidades estables, interpolación, eliminación y recompensa única")
 	quit()

@@ -24,7 +24,7 @@ func check_results() -> void:
 				arena.result_practice.pressed.emit()
 				assert(arena.practice_layer != null)
 			else:
-				assert(caption == "Practicar receptores")
+				assert(caption == "Practicar", caption)
 			arena.free()
 	print("OK: reto contextual solo tras abrir la compuerta rival sin activar un receptor")
 	quit()

@@ -117,9 +117,7 @@ func _draw() -> void:
 				draw_circle(f.pos - Vector2(0, 18), f.r * 0.6 * (1.0 - k), Color(1, 1, 1, 0.5 * (1.0 - k)))
 			"crescent": # media luna de Melatonina
 				draw_arc(f.pos + Vector2(0, -20), 22 + 10 * k, -PI * 0.85, -PI * 0.15, 16, c, 6)
-	if arena.result != "":   # pantalla de resultado, encima de todo lo de la arena
-		arena.draw_result(self)
-	elif arena.tutorial >= 0:
+	if arena.result == "" and arena.tutorial >= 0:
 		arena.draw_tutorial(self)
 
 
