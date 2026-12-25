@@ -1,3 +1,5 @@
+<p align="right"><strong>Español</strong> · <a href="README-EN.md">English</a></p>
+
 <h1 align="center">
   <img src="docs/capturas/banner.webp" width="100%" alt="Sinapsis, juego de cartas en tiempo real para Web y Android: Miss Dopamina y otros personajes en una sinapsis neuronal de neón">
 </h1>
@@ -12,7 +14,7 @@
 
 **Sinapsis** es un juego de cartas y estrategia en tiempo real. Construye un mazo con 46 personajes inspirados en moléculas y neurotransmisores, abre paso entre las defensas rivales y conquista sus receptores. Juega contra el bot o reta a alguien con un código de sala.
 
-> **Idioma / Language:** español e inglés. The game is also in English: it follows your device, and you can switch it in Settings.
+> **Idioma / Language:** español e inglés. El juego sigue al idioma de tu dispositivo y puedes cambiarlo en Ajustes. [Read this page in English](README-EN.md).
 
 **[▶ Jugar ahora en el navegador](https://d4vram.itch.io/sinapsis)** · [Descargar la beta Web o Android en GitHub](../../releases/latest) · [Controles y reglas](#cómo-se-juega) · [Ejecutar desde el código](#desde-el-código)
 
