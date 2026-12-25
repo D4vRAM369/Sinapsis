@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Exporta una release: APK firmada con la clave de publicación y ZIP de la Web.
-# Uso: bash tools/exportar_release.sh v1.0.0-beta
+# Uso: bash tools/exportar_release.sh v1.1.0-beta
 # La contraseña de la clave se pide al ejecutar y no se guarda en ningún archivo.
 # Clave por defecto: ~/.local/share/sinapsis/sinapsis-release.keystore, alias «sinapsis».
 # Otra ruta o alias: SINAPSIS_KEYSTORE=/ruta SINAPSIS_ALIAS=alias bash tools/exportar_release.sh ...

@@ -129,7 +129,7 @@ Guarda la contraseña en el gestor de contraseñas y haz copia del `.keystore` f
 Exportar la release (pide la contraseña, no la guarda):
 
 ```bash
-bash tools/exportar_release.sh v1.0.0-beta
+bash tools/exportar_release.sh v1.1.0-beta
 ```
 
 Deja en `build/release-publica-<versión>/` la APK firmada, el ZIP Web (el que se sube a itch.io) y `SHA256SUMS.txt`. Falla si la APK sale firmada con la clave de depuración. Para comprobarla a mano: `apksigner verify --print-certs` debe mostrar `CN=D4vRAM369`.

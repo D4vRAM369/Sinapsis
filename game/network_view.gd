@@ -48,7 +48,10 @@ func capture(arena: Node) -> Dictionary:
 	for effect in arena.fx:
 		var row: Dictionary = effect.duplicate()
 		row.pos = _mirror(effect.pos, arena.ARENA_H)
-		if effect.kind != "signal":   # el destello acaba en el marcador, que no se refleja
+		if effect.kind == "signal":
+			# El marcador cambia los bandos, pero ambos llenan sus círculos de izquierda a derecha.
+			row.to.x += arena.SCORE_OFFSET if effect.to.x < 360 else -arena.SCORE_OFFSET
+		else:
 			row.to = _mirror(effect.to, arena.ARENA_H)
 		effects.append(row)
 	return {"time_left": arena.time_left, "in_overtime": arena.in_overtime, "result": _opposite_result(arena.result),

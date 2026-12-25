@@ -13,6 +13,7 @@ const ATTACK_AT := 8.5       # elixir a partir del cual ataca sin que le ataquen
 var arena: Node2D
 var rng := RandomNumberGenerator.new()
 var elixir := 5.0
+var elixir_rate := -1.0
 var hand: Array = []
 var queue: Array = []
 var _think := 0.0
@@ -34,7 +35,8 @@ func _init(seed_value := -1) -> void:
 
 
 func step(delta: float) -> void:
-	elixir = minf(elixir + arena.elixir_gain(delta) * arena.progress.bot_elixir_rate(), arena.ELIXIR_MAX)
+	var rate: float = elixir_rate if elixir_rate >= 0.0 else arena.progress.bot_elixir_rate()
+	elixir = minf(elixir + arena.elixir_gain(delta) * rate, arena.ELIXIR_MAX)
 	var threats := _threats()
 	if threats.is_empty():
 		_threat_seen = -1.0

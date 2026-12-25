@@ -40,7 +40,7 @@ func run(seconds: float) -> void:
 
 
 func _process(_delta: float) -> bool:
-	assert(Cards.LIST.size() == 40, "40 cartas en total")
+	assert(Cards.LIST.size() >= 40, "al menos las 40 cartas de la primera beta")
 	for cname in NEW:
 		var c := card(cname)
 		assert(not c.is_empty(), "existe " + cname)
@@ -50,12 +50,12 @@ func _process(_delta: float) -> bool:
 			assert(c.has("projectile") and c.projectile.has("color") and c.projectile.has("speed") and c.projectile.has("size"), cname + ": proyectil completo")
 
 	# Curva de costes de las 40 cartas: 4·7·8·7·6·4·3·1
-	var costs := Cards.LIST.map(func(c): return c.cost)
+	var costs := Cards.LIST.slice(0, 40).map(func(c): return c.cost)
 	assert(costs.count(1) == 4 and costs.count(6) == 4 and costs.count(7) == 3 and costs.count(8) == 1, "curva equilibrada en 1 y 6-8")
 
 	# La colección muestra las 40 cartas y las fichas sin sprite usan retrato provisional y texto correcto de espinas
 	m.find_child("CollectionOpen", true, false).pressed.emit()
-	assert(m.collection.entries.get_child_count() == 40)
+	assert(m.collection.entries.get_child_count() == Cards.LIST.size())
 	var viro_idx := Cards.LIST.find(card("Virodamina"))
 	m.collection.show_card(viro_idx)
 	assert(m.collection.find_child("CardAbilities", true, false).text.contains("Ralentiza durante 2"), "Virodamina indica espinas ralentizadoras")

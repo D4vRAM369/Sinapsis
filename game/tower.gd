@@ -131,12 +131,19 @@ func _draw() -> void:
 		var a := _shot_t / 0.15
 		var from := Vector2(0, -bsize.y * 0.08) + Vector2.from_angle(_aim) * csize.x * 0.8
 		var v := _shot_to - from
+		draw_line(from, _shot_to, col * Color(1, 1, 1, 0.35 * a), 24 * a + 8)
 		draw_set_transform(_sh + from, v.angle())
 		draw_texture_rect(RAYO, Rect2(0, -10 * a - 4, v.length(), 20 * a + 8), false, Color(1, 1, 1, a))
 		draw_set_transform(_sh + Vector2.ZERO)
+		draw_line(from, _shot_to, Color(1, 1, 1, 0.9 * a), 3 * a + 1)
 		var isz := Vector2.ONE * (24 + 20 * (1 - a))
 		draw_texture_rect(IMPACTO, Rect2(_shot_to - isz / 2, isz), false, Color(1, 1, 1, a))
 	_draw_hp(col, bsize.y * 0.5)
+	var badge := Rect2(-31, bsize.y * 0.5 + 21, 62, 24)
+	draw_rect(badge, Color("120525"))
+	draw_rect(badge, col, false, 2)
+	draw_string(ThemeDB.fallback_font, badge.position + Vector2(0, 18), label,
+		HORIZONTAL_ALIGNMENT_CENTER, badge.size.x, 18, Color.WHITE)
 
 
 func _draw_gate(col: Color) -> void:

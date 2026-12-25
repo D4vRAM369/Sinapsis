@@ -71,7 +71,7 @@ func _process(_delta: float) -> bool:
 	upgrade.pressed.emit()
 	assert(arena.progress.levels[0] == 2 and arena.progress.coins == 10)
 	assert(collection.find_child("Stat_hp", true, false).text.begins_with("242"), "la ficha enseña la vida del nivel")
-	assert(collection.find_child("CardLevel", true, false).text.contains("NIVEL 2"))
+	assert(collection.find_child("CardLevel", true, false).text.contains("Nivel 2"))
 	assert(collection.find_child("LevelUp", true, false).disabled, "no alcanza para el nivel 3")
 	collection.back.pressed.emit()
 	collection.back.pressed.emit()
@@ -79,16 +79,29 @@ func _process(_delta: float) -> bool:
 
 	var fort: Button = arena.find_child("DefenseUp", true, false)
 	assert(fort.disabled and fort.text.contains("150"), "con 10 monedas no se compran defensas")
+	var bonus: Label = arena.find_child("TimeBonus", true, false)
+	assert(not bonus.visible)
+	arena.progress.defense_level = Progress.MAX_LEVEL
+	arena.progress.coins = 123456789
+	arena.time_bonus = 100
+	arena.find_child("CollectionOpen", true, false).pressed.emit()
+	collection.back.pressed.emit()
+	assert(fort.disabled and fort.text.contains("máximo"))
+	assert(bonus.is_visible_in_tree() and "+100" in bonus.text)
+	assert(arena.start_panel.get_combined_minimum_size().x <= 720)
+	assert(arena.start_panel.get_combined_minimum_size().y <= 1280)
+	arena.progress.defense_level = 1
+	arena.time_bonus = 0
 	arena.progress.coins = 160
 	arena.find_child("CollectionOpen", true, false).pressed.emit()   # volver de la colección refresca el menú
 	collection.back.pressed.emit()
-	assert(not fort.disabled)
+	assert(not fort.disabled and not bonus.visible)
 	fort.pressed.emit()
 	assert(arena.progress.defense_level == 2 and purse.text == "Monedas: 10" and fort.text.contains("nivel 2"))
 	for i in arena.deck:
 		arena.progress.levels[i] = 3
 
-	arena.start_panel.get_child(0).get_child(3).pressed.emit()
+	arena.start_panel.find_child("StartGame", true, false).pressed.emit()
 	assert(is_equal_approx(arena.towers[3].max_hp, 1400 * 1.1) and is_equal_approx(arena.towers[5].damage, 70 * 1.1), "tus defensas pelean con su nivel")
 	assert(is_equal_approx(arena.towers[0].max_hp, 1400 * 1.2) and is_equal_approx(arena.towers[2].hp, 2400 * 1.2), "las defensas del bot siguen el nivel de tu mazo")
 	arena.hand[0] = 0

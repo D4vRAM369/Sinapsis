@@ -36,10 +36,11 @@ func _process(_delta: float) -> bool:
 		arena.progress.coins = 140
 		arena.progress.levels[2] = 4
 		arena.deck.assign([9, 8, 7, 6, 5, 4, 3, 2, 1])
+		arena.start_panel.find_child("HomeMore", true, false).pressed.emit()
 		var open: Button = arena.start_panel.find_child("BackupOpen", true, false)
 		assert(open != null, "el menú tiene botón de copia de seguridad")
 		open.pressed.emit()
-		assert(not arena.start_panel.get_child(0).visible, "la copia tapa el menú")
+		assert(not open.is_visible_in_tree(), "la copia tapa el menú")
 		arena.start_panel.find_child("BackupExport", true, false).pressed.emit()
 		var field: LineEdit = arena.start_panel.find_child("BackupCode", true, false)
 		code = field.text
@@ -51,7 +52,10 @@ func _process(_delta: float) -> bool:
 	if frame == 3:
 		arena = _arena()   # otra instalación: empieza de cero
 		assert(arena.progress.coins == 0)
+		arena.start_panel.find_child("HomeMore", true, false).pressed.emit()
 		arena.start_panel.find_child("BackupOpen", true, false).pressed.emit()
+		return false
+	if frame == 5:
 		var field: LineEdit = arena.start_panel.find_child("BackupCode", true, false)
 		var status: Label = arena.start_panel.find_child("BackupStatus", true, false)
 		field.text = "esto no es un código"
@@ -63,11 +67,25 @@ func _process(_delta: float) -> bool:
 		assert(arena.deck == [9, 8, 7, 6, 5, 4, 3, 2, 1], "vuelve el mazo")
 		assert("140" in status.text, "avisa de lo restaurado")
 		arena.start_panel.find_child("BackupBack", true, false).pressed.emit()
+		return false
+	if frame == 7:
+		var open: Button = arena.start_panel.find_child("BackupOpen", true, false)
+		assert(open.is_visible_in_tree() and open.has_focus())
+		assert(not arena.started and arena.time_left == 300.0)
+		open.pressed.emit()
+		return false
+	if frame == 9:
+		var back: Button = arena.start_panel.find_child("BackupBack", true, false)
+		assert(back.is_visible_in_tree() and back.has_focus())
+		back.pressed.emit()
+		arena.start_panel.find_child("HomeMoreBack", true, false).pressed.emit()
+		return false
+	if frame == 11:
 		var purse: Label = arena.start_panel.find_child("Coins", true, false)
-		assert("140" in purse.text, "el menú enseña las monedas restauradas")
+		assert(purse.is_visible_in_tree() and "140" in purse.text, "el menú enseña las monedas restauradas")
 		arena.queue_free()
 		return false
-	if frame == 5:
+	if frame == 13:
 		arena = _arena()
 		assert(arena.progress.coins == 140 and arena.deck == [9, 8, 7, 6, 5, 4, 3, 2, 1], "lo restaurado queda guardado")
 		_clean()

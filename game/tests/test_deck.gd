@@ -25,6 +25,10 @@ func _toggle(collection: PanelContainer, index: int) -> Button:
 	return collection.find_child("DeckToggle", true, false)
 
 
+func _marked(collection: PanelContainer, index: int) -> bool:
+	return collection.entries.get_child(index).find_child("DeckMark", true, false).visible
+
+
 func _process(_delta: float) -> bool:
 	assert(arena.deck == range(8), "sin guardado, el mazo son las 8 primeras cartas")
 	assert(arena.hand.size() == 4 and arena.queue.size() == 4)
@@ -41,6 +45,13 @@ func _process(_delta: float) -> bool:
 	assert(not 0 in arena.deck and arena.deck.size() == 7)
 	collection.back.pressed.emit()
 	assert(collection.back.disabled, "no se vuelve al inicio con menos de 8 cartas")
+	assert(collection.caption.text.contains("añade 1"), "se explica qué falta para poder volver")
+	assert(not _marked(collection, 0) and _marked(collection, 12), "la marca sigue al mazo al quitar y añadir")
+	_toggle(collection, 0).pressed.emit()
+	collection.back.pressed.emit()
+	assert(_marked(collection, 0) and not collection.back.disabled, "al reponer la carta vuelve su marca")
+	_toggle(collection, 0).pressed.emit()
+	collection.back.pressed.emit()
 	_toggle(collection, 13).pressed.emit()
 	collection.back.pressed.emit()
 	collection.back.pressed.emit()
@@ -53,9 +64,11 @@ func _process(_delta: float) -> bool:
 	assert(again.collection.deck == again.deck, "la colección ve el mazo cargado")
 
 	again.find_child("CollectionOpen", true, false).pressed.emit()
+	assert(again.collection.find_child("DeckAll", true, false).visible)
 	again.collection.find_child("DeckAll", true, false).pressed.emit()
 	assert(again.deck.size() == Cards.LIST.size(), "un toque mete todas las cartas")
-	assert(again.collection.find_child("DeckAll", true, false) == null or again.collection.find_child("DeckAll", true, false).is_queued_for_deletion())
+	assert(not again.collection.find_child("DeckAll", true, false).visible, "con todas dentro sobra el atajo")
+	assert(range(Cards.LIST.size()).all(func(i): return _marked(again.collection, i)))
 	again.collection.back.pressed.emit()
 	assert(again.hand.size() == 4 and again.queue.size() == Cards.LIST.size() - 4, "mazo completo: 4 en mano y el resto en cola")
 	var full := _new_arena()

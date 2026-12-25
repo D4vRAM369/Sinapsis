@@ -35,6 +35,8 @@ func _draw() -> void:
 		if spr:   # proyectil con arte (misil): orientado según su dirección de vuelo
 			var dir: Vector2 = p.pos - (p.trail[p.trail.size() - 2] if p.trail.size() > 1 else p.from)
 			var ssz := spr.get_size() * (26.0 * ATTACK_SCALE / spr.get_width())
+			if p.data.get("style") == "missile":
+				draw_circle(p.pos, sz * 3.2, c * Color(1, 1, 1, 0.25))
 			draw_set_transform(p.pos, dir.angle())
 			draw_texture_rect(spr, Rect2(-ssz / 2, ssz), false, c.lightened(0.3))
 			draw_set_transform(Vector2.ZERO)

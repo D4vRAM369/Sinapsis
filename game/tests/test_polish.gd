@@ -43,7 +43,13 @@ func _process(_delta: float) -> bool:
 	var touch := InputEventScreenTouch.new()
 	touch.position = Vector2(360, 160 + 900)
 	assert(arena.make_input_local(touch).position.is_equal_approx(Vector2(360, 900)), "el toque cae donde se ve")
+	# la mano crece en la franja libre de los móviles alargados y nunca se sale.
+	for tall in [1280, 1310, 1440, 1616, 1800]:
+		arena.fit_screen(Vector2(720, tall))
+		assert(arena.CARD_Y + arena.card_size().y <= 1280 + arena.screen_off.y, "la mano cabe a %d de alto" % tall)
+	assert(arena.card_size().y >= 160, "en un móvil alargado las cartas son grandes")
 	arena.fit_screen(Vector2(720, 1280))
+	assert(arena.card_size() == Vector2(140, 104), "en la pantalla base la mano no cambia")
 	assert(arena.screen_off == Vector2.ZERO)
 	print("OK: ficha con voz y rebote, vibración al jugar y al caer torres, pantalla alargada centrada")
 	quit()

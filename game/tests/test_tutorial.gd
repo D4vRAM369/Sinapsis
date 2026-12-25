@@ -23,7 +23,7 @@ func _initialize() -> void:
 func _process(_delta: float) -> bool:
 	var arena := _new_arena()
 	assert(arena.tutorial == -1, "en el menú no hay tutorial")
-	arena.start_panel.get_child(0).get_child(3).pressed.emit()
+	arena.start_panel.find_child("StartGame", true, false).pressed.emit()
 	assert(arena.tutorial == 0, "la primera partida empieza guiada")
 	arena.elixir = 0.0
 	arena.step(5.0)
@@ -68,12 +68,12 @@ func _process(_delta: float) -> bool:
 		assert(text.split("\n").size() <= 2 and text.length() <= 95, "cada instrucción cabe en el cartel")
 
 	var second := _new_arena()   # siguiente partida: ya no guía
-	second.start_panel.get_child(0).get_child(3).pressed.emit()
+	second.start_panel.find_child("StartGame", true, false).pressed.emit()
 	assert(second.tutorial == -1, "el tutorial no se repite")
 
 	for ext in ["", ".bak", ".tmp"]: DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE + ext))
 	var lost := _new_arena()     # perder la primera partida también lo da por visto
-	lost.start_panel.get_child(0).get_child(3).pressed.emit()
+	lost.start_panel.find_child("StartGame", true, false).pressed.emit()
 	lost.tutorial = 2
 	lost.in_overtime = true
 	lost.time_left = 0.0

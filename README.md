@@ -10,7 +10,7 @@
   <sub><a href="docs/capturas/trailer-es.mp4">Abrir el vídeo MP4 con sonido</a> · 43 s</sub>
 </p>
 
-**Sinapsis** es un juego de cartas y estrategia en tiempo real. Construye un mazo con 40 personajes inspirados en moléculas y neurotransmisores, abre paso entre las defensas rivales y conquista sus receptores. Juega contra el bot o reta a alguien con un código de sala.
+**Sinapsis** es un juego de cartas y estrategia en tiempo real. Construye un mazo con 46 personajes inspirados en moléculas y neurotransmisores, abre paso entre las defensas rivales y conquista sus receptores. Juega contra el bot o reta a alguien con un código de sala.
 
 > **Idioma:** por ahora el juego solo está en español. Más adelante llegará a otros idiomas.
 

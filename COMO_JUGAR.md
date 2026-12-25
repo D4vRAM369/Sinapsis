@@ -15,11 +15,11 @@ El botón **Silenciar** y el deslizador controlan los efectos durante la partida
 
 ## Consultar las cartas
 
-Antes de empezar una batalla, pulsa **Ver cartas** en el menú. La colección muestra las 40 cartas con su arte, coste y rol. Toca cualquiera para abrir su ficha; desliza o desplázate hacia abajo para consultar todas las estadísticas y habilidades.
+Antes de empezar una batalla, pulsa **Ver cartas** en el menú. La colección muestra las 46 cartas en dos columnas: coste arriba a la izquierda, siglas del receptor arriba a la derecha, dibujo, nombre, función, nivel y **✓ Mazo** si la llevas en el mazo. **Usar las 46 cartas** las añade todas de una vez y desaparece cuando ya están. Con menos de 8 no se puede salir y la pantalla dice cuántas faltan. Toca cualquiera para abrir su ficha; desliza o desplázate hacia abajo para consultar todas las estadísticas y habilidades.
 
-La vida y el daño se muestran **por unidad**. Recarga y preparación son tiempos distintos: cada golpe necesita ambas fases. La ficha indica el receptor que puede activar la carta; Serpiente no activa ninguno. **Volver a la colección** permite elegir otra carta y **Volver al inicio** regresa al menú. El reloj de cinco minutos solo comienza al pulsar **Jugar**.
+La vida y el daño se muestran **por unidad**. Recarga y preparación son tiempos distintos: cada golpe necesita ambas fases. La ficha indica el receptor que puede activar la carta; Serpiente no activa ninguno. **‹ Colección** permite elegir otra carta y **‹ Inicio** regresa al menú. El reloj de cinco minutos solo comienza al pulsar **Jugar**.
 
-**Créditos y licencias**, al pie del menú, muestra la autoría, las licencias del juego y las de Godot y sus componentes.
+Abre los **tres puntos** de la esquina superior derecha para acceder a **Copia de seguridad** o **Créditos y licencias**. Esta última página muestra la autoría, las licencias del juego y las de Godot y sus componentes.
 
 ## Dos jugadores por Internet
 
@@ -53,8 +53,8 @@ La versión web de Godot necesita WebGL 2 y el juego no puede habilitarlo por s�
 1. Comprueba que la aceleración gráfica está activada en la configuración del navegador (en Brave, `brave://settings/system`) y reinícialo.
 2. Revisa si WebGL 2 está disponible (en Brave, `brave://gpu`). Si sigue deshabilitado, puede depender del controlador gráfico.
 3. Prueba otro navegador con WebGL 2 o juega en el ordenador con `godot --path game`.
-   
-Navegadores en cuales sí funciona por defecto testados: Firefox, Thorium y Vivaldi.
+
+Navegadores probados en los que funciona por defecto: Firefox, Thorium y Vivaldi.
 
 ---
 
@@ -120,3 +120,20 @@ Las pruebas no abren ventana y cada una aprobada imprime una línea con `OK:`. E
 ## Exportar un APK de pruebas para Android
 
 Guía completa, con requisitos, instalación por USB y tabla de fallos: [COMPILAR.md](COMPILAR.md).
+El primer comando comprueba también el flujo de salas online. Cada prueba aprobada imprime una línea con `OK:`. El segundo inicia dos procesos de Godot aislados, comprueba jugadas de ambos, órdenes inválidas, prórroga, resultado, confirmación y desconexión; usa puertos locales temporales y cierra los procesos. Esta prueba de `loopback` no demuestra conexión entre dos teléfonos ni comportamiento de una Wi-Fi real.
+
+## Practicar receptores
+
+Pulsa **Practicar** en el inicio o **Practicar receptores** después de una partida contra el bot. Primero tienes que activar el receptor DA. Toca cada carta para comparar sus siglas con las del receptor y pulsa **Desplegar** cuando hayas decidido. Puedes repetir la jugada. En **Ahora defiéndelo** cambias de lado y eliges a qué unidad interceptar. Después puedes leer **¿Y en el cerebro?** o volver a la pantalla de origen.
+
+Durante una batalla, seleccionar una carta de familia compatible resalta los receptores rivales libres con un anillo y las mismas siglas. Para alcanzarlos sigue siendo necesario abrir la compuerta.
+
+Al seleccionar una carta, compara sus siglas y su color con los del receptor resaltado. Si terminaste una partida contra el bot con la compuerta rival abierta y ningún receptor activado, verás **Probar la jugada** para practicar esa decisión.
+
+## Revancha con una carta cambiada
+
+Después de una partida contra el bot, pulsa **Revancha · Cambiar una carta**. Elige la carta que sale y la que entra, y juega contra el mismo rival. Este cambio sirve para comparar dos estrategias durante la revancha; tu mazo guardado sigue disponible para otras partidas.
+
+## Conoce tus defensas
+
+En el menú, abre **Conoce tus defensas** para leer qué representan MAO y COMT y qué hace la compuerta en el juego. Ahí puedes gastar monedas para subir las tres defensas juntas. También puedes hacerlo desde el botón de mejora del menú. Cada nivel aumenta un 10 % su vida y daño.

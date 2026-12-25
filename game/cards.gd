@@ -30,18 +30,24 @@ extends RefCounted
 
 const DECK_SIZE := 8   # mínimo de cartas del mazo del jugador (4 en mano + 4 en cola); el máximo son todas
 const HEAVY_COST := 5  # carta "cara" para la mano garantizada
+const MAX_HEAVY := 2   # caras a la vez en la mano
 
 
-# Reparte un mazo ya barajado: 4 a la mano y el resto en cola, sin manos imposibles.
+# Reparte un mazo ya barajado: 4 a la mano y el resto en cola, con el máximo de caras en mano.
 static func deal_into(order: Array, hand: Array, queue: Array) -> void:
 	hand.assign(order.slice(0, 4))
 	queue.assign(order.slice(4))
-	var cheap := queue.find_custom(func(c): return LIST[c].cost < HEAVY_COST)
-	if hand.all(func(c): return LIST[c].cost >= HEAVY_COST) and cheap >= 0:
-		var tmp = hand[3]
-		hand[3] = queue[cheap]
-		queue[cheap] = tmp
+	for i in 4:
+		var cheap := queue.find_custom(func(c): return LIST[c].cost < HEAVY_COST)
+		if cheap >= 0 and LIST[hand[i]].cost >= HEAVY_COST and _heavies(hand) > MAX_HEAVY:
+			var tmp = hand[i]
+			hand[i] = queue[cheap]
+			queue[cheap] = tmp
 	_keep_next_cheap(hand, queue)
+
+
+static func _heavies(hand: Array) -> int:
+	return hand.filter(func(c): return LIST[c].cost >= HEAVY_COST).size()
 
 
 # La carta jugada va al fondo y entra la siguiente (la que el jugador ve en la vista previa).
@@ -51,12 +57,12 @@ static func cycle(hand: Array, queue: Array, slot: int) -> void:
 	_keep_next_cheap(hand, queue)
 
 
-# Mano garantizada: con 3 caras en mano, la siguiente pasa a ser la primera barata de la
+# Mano garantizada: con 2 caras en mano, la siguiente pasa a ser la primera barata de la
 # cola. Se decide antes de jugar para que la vista previa nunca mienta.
 static func _keep_next_cheap(hand: Array, queue: Array) -> void:
 	if queue.is_empty() or LIST[queue[0]].cost < HEAVY_COST:
 		return
-	if hand.filter(func(c): return LIST[c].cost >= HEAVY_COST).size() < 3:
+	if _heavies(hand) < MAX_HEAVY:
 		return
 	var cheap := queue.find_custom(func(c): return LIST[c].cost < HEAVY_COST)
 	if cheap > 0:
@@ -191,6 +197,26 @@ const LIST := [
 	{"sprite": preload("res://assets/units/mnemósine.png"), "name": "Mnemósine", "fact": "En la mitología griega Mnemósine encarna la memoria, que el cerebro fija reforzando conexiones de glutamato.", "role": "Coloso de ecos", "description": "Una gigante solemne que aguanta toda la presión del carril con mazazos pesados. Al caer en combate libera dos ecos veloces que continúan hacia la neurona rival.", "family": "glutamato", "letter": "Mn", "color": Color("ffbe0b"), "cost": 8,
 		"hp": 3200.0, "damage": 160.0, "hit": 1.8, "speed": 38.0, "range": 14.0, "radius": 26.0, "count": 1,
 		"style": "slam", "load": 0.85, "death_spawn": {"card": "mnemosine_mini", "count": 2}},
+	# Cartas 41-46: las seis de cofre. Van al final para no mover los índices guardados.
+	{"sprite": preload("res://assets/units/euterpe.png"), "name": "Euterpe", "fact": "En la mitología griega Euterpe es la musa de la música. Escuchar una canción que nos emociona libera dopamina en el estriado, el circuito de la recompensa.", "role": "Ritmo contagioso", "description": "Una musa ligera que dispara notas rápidas a media distancia. Los aliados que la rodean se contagian de su ritmo y avanzan más deprisa.", "family": "dopamina", "letter": "Eu", "color": Color("4cc9f0"), "cost": 2,
+		"hp": 300.0, "damage": 45.0, "hit": 0.9, "speed": 95.0, "range": 110.0, "radius": 13.0, "count": 1,
+		"style": "zap", "load": 0.2, "projectile": {"speed": 480.0, "color": Color("4cc9f0"), "size": 6.0}, "aura": {"radius": 100.0, "kind": "haste", "time": 0.6}},
+	{"sprite": preload("res://assets/units/morfeo.png"), "name": "Morfeo", "fact": "En la mitología griega Morfeo da forma a los sueños. Para dormirnos, neuronas de GABA del hipotálamo apagan los centros que nos mantienen despiertos.", "role": "Sueño a distancia", "description": "Un hechicero encapuchado que lanza esferas de sueño desde lejos. Cada impacto deja al rival un instante aturdido, más corto que el abrazo de Melatonina pero sin tener que acercarse.", "family": "gaba", "letter": "Mf", "color": Color("9d7bff"), "cost": 3,
+		"hp": 380.0, "damage": 55.0, "hit": 1.5, "speed": 70.0, "range": 105.0, "radius": 14.0, "count": 1,
+		"style": "cast", "load": 0.5, "projectile": {"speed": 380.0, "color": Color("9d7bff"), "size": 8.0}, "buff": {"type": "stun", "time": 0.8}},
+	{"sprite": preload("res://assets/units/araquidon.png"), "name": "2-Araquidon", "fact": "El 2-araquidonoilglicerol viaja al revés que la mayoría de mensajeros: lo libera la neurona que recibe la señal y frena a la que la envía.", "role": "Freno retrógrado", "description": "Un ajolote ágil que se lanza al cuerpo a cuerpo. Sus manos brillantes frenan a cada rival que toca y lo dejan ralentizado un momento.", "family": "cannabinoide", "letter": "2A", "color": Color("a7f432"), "cost": 3,
+		"hp": 650.0, "damage": 50.0, "hit": 1.0, "speed": 75.0, "range": 12.0, "radius": 15.0, "count": 1,
+		"style": "whip", "load": 0.25, "buff": {"type": "slow", "time": 1.5}},
+	{"sprite": preload("res://assets/units/harmalina.png"), "name": "Harmalina", "fact": "La harmalina es un alcaloide de la planta harmala que frena a la MAO-A, la misma enzima que degrada la serotonina y que en Sinapsis defiende cada neurona.", "role": "Guardiana de la calma", "description": "Lanza chispas a media distancia y cura a los aliados cercanos con cada ataque. Su presencia les quita también aturdimientos y ralentizaciones.", "family": "serotonina", "letter": "Hm", "color": Color("5ee6a0"), "cost": 4,
+		"hp": 650.0, "damage": 35.0, "hit": 1.3, "speed": 70.0, "range": 100.0, "radius": 15.0, "count": 1,
+		"style": "cast", "load": 0.5, "projectile": {"speed": 420.0, "color": Color("5ee6a0"), "size": 7.0},
+		"heal": {"radius": 120.0, "amount": 45.0}, "aura": {"radius": 100.0, "kind": "cleanse", "time": 0.6}},
+	{"sprite": preload("res://assets/units/agmatin.png"), "name": "Agmatín", "fact": "La agmatina nace del aminoácido arginina y regula los receptores NMDA, la puerta por la que el glutamato excita a la neurona.", "role": "Tridente en arco", "description": "Un caballero de armadura que lanza descargas en arco desde lejos. Cada impacto sacude a todos los rivales de una zona pequeña, ideal contra grupos.", "family": "glutamato", "letter": "Ag", "color": Color("f4a261"), "cost": 5,
+		"hp": 650.0, "damage": 115.0, "hit": 1.7, "speed": 60.0, "range": 130.0, "radius": 17.0, "count": 1,
+		"style": "lob", "load": 0.5, "projectile": {"speed": 300.0, "color": Color("f4a261"), "size": 10.0, "arc": 60.0}, "splash": 55.0},
+	{"sprite": preload("res://assets/units/encefalin.png"), "name": "Encefalín", "fact": "Las encefalinas fueron los primeros opioides naturales descubiertos en el cerebro, en 1975. Son péptidos de cinco aminoácidos que atenúan las señales de dolor.", "role": "Coloso protector", "description": "Un gólem de piedra con collar de perlas que aguanta muchísimo castigo. Golpea despacio y escuda a los aliados pegados a él, en un círculo más corto que el de Oleamida.", "family": "opioide", "letter": "Ek", "color": Color("ff8fab"), "cost": 6,
+		"hp": 2400.0, "damage": 110.0, "hit": 1.6, "speed": 45.0, "range": 14.0, "radius": 24.0, "count": 1,
+		"style": "slam", "load": 0.7, "aura": {"radius": 95.0, "kind": "shield", "time": 0.6}},
 ]
 
 # Unidades que no son carta: salen de otras (death_spawn).

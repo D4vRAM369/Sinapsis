@@ -1,6 +1,7 @@
 extends SceneTree
 
 const Cards = preload("res://cards.gd")
+const Receptor = preload("res://receptor.gd")
 var arena: Node
 
 
@@ -26,6 +27,118 @@ func pointer_motion(at: Vector2, offset := Vector2.ZERO, held := false) -> void:
 	event.relative = offset
 	event.button_mask = MOUSE_BUTTON_MASK_LEFT if held else 0
 	root.push_input(event, true)
+
+
+# C1: cada carta muestra sus datos, y todo su texto cabe dentro sin pisarse.
+func check_gallery(collection: PanelContainer) -> void:
+	var coins: int = arena.progress.coins
+	var level: int = arena.progress.levels[2]
+	arena.progress.levels[2] = level + 1
+	arena.progress.coins = 98765
+	collection.show_collection()
+	for frame in 3:
+		await process_frame
+	assert(collection.entries.columns == 2)
+	assert(collection.find_child("CollectionCoins", true, false).text.contains("98765"), "el saldo está a la vista")
+	var header: Array = [collection.back, collection.heading, collection.find_child("CollectionCoins", true, false)]
+	for control in header:
+		assert(collection.get_global_rect().encloses(control.get_global_rect()), "la cabecera cabe en la pantalla")
+	assert(header[0].get_global_rect().end.x <= header[1].get_global_rect().position.x)
+	assert(header[1].get_global_rect().end.x <= header[2].get_global_rect().position.x)
+	for i in Cards.LIST.size():
+		var card: Dictionary = Cards.LIST[i]
+		var entry: Button = collection.entries.get_child(i)
+		var parts := {"EntryCost": str(card.cost), "EntryName": card.name, "EntryRole": card.role, "EntryLevel": "Niv. %d" % arena.progress.levels[i]}
+		for id in parts:
+			var label := entry.find_child(id, true, false) as Label
+			assert(label != null and label.text == parts[id], "%s enseña %s" % [card.name, id])
+			assert(label.get_line_count() == label.get_visible_line_count(), "%s: %s no se recorta" % [card.name, id])
+		var mark := entry.find_child("DeckMark", true, false) as Label
+		assert(mark != null and mark.visible == (i in arena.deck), "la marca dice si %s está en el mazo" % card.name)
+		var labels := entry.find_children("*", "Label", true, false).filter(func(l): return l.is_visible_in_tree())
+		var portrait: Control = entry.find_child("EntryPortrait", true, false)
+		for label in labels:
+			assert(not label.get_global_rect().intersects(portrait.get_global_rect()), "%s: «%s» no tapa el dibujo" % [card.name, label.text])
+			assert(entry.get_global_rect().encloses(label.get_global_rect()), "%s: «%s» cabe en su carta" % [card.name, label.text])
+			for other in labels:
+				assert(other == label or not label.get_global_rect().intersects(other.get_global_rect()), "%s: «%s» no pisa «%s»" % [card.name, label.text, other.text])
+	arena.progress.levels[2] = level
+	arena.progress.coins = coins
+
+
+# la ficha comparte estilo con la galería; nada se sale ni se pisa, y Mejorar destaca solo si se puede pagar.
+func check_sheet(collection: PanelContainer) -> void:
+	var coins: int = arena.progress.coins
+	var levels: Array = arena.progress.levels.duplicate()
+	for index in Cards.LIST.size():
+		var card: Dictionary = Cards.LIST[index]
+		for level in [1, arena.progress.MAX_LEVEL - 1, arena.progress.MAX_LEVEL]:
+			if index > 0 and level != arena.progress.MAX_LEVEL - 1:
+				continue   # el penúltimo nivel tiene los textos más largos; los demás, con la primera carta
+			arena.progress.levels[index] = level
+			for money in [0, 99999]:
+				if index > 0 and money > 0:
+					continue   # con una carta basta para ver el botón activo
+				arena.progress.coins = money
+				collection.show_card(index)
+				await process_frame
+				await process_frame
+				var upgrade: Button = collection.find_child("LevelUp", true, false)
+				var fill: Color = upgrade.get_theme_stylebox("disabled" if upgrade.disabled else "normal").bg_color
+				assert((fill == collection.ACTION) == (money > 0 and level < arena.progress.MAX_LEVEL), "Mejorar destaca solo si se puede pagar")
+				assert(collection.find_child("CardCost", true, false).text == str(card.cost))
+				var area: Rect2 = collection.body.get_global_rect()
+				for control in collection.body.find_children("*", "Control", true, false):
+					assert(control.mouse_filter != Control.MOUSE_FILTER_STOP, "%s deja deslizar la ficha al arrastrar encima" % control)
+					var rect: Rect2 = control.get_global_rect()
+					if control.name != "CardPortrait":   # el rebote de entrada lo estira a propósito
+						assert(rect.position.x >= area.position.x - 1 and rect.end.x <= area.end.x + 1, "%s: %s cabe a lo ancho" % [card.name, control.name])
+				var hero: Control = collection.find_child("CardHero", true, false)
+				var labels := hero.find_children("*", "Label", true, false)
+				for label in labels:
+					assert(hero.get_global_rect().encloses(label.get_global_rect()), "%s: «%s» cabe en su marco" % [card.name, label.text])
+					for other in labels:
+						assert(other == label or not label.get_global_rect().intersects(other.get_global_rect()), "%s: «%s» no pisa «%s»" % [card.name, label.text, other.text])
+	# Un arrastre real que empieza sobre una casilla de estadísticas desliza la ficha.
+	collection.show_card(0)
+	await process_frame
+	await process_frame
+	var tile: Control = collection.find_child("Stat_hp", true, false)
+	var from := tile.get_global_transform_with_canvas().origin + tile.size / 2.0
+	pointer_motion(from)
+	pointer_button(from, true)
+	pointer_motion(from - Vector2(0, 72), Vector2(0, -72), true)
+	assert(collection.scroll.scroll_vertical > 0, "la ficha se desliza desde las estadísticas")
+	pointer_button(from - Vector2(0, 72), false)
+	arena.progress.levels.assign(levels)
+	arena.progress.coins = coins
+	collection.show_collection()
+
+
+# al volver de una ficha, la lista sigue donde estaba; desde el inicio empieza arriba.
+func check_position(collection: PanelContainer) -> void:
+	collection.show_collection()
+	await process_frame
+	await process_frame
+	var bottom := int(collection.scroll.get_v_scroll_bar().max_value - collection.scroll.get_v_scroll_bar().page)
+	for place in [3000, bottom]:
+		collection.scroll.scroll_vertical = place
+		collection.show_card(30)
+		await process_frame
+		assert(collection.scroll.scroll_vertical == 0, "la ficha empieza por arriba")
+		collection.find_child("DeckToggle", true, false).pressed.emit()   # repinta la ficha: no debe perder el sitio
+		collection.find_child("DeckToggle", true, false).pressed.emit()
+		await process_frame
+		collection.back.pressed.emit()
+		await process_frame
+		assert(collection.scroll.scroll_vertical == place, "vuelve a %d y no a %d" % [place, collection.scroll.scroll_vertical])
+		await process_frame
+		assert(collection.scroll.scroll_vertical == place, "y se queda ahí")
+	collection.back.pressed.emit()
+	arena.find_child("CollectionOpen", true, false).pressed.emit()
+	await process_frame
+	await process_frame
+	assert(collection.scroll.scroll_vertical == 0, "desde el inicio se empieza por la primera carta")
 
 
 func run() -> void:
@@ -72,8 +185,18 @@ func run() -> void:
 	var before: float = arena.time_left
 	arena.step(20.0)
 	assert(arena.time_left == before, "consultar cartas no consume tiempo de batalla")
+	await check_gallery(collection)
+	await check_sheet(collection)
+	await check_position(collection)
+	collection.set_safe_top(0)
 	for i in Cards.LIST.size():
 		var card: Dictionary = Cards.LIST[i]
+		var badge := collection.entries.get_child(i).find_child("FamilyBadge", true, false) as Label
+		if card.family != "":
+			assert(badge != null and badge.text == Receptor.FAMILY_LABELS[card.family])
+			assert(badge.get_theme_color("font_color") == Receptor.FAMILY_COLORS[card.family])
+		else:
+			assert(badge == null)
 		collection.entries.get_child(i).pressed.emit()
 		assert(collection.find_child("CardName", true, false).text == card.name)
 		assert(collection.find_child("CardDescription", true, false).text == card.description)
@@ -81,11 +204,17 @@ func run() -> void:
 		assert(collection.find_child("CardFact", true, false).text.ends_with(card.fact) and not card.fact.is_empty(), "la ficha cuenta el dato científico")
 		for key in ["hp", "damage", "cost", "count", "hit", "load", "range", "speed"]:
 			var value: Label = collection.find_child("Stat_" + key, true, false)
-			assert(value.text.begins_with(str(card[key])), "la ficha muestra el valor real de " + key)
-		assert(not collection.find_child("CardAbilities", true, false).text.is_empty())
+			assert(not ".0" in value.text + " " or ".0" in str(card[key]).trim_suffix(".0"), "sin decimales de sobra: " + value.text)
+			assert(is_equal_approx(value.text.trim_suffix(" s").to_float(), card[key]), "la ficha muestra el valor real de " + key)
+		var abilities: String = collection.find_child("CardAbilities", true, false).text
+		assert(not abilities.is_empty())
+		assert(not ".0 " in abilities and not ".0." in abilities and not ".0×" in abilities, "habilidades sin decimales de sobra: " + abilities)
 		var family: String = collection.find_child("CardFamily", true, false).text
 		assert(family.contains(card.family) if card.family != "" else family.contains("No activa receptores"))
 		var text_color: Color = collection.find_child("CardFamily", true, false).get_theme_color("font_color")
+		if card.family != "":
+			assert(family.contains(Receptor.FAMILY_LABELS[card.family]))
+			assert(text_color == Receptor.FAMILY_COLORS[card.family])
 		var contrast := (text_color.srgb_to_linear().get_luminance() + 0.05) / (Color("120525").srgb_to_linear().get_luminance() + 0.05)
 		assert(contrast >= 4.5, "el texto de cada carta conserva contraste legible")
 		collection.back.pressed.emit()
@@ -102,7 +231,7 @@ func run() -> void:
 	collection.back.pressed.emit()
 	collection.back.pressed.emit()
 	assert(not collection.visible and arena.start_panel.visible)
-	var start: Button = arena.start_panel.get_child(0).get_child(3)
+	var start: Button = arena.start_panel.find_child("StartGame", true, false)
 	start.pressed.emit()
 	arena.step(1.0)
 	assert(arena.started and arena.time_left < before, "se puede jugar después de consultar fichas")

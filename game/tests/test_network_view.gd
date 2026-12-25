@@ -70,6 +70,18 @@ func check() -> void:
 	assert(state.towers[3].hp == 123.0 and state.receptors[6].bound)
 	assert(state.projectiles[0].pos == Vector2(120,780))
 	assert(state.fx[0].to == Vector2(30,1040))
+	var arena = load("res://main.tscn").instantiate()
+	arena.bot_enabled = false
+	arena.started = false   # la réplica recibe proyectiles visuales sin objetivo de simulación
+	root.add_child(arena)
+	var guest_view := View.new()
+	guest_view.apply(arena, state)
+	assert(arena.receptors[6].bound and not arena.receptors[0].bound)
+	assert(arena.score_slots(0) == [false, false, false] and arena.score_slots(1) == [true, false, false])
+	host.receptors[6].bound = true
+	host.receptors[7].bound = true
+	guest_view.apply(arena, view.capture(host))
+	assert(arena.score_slots(0) == [true, true, false] and arena.score_slots(1) == [true, false, false])
 	var decoded = bytes_to_var(var_to_bytes(state))
 	view.apply(client, decoded)
 	assert(client.units.size() == 2 and client.hand == host.lan.guest_hand)

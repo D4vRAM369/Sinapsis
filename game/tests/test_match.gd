@@ -19,6 +19,17 @@ func _process(_delta: float) -> bool:
 	var m = scenes[0]
 	_check(m.hand.size() == 4 and m.queue.size() == Cards.DECK_SIZE - 4, "mano de 4 y el resto del mazo en cola")
 
+	# La fila de elixir y sonido queda fuera de las cartas, incluso con una levantada.
+	var touch := InputEventScreenTouch.new()
+	touch.pressed = true
+	m.selected = 0
+	touch.position = m.get_global_transform_with_canvas() * Vector2(180, m.elixir_rect().end.y - 1)
+	m._unhandled_input(touch)
+	assert(m.selected == 0, "tocar el elixir no cambia la selección")
+	touch.position = m.get_global_transform_with_canvas() * Vector2(180, m.CARD_Y - 10)
+	m._unhandled_input(touch)
+	assert(m.selected == -1, "se puede tocar la parte elevada de la carta")
+
 	# Elixir compartido: 2,2 s normal, doble al final y cruce exacto del umbral.
 	_check(is_equal_approx(m.elixir_gain(2.2), 1.0), "ritmo normal")
 	m.time_left = 60.0
@@ -58,8 +69,16 @@ func _process(_delta: float) -> bool:
 
 	# Activar 3 receptores rivales = la neurona dispara = victoria
 	var rival: Array = m.receptors.filter(func(r): return r.team == 1)
-	for i in 3:
-		rival[i].bound = true
+	var own: Array = m.receptors.filter(func(r): return r.team == 0)
+	assert(m.score_slots(0) == [false, false, false] and m.score_slots(1) == [false, false, false])
+	rival[0].bound = true
+	rival[1].bound = true
+	own[0].bound = true
+	assert(m.score_slots(0) == [true, true, false] and m.score_slots(1) == [true, false, false])
+	own[1].bound = true
+	assert(m.score_slots(0) == [true, true, false] and m.score_slots(1) == [true, true, false])
+	rival[2].bound = true
+	assert(m.score_slots(0) == [true, true, true])
 	m.step(0.01)
 	_check(m.result == "win", "3 receptores activados = victoria (es '%s')" % m.result)
 
@@ -70,6 +89,11 @@ func _process(_delta: float) -> bool:
 	a.step(0.05)
 	_check(a.result == "win", "1-0 al acabar el tiempo = victoria (es '%s')" % a.result)
 	var b = scenes[2]
+	for r in b.receptors.filter(func(r): return r.team == 0).slice(0, 2):
+		r.bound = true
+	assert(b.score_slots(0) == [false, false, false] and b.score_slots(1) == [true, true, false])
+	for r in b.receptors.filter(func(r): return r.team == 1).slice(0, 2):
+		r.bound = true
 	b.step(260.0)
 	_check(b.result == "" and is_equal_approx(b.time_left, 40.0), "la partida continúa tras 4:20 minutos")
 	b.step(40.0)

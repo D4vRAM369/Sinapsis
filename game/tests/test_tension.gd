@@ -41,14 +41,17 @@ func _process(_delta: float) -> bool:
 	var happy: Array = _find("voice")
 	assert(happy.size() == 1 and happy[0][2] > 1.0, "cae la rival: celebra")
 
-	# 3 · Receptor: destello hasta el marcador, que en LAN no se refleja
+	# 3 · Receptor: destello hasta el marcador, que intercambia bandos en LAN
 	var rec = m.receptors.filter(func(r): return r.team == 1)[0]
 	m.bind(m.spawn_unit(rec.position, 0, card), rec)
+	var own = m.receptors.filter(func(r): return r.team == 0)[0]
+	m.bind(m.spawn_unit(own.position, 1, card), own)
 	var sig: Array = m.fx.filter(func(f): return f.kind == "signal")
-	assert(sig.size() == 1 and sig[0].pos == rec.position and sig[0].to == m.SCORE_POS, "destello al marcador")
+	assert(sig.size() == 2 and sig[0].pos == rec.position and sig[1].pos == own.position)
+	assert(sig[0].to.x < 360 and sig[1].to.x > 360, "cada destello llega al lado que puntúa")
 	var state: Dictionary = NetworkView.new().capture(m)
-	var row: Dictionary = state.fx.filter(func(f): return f.kind == "signal")[0]
-	assert(row.to == m.SCORE_POS, "el marcador está en el mismo sitio para el invitado")
+	var rows: Array = state.fx.filter(func(f): return f.kind == "signal")
+	assert(rows[0].to == sig[1].to and rows[1].to == sig[0].to, "el invitado puntúa a la izquierda")
 	print("OK: latido en el último minuto, voces que responden y destello del receptor al marcador")
 	quit()
 	return true

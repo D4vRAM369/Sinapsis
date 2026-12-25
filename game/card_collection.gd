@@ -3,19 +3,29 @@ extends PanelContainer
 signal closed
 
 const Cards = preload("res://cards.gd")
+const Receptor = preload("res://receptor.gd")
 const INK := Color("120525")
 const TEXT := Color("e9e1fa")
 const MUTED := Color("b9a8d1")
 const ACCENT := Color("00f5d4")
 const TOP_MARGIN := 24
+const FRAME := Color("8154ba")    # marcos violetas del contrato visual
+const COST := Color("ae73ff")
+const ACTION := Color("6effe2")   # la acción principal, como Jugar en el inicio
+const ENTRY_HEIGHT := 336         # retrato, nombre, función en dos líneas y nivel
 
 var progress: RefCounted   # progress.gd: monedas y niveles
 var deck: Array = []   # el mismo array que main.gd: aquí se edita, allí se guarda y se baraja
 var selected_index := -1
+var list_scroll := 0       # por dónde iba la lista al abrir una ficha
+var pending_scroll := 0    # posición por recuperar en cuanto la lista vuelva a tener altura
 var entries: GridContainer
 var back: Button
 var heading: Label
 var caption: Label
+var purse: Label
+var all: Button            # atajo al mazo completo
+var glow: GradientTexture2D
 var scroll: ScrollContainer
 var body: VBoxContainer
 var sound: Node            # banco de sonido de la partida; lo pone main.gd
@@ -34,20 +44,50 @@ func _ready() -> void:
 	var layout := VBoxContainer.new()
 	layout.add_theme_constant_override("separation", 16)
 	add_child(layout)
-	back = Button.new()
-	back.custom_minimum_size.y = 80
-	back.add_theme_font_size_override("font_size", 26)
-	layout.add_child(back)
+	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 12)
+	layout.add_child(header)
+	back = _pill("", 24)
+	back.custom_minimum_size = Vector2(168, 80)
+	header.add_child(back)
 	back.pressed.connect(func():
 		if selected_index >= 0:
 			show_collection()
 		else:
 			hide()
 			closed.emit())
-	heading = _label("COLECCIÓN", 40, ACCENT)
-	layout.add_child(heading)
+	heading = _label("COLECCIÓN", 34, ACCENT)
+	heading.autowrap_mode = TextServer.AUTOWRAP_OFF
+	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	header.add_child(heading)
+	purse = _label("", 22, Color("ffda72"))
+	purse.name = "CollectionCoins"
+	purse.autowrap_mode = TextServer.AUTOWRAP_OFF
+	purse.custom_minimum_size.x = 168   # como Volver: el título queda centrado
+	purse.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	header.add_child(purse)
+	var tools := HBoxContainer.new()
+	tools.add_theme_constant_override("separation", 12)
+	layout.add_child(tools)
 	caption = _label("", 24, MUTED)
-	layout.add_child(caption)
+	caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	caption.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	tools.add_child(caption)
+	all = _pill("Usar las %d cartas" % Cards.LIST.size(), 24)
+	all.name = "DeckAll"
+	all.custom_minimum_size = Vector2(290, 72)
+	all.pressed.connect(func():
+		deck.assign(range(Cards.LIST.size()))
+		show_collection())
+	tools.add_child(all)
+	glow = GradientTexture2D.new()
+	glow.gradient = Gradient.new()
+	glow.gradient.offsets = PackedFloat32Array([0.0, 1.0])
+	glow.gradient.colors = PackedColorArray([Color("6a35ad"), Color("6a35ad00")])
+	glow.fill = GradientTexture2D.FILL_RADIAL
+	glow.fill_from = Vector2(0.5, 0.5)
+	glow.fill_to = Vector2(1, 0.5)
 	scroll = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -55,6 +95,10 @@ func _ready() -> void:
 	scroll.add_theme_constant_override("scrollbar_h_separation", 8)
 	layout.add_child(scroll)
 	var scrollbar := scroll.get_v_scroll_bar()
+	# La lista recién creada mide cero: se coloca cuando la barra conoce su altura, antes de dibujar.
+	scrollbar.changed.connect(func():
+		if pending_scroll > 0:
+			scroll.scroll_vertical = pending_scroll)
 	var track := StyleBoxFlat.new()
 	track.bg_color = Color("302044")
 	track.set_corner_radius_all(8)
@@ -88,23 +132,19 @@ func show_collection() -> void:
 	if OS.has_feature("android"):
 		set_safe_top(DisplayServer.get_display_safe_area().position.y)
 	_clear_body()
+	if selected_index >= 0 and list_scroll > 0:
+		pending_scroll = list_scroll
+		get_tree().process_frame.connect(func(): pending_scroll = 0, CONNECT_ONE_SHOT)
 	selected_index = -1
-	back.text = "Volver al inicio"
+	back.text = "‹ Inicio"
 	heading.text = "COLECCIÓN"
 	var missing: int = maxi(Cards.DECK_SIZE - deck.size(), 0)
 	back.disabled = missing != 0   # no se vuelve al inicio con el mazo incompleto
-	caption.text = "Mazo: %d cartas · " % deck.size() + ("%d monedas · Toca una carta" % progress.coins if missing == 0 else "Mínimo %d: añade %d" % [Cards.DECK_SIZE, missing])
-	if deck.size() < Cards.LIST.size():   # atajo al mazo completo
-		var all := Button.new()
-		all.name = "DeckAll"
-		all.mouse_filter = Control.MOUSE_FILTER_PASS
-		all.text = "Usar las %d cartas en el mazo" % Cards.LIST.size()
-		all.custom_minimum_size.y = 72
-		all.add_theme_font_size_override("font_size", 26)
-		all.pressed.connect(func():
-			deck.assign(range(Cards.LIST.size()))
-			show_collection())
-		body.add_child(all)
+	purse.text = "%d monedas" % progress.coins
+	caption.text = "Mazo · %d cartas" % deck.size()
+	if missing != 0:
+		caption.text += "\nMínimo %d: añade %d" % [Cards.DECK_SIZE, missing]
+	all.visible = deck.size() < Cards.LIST.size()
 	entries = GridContainer.new()
 	entries.columns = 2
 	entries.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -112,87 +152,156 @@ func show_collection() -> void:
 	entries.add_theme_constant_override("v_separation", 16)
 	body.add_child(entries)
 	for i in Cards.LIST.size():
-		var card: Dictionary = Cards.LIST[i]
-		var text_color: Color = card.color.lightened(0.4)
-		var button := Button.new()
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.custom_minimum_size = Vector2(300, 312)
-		button.mouse_filter = Control.MOUSE_FILTER_PASS
-		button.tooltip_text = "Ver ficha de " + card.name
-		var normal := _surface(card.color)
-		if i in deck:
-			normal.border_color = ACCENT
-			normal.set_border_width_all(4)
-		button.add_theme_stylebox_override("normal", normal)
-		var focus := _surface(card.color)
-		focus.border_color = card.color
-		focus.bg_color = Color("302044")
-		button.add_theme_stylebox_override("hover", focus)
-		button.add_theme_stylebox_override("focus", focus)
-		entries.add_child(button)
-		var content := VBoxContainer.new()
-		content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		content.offset_left = 16
-		content.offset_right = -16
-		content.offset_top = 16
-		content.offset_bottom = -16
-		content.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		content.add_theme_constant_override("separation", 8)
-		button.add_child(content)
-		var cost := _label("%d ELIXIR · NIV %d" % [card.cost, progress.levels[i]] + (" · MAZO" if i in deck else ""), 22, ACCENT if i in deck else text_color)
-		content.add_child(cost)
-		content.add_child(_portrait(card, 124))
-		var title := _label(card.name, 28)
-		title.custom_minimum_size.y = 66
-		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		content.add_child(title)
-		var role := _label(card.role, 22, MUTED)
-		role.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		content.add_child(role)
-		button.pressed.connect(show_card.bind(i))
+		entries.add_child(_entry(i))
 	show()
 	back.grab_focus()
 
 
+# Una carta de la galería (C1). Todo el botón es la zona táctil; lo de dentro solo se mira.
+func _entry(index: int) -> Button:
+	var card: Dictionary = Cards.LIST[index]
+	var button := Button.new()
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.custom_minimum_size = Vector2(300, ENTRY_HEIGHT)
+	button.mouse_filter = Control.MOUSE_FILTER_PASS
+	button.tooltip_text = "Ver ficha de " + card.name
+	button.accessibility_name = "%s, coste %d, nivel %d%s" % [card.name, card.cost, progress.levels[index], ", en el mazo" if index in deck else ""]
+	_frame(button, Color("1d1036"), 24)
+	var content := VBoxContainer.new()
+	content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 14)
+	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	content.add_theme_constant_override("separation", 5)
+	button.add_child(content)
+	var stage := CenterContainer.new()   # se dibuja antes que su hijo: el halo queda detrás del personaje
+	stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stage.draw.connect(func():
+		stage.draw_texture_rect(glow, Rect2(stage.size / 2 - Vector2(130, 90), Vector2(260, 180)), false))
+	content.add_child(stage)
+	var portrait := _portrait(card, 156)
+	portrait.name = "EntryPortrait"
+	portrait.custom_minimum_size.x = 148   # deja libres las esquinas del coste y de las siglas
+	stage.add_child(portrait)
+	var title := _entry_label(content, "EntryName", card.name, 27, TEXT)
+	title.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_entry_label(content, "EntryRole", card.role, 22, Color("d4c6ee"))
+	var footer := HBoxContainer.new()
+	footer.alignment = BoxContainer.ALIGNMENT_CENTER
+	footer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	footer.add_theme_constant_override("separation", 14)
+	content.add_child(footer)
+	_entry_label(footer, "EntryLevel", "Niv. %d" % progress.levels[index], 22, Color("c1b4db"), false)
+	var mark := _entry_label(footer, "DeckMark", "Mazo", 22, ACCENT, false)
+	mark.visible = index in deck
+	mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT   # centrado, Godot no cuenta el hueco de la marca
+	# La fuente del juego no trae «✓» y en Web no hay fuentes del sistema: la marca se dibuja.
+	var room := StyleBoxEmpty.new()
+	room.content_margin_left = 30
+	mark.add_theme_stylebox_override("normal", room)
+	mark.draw.connect(func():
+		var y := mark.size.y / 2
+		mark.draw_polyline(PackedVector2Array([Vector2(2, y), Vector2(8, y + 7), Vector2(19, y - 7)]), ACCENT, 4.0, true))
+	_cost_disc(button, "EntryCost", card.cost, 44)
+	if card.family != "":
+		var badge := _entry_label(button, "FamilyBadge", Receptor.FAMILY_LABELS[card.family], 24, Receptor.FAMILY_COLORS[card.family], false)
+		badge.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 16)
+		badge.grow_horizontal = Control.GROW_DIRECTION_BEGIN   # las siglas crecen hacia dentro
+	button.pressed.connect(show_card.bind(index))
+	return button
+
+
+func _cost_disc(parent: Control, id: String, cost: int, side: int) -> void:
+	var label := _entry_label(parent, id, str(cost), roundi(side * 0.57), Color("160627"), false)
+	var disc := StyleBoxFlat.new()
+	disc.bg_color = COST
+	disc.set_corner_radius_all(side / 2)
+	label.add_theme_stylebox_override("normal", disc)
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.position = Vector2(12, 12)
+	label.size = Vector2(side, side)
+
+
+func _entry_label(parent: Control, id: String, text: String, font_size: int, color: Color, wrap := true) -> Label:
+	var label := _label(text, font_size, color)
+	label.name = id
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if not wrap:
+		label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	parent.add_child(label)
+	return label
+
+
+func _pill(text: String, font_size: int, primary := false) -> Button:
+	var button := Button.new()
+	button.mouse_filter = Control.MOUSE_FILTER_PASS   # un arrastre que empieza en el botón también desliza
+	button.text = text
+	button.add_theme_font_size_override("font_size", font_size)
+	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+		button.add_theme_color_override(state, Color("100b25") if primary else Color("e3daf7"))
+	button.add_theme_color_override("font_disabled_color", Color("a996c4"))
+	_frame(button, ACTION if primary else Color("281745"), 24, ACTION if primary else FRAME)
+	return button
+
+
+# Marco violeta redondeado; turquesa al pasar por encima y blanco con el foco, como en el inicio.
+func _frame(button: Button, fill: Color, radius: int, border := FRAME) -> void:
+	for state in ["normal", "disabled", "hover", "pressed", "focus"]:
+		var style := _surface(fill, radius)
+		style.border_color = {"hover": ACCENT, "pressed": ACCENT, "focus": Color.WHITE}.get(state, border)
+		if state == "pressed":
+			style.bg_color = Color("38d8bd") if fill == ACTION else Color("502a80")
+		elif state == "focus":
+			style.draw_center = false   # se dibuja encima del estado normal
+		button.add_theme_stylebox_override(state, style)
+
+
 func show_card(index: int) -> void:
+	if selected_index < 0:
+		list_scroll = scroll.scroll_vertical
+	pending_scroll = 0
 	_clear_body()
 	selected_index = index
 	var level: int = progress.levels[index]
 	var card: Dictionary = progress.scaled(Cards.LIST[index], level)   # las cifras de la ficha son las del combate
-	var text_color: Color = card.color.lightened(0.4)
-	back.text = "Volver a la colección"
+	back.text = "‹ Colección"
 	back.disabled = false
-	heading.text = "FICHA DE CARTA"
-	caption.text = "%02d / %02d · %s · %d monedas" % [index + 1, Cards.LIST.size(), card.role, progress.coins]
-	var portrait := _portrait(card, 200)
+	heading.text = "FICHA"
+	purse.text = "%d monedas" % progress.coins
+	caption.text = "%02d / %02d · %s" % [index + 1, Cards.LIST.size(), card.role]
+	all.hide()
+	var hero := PanelContainer.new()   # la carta en grande: mismo marco, halo y esquinas que en la galería
+	hero.name = "CardHero"
+	hero.mouse_filter = Control.MOUSE_FILTER_PASS
+	hero.add_theme_stylebox_override("panel", _surface(Color("1d1036"), 24, 16))
+	body.add_child(hero)
+	var column := VBoxContainer.new()
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_theme_constant_override("separation", 4)
+	hero.add_child(column)
+	var stage := Control.new()
+	stage.custom_minimum_size.y = 236
+	stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stage.draw.connect(func():
+		stage.draw_texture_rect(glow, Rect2(stage.size / 2 - Vector2(250, 126), Vector2(500, 252)), false))
+	column.add_child(stage)
+	var portrait := _portrait(card, 236)
 	portrait.name = "CardPortrait"
-	body.add_child(portrait)
+	stage.add_child(portrait)
+	portrait.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_bounce(portrait)
 	if sound and card.has("sprite"):   # ficha viva: la carta se presenta con su voz
 		sound.play_event("voice", card.sprite.resource_path.get_file().get_basename())
-	var title := _label(card.name, 42, text_color)
-	title.name = "CardName"
-	body.add_child(title)
-	var toggle := Button.new()
-	toggle.name = "DeckToggle"
-	toggle.custom_minimum_size.y = 80
-	toggle.add_theme_font_size_override("font_size", 28)
-	toggle.text = "Quitar del mazo" if index in deck else "Añadir al mazo"
-	toggle.pressed.connect(func():
-		if index in deck:
-			deck.erase(index)
-		else:
-			deck.append(index)
-		show_card(index))
-	body.add_child(toggle)
-	var rank := _label("NIVEL %d / %d" % [level, progress.MAX_LEVEL] + (" · +%d %% de vida y daño" % roundi(progress.LEVEL_BONUS * (level - 1) * 100) if level > 1 else ""), 26, text_color)
-	rank.name = "CardLevel"
-	body.add_child(rank)
-	var upgrade := Button.new()
-	upgrade.name = "LevelUp"
-	upgrade.custom_minimum_size.y = 80
-	upgrade.add_theme_font_size_override("font_size", 28)
+	_cost_disc(stage, "CardCost", card.cost, 60)
+	_entry_label(column, "CardName", card.name, 42, TEXT)
+	var family_text := "No activa receptores · Especialista contra enzimas"
+	if card.family != "":
+		family_text = "Receptor de %s · %s" % [card.family, Receptor.FAMILY_LABELS[card.family]]
+	_entry_label(column, "CardFamily", family_text, 24, Receptor.FAMILY_COLORS.get(card.family, MUTED))
+	_entry_label(column, "CardLevel", "Nivel %d de %d" % [level, progress.MAX_LEVEL] + (" · +%d %% de vida y daño" % roundi(progress.LEVEL_BONUS * (level - 1) * 100) if level > 1 else ""), 24, Color("d4c6ee"))
 	var price: int = progress.cost(index)
+	var upgrade := _pill("", 28, price >= 0 and progress.coins >= price)
+	upgrade.name = "LevelUp"
+	upgrade.custom_minimum_size.y = 88
 	if price < 0:
 		upgrade.text = "Nivel máximo"
 		upgrade.disabled = true
@@ -205,16 +314,26 @@ func show_card(index: int) -> void:
 		progress.upgrade(index)
 		show_card(index))
 	body.add_child(upgrade)
+	var toggle := _pill("Quitar del mazo" if index in deck else "Añadir al mazo", 28)
+	toggle.name = "DeckToggle"
+	toggle.custom_minimum_size.y = 80
+	toggle.pressed.connect(func():
+		if index in deck:
+			deck.erase(index)
+		else:
+			deck.append(index)
+		show_card(index))
+	body.add_child(toggle)
 	var description := _label(card.description, 28)
 	description.name = "CardDescription"
 	body.add_child(description)
-	var fact := _label("Ciencia: " + card.fact, 24, MUTED)
+	var science := PanelContainer.new()
+	science.mouse_filter = Control.MOUSE_FILTER_PASS
+	science.add_theme_stylebox_override("panel", _surface(Color("1d1036"), 18, 16))
+	body.add_child(science)
+	var fact := _label("Ciencia: " + card.fact, 24, Color("d4c6ee"))
 	fact.name = "CardFact"
-	body.add_child(fact)
-	var family_text: String = "Receptor: " + card.family if card.family != "" else "No activa receptores · Especialista contra enzimas"
-	var family := _label(family_text, 24, text_color)
-	family.name = "CardFamily"
-	body.add_child(family)
+	science.add_child(fact)
 	var stats := GridContainer.new()
 	stats.columns = 2
 	stats.add_theme_constant_override("h_separation", 12)
@@ -223,19 +342,20 @@ func show_card(index: int) -> void:
 	var fields := {"hp": "VIDA / UNIDAD", "damage": "DAÑO / GOLPE", "cost": "COSTE DE ELIXIR", "count": "UNIDADES", "hit": "RECARGA", "load": "PREPARACIÓN", "range": "ALCANCE", "speed": "VELOCIDAD"}
 	for key in fields:
 		var tile := PanelContainer.new()
+		tile.mouse_filter = Control.MOUSE_FILTER_PASS   # deja pasar el arrastre a la lista
 		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tile.add_theme_stylebox_override("panel", _surface(card.color))
+		tile.add_theme_stylebox_override("panel", _surface(Color("1d1036"), 18, 16))
 		stats.add_child(tile)
-		var column := VBoxContainer.new()
-		tile.add_child(column)
-		column.add_child(_label(fields[key], 20, MUTED))
-		var value := str(card[key])
+		var cell := VBoxContainer.new()
+		tile.add_child(cell)
+		cell.add_child(_label(fields[key], 20, MUTED))
+		var value := String.num(card[key], 2).trim_suffix(".0")   # sin «.0»: 800 y no 800.0
 		if key in ["hit", "load"]:
 			value += " s"
 		var number := _label(value, 32)
 		number.name = "Stat_" + key
-		column.add_child(number)
-	body.add_child(_label("HABILIDADES", 26, text_color))
+		cell.add_child(number)
+	body.add_child(_label("HABILIDADES", 26, ACCENT))
 	var abilities := _label(ability_text(card), 27)
 	abilities.name = "CardAbilities"
 	body.add_child(abilities)
@@ -297,13 +417,13 @@ func _portrait(card: Dictionary, height: float) -> Control:
 	return badge
 
 
-func _surface(color: Color) -> StyleBoxFlat:
+func _surface(fill: Color, radius: int, margin := 4) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color("211331")
-	style.border_color = Color(color, 0.45)
+	style.bg_color = fill
+	style.border_color = FRAME
 	style.set_border_width_all(2)
-	style.set_corner_radius_all(14)
-	style.set_content_margin_all(16)
+	style.set_corner_radius_all(radius)
+	style.set_content_margin_all(margin)
 	return style
 
 
@@ -349,4 +469,5 @@ static func ability_text(card: Dictionary) -> String:
 		lines.append("Al invocarla aparece delante de la compuerta rival, no donde tocas.")
 	if card.has("invisible"):
 		lines.append("Se oculta tras %s s sin atacar. Al acercarse a %s del objetivo, salta hasta él y rompe el sigilo al golpear." % [card.invisible.after, card.invisible.blink])
-	return "• " + "\n\n• ".join(lines)
+	# «3.0 s» se lee «3 s»; \b protege decimales de verdad como 1.05
+	return RegEx.create_from_string("\\.0\\b").sub("• " + "\n\n• ".join(lines), "", true)

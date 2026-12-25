@@ -3,7 +3,7 @@
 extends SceneTree
 var arena: Node
 var frame := 0
-var box: Control
+var open: Button
 
 func _initialize() -> void:
 	arena = load("res://main.tscn").instantiate()
@@ -14,11 +14,11 @@ func _initialize() -> void:
 func _process(_delta: float) -> bool:
 	frame += 1
 	if frame == 1:
-		box = arena.start_panel.get_child(0)
-		var open: Button = arena.start_panel.find_child("CreditsOpen", true, false)
+		arena.start_panel.find_child("HomeMore", true, false).pressed.emit()
+		open = arena.start_panel.find_child("CreditsOpen", true, false)
 		assert(open != null, "el menú tiene botón de créditos")
 		open.pressed.emit()
-		assert(not box.visible, "los créditos tapan el menú")
+		assert(not open.is_visible_in_tree(), "los créditos tapan el menú")
 		return false
 	if frame == 3:   # deja que el contenedor coloque el texto
 		var text: Label = arena.start_panel.find_child("CreditsText", true, false)
@@ -37,17 +37,28 @@ func _process(_delta: float) -> bool:
 		assert(text.get_global_rect().position.x - arena.start_panel.get_global_rect().position.x >= 48, "margen izquierdo como el resto del menú")
 		var back: Button = arena.start_panel.find_child("CreditsBack", true, false)
 		back.pressed.emit()
-		assert(box.visible, "volver enseña el menú")
+		return false
+	if frame == 5:
+		assert(open.is_visible_in_tree() and open.has_focus())
+		assert(not arena.started and arena.time_left == 300.0)
+		open.pressed.emit()
+		return false
+	if frame == 7:
+		var back: Button = arena.start_panel.find_child("CreditsBack", true, false)
+		assert(back.is_visible_in_tree() and back.has_focus())
+		back.pressed.emit()
+		return false
+	if frame == 9:
 		# Recorte de cámara simulado de 152 píxeles: el botón queda por debajo.
 		arena.start_panel.add_child(arena.credits_page(func(): pass, 152))
 		return false
-	if frame == 6:
+	if frame == 11:
 		var back: Button = arena.start_panel.find_child("CreditsBack", true, false)
 		var y: float = back.get_global_transform_with_canvas().origin.y
 		assert(y * root.get_stretch_transform().get_scale().y >= 152, "volver queda por debajo de la cámara")
 		back.pressed.emit()
 		return false
-	if frame < 8:
+	if frame < 13:
 		return false
 	assert(arena.start_panel.find_child("Credits", true, false) == null, "la página de créditos se cierra")
 	print("OK: créditos con licencias del juego, de Godot y de sus componentes; se abren y se cierran")
