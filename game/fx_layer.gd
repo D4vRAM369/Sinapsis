@@ -23,7 +23,7 @@ func _draw() -> void:
 	for u in arena.units:   # hilos de luz del vínculo de Amy
 		if u._bond_t > 0 and is_instance_valid(u._bond_src):
 			var c: Color = u._bond_src.color * Color(1, 1, 1, 0.5)
-			draw_line(u.position + Vector2(0, -20), u._bond_src.position + Vector2(0, -20), c, 2)
+			draw_line(arena.Unit.seen(u) + Vector2(0, -20), arena.Unit.seen(u._bond_src) + Vector2(0, -20), c, 2)
 	for p in arena.projectiles:
 		var c: Color = p.data.projectile.color
 		if p.data.projectile.get("rainbow", false):

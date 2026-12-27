@@ -57,7 +57,7 @@ func capture(arena: Node) -> Dictionary:
 			row.to = _mirror(effect.to, arena.ARENA_H)
 		effects.append(row)
 	return {"time_left": arena.time_left, "in_overtime": arena.in_overtime, "result": _opposite_result(arena.result),
-		"hand": arena.lan.guest_hand.duplicate(), "queue": arena.lan.guest_queue.duplicate(), "elixir": arena.lan.guest_elixir,
+		"hand": arena.lan.guest_hand.duplicate(), "queue": arena.lan.guest_queue.duplicate(), "elixir": arena.lan.guest_elixir, "swap_wait": arena.lan.guest_swap_wait,
 		"towers": towers, "receptors": receptors, "units": creatures, "projectiles": projectiles, "fx": effects,
 		"events": arena.network_events.duplicate(true)}
 
@@ -73,6 +73,7 @@ func apply(arena: Node, state: Dictionary) -> void:
 	arena.hand.assign(state.hand)
 	arena.queue.assign(state.queue)
 	arena.elixir = state.elixir
+	arena.swap_wait = state.swap_wait
 	for i in arena.towers.size():
 		var tower: Node2D = arena.towers[i]
 		var row: Dictionary = state.towers[i]
@@ -141,7 +142,9 @@ func advance(arena: Node, delta: float) -> void:
 		unit._flash = maxf(unit._flash - delta, 0.0)
 		unit._heal_glow = maxf(unit._heal_glow - delta, 0.0)
 		unit.animate(delta)
-	draw_order = Unit.stack(draw_order, units.values().filter(func(u): return is_instance_valid(u)))
+	var alive: Array = units.values().filter(func(u): return is_instance_valid(u))
+	draw_order = Unit.stack(draw_order, alive)
+	Unit.spread(alive, delta)
 	for tower in arena.towers:
 		tower._t += delta
 		tower._shot_t = maxf(tower._shot_t - delta, 0.0)
@@ -188,7 +191,7 @@ static func _valid_state(arena: Node, state: Dictionary) -> bool:
 	for index in state.hand + state.queue:
 		if not index is int or index < 0 or index >= Cards.LIST.size():
 			return false
-	return state.get("time_left") is float and state.get("in_overtime") is bool and state.get("result") in ["", "win", "lose", "draw"] and state.get("elixir") is float
+	return state.get("time_left") is float and state.get("in_overtime") is bool and state.get("result") in ["", "win", "lose", "draw"] and state.get("elixir") is float and state.get("swap_wait") is float
 
 
 # El invitado ve la partida desde el otro lado: lo que es bueno para el anfitrión es malo para él.

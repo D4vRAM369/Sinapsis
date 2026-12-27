@@ -243,6 +243,12 @@ msgstr "Abandoned · no coins"
 msgid "Jugar otra vez"
 msgstr "Play again"
 
+msgid "Cambiar"
+msgstr "Swap"
+
+msgid "%d s"
+msgstr "%d s"
+
 msgid "Cambiar una carta"
 msgstr "Swap a card"
 
@@ -658,6 +664,9 @@ msgstr "As it loses health, its recharge and wind-up speed up by as much as %s×
 
 msgid "Pierde %s de vida por segundo ella sola: dura como mucho %d s en el campo."
 msgstr "Loses %s health per second on its own: lasts at most %d s on the field."
+
+msgid "Aparece como un gas: durante %s s nadie puede apuntarle, y ella sí ataca."
+msgstr "Appears as a gas: for %s s nobody can target it, while it can still attack."
 
 msgid "Al invocarla aparece delante de la compuerta rival, no donde tocas."
 msgstr "When summoned, it appears in front of the enemy gate, not where you tap."
@@ -1237,6 +1246,102 @@ msgstr "A stone golem with a pearl necklace that can take a huge amount of punis
 msgid "Las encefalinas fueron los primeros opioides naturales descubiertos en el cerebro, en 1975. Son péptidos de cinco aminoácidos que atenúan las señales de dolor."
 msgstr "Enkephalins were the first natural opioids discovered in the brain, in 1975. They are five-amino-acid peptides that dampen pain signals."
 
+msgid "Óxido Nítrico"
+msgstr "Nitric Oxide"
+
+msgid "Mensaje fugaz"
+msgstr "Fleeting message"
+
+msgid "Una burbuja veloz que surge ante la compuerta rival y se desvanece en pocos segundos. Úsala para distraer o rematar."
+msgstr "A speedy bubble that appears in front of the enemy gate and fades away within seconds. Use it to distract or to finish the job."
+
+msgid "El óxido nítrico es un gas. No se guarda en vesículas: la neurona lo fabrica al momento y atraviesa las membranas vecinas."
+msgstr "Nitric oxide is a gas. It is not stored in vesicles: the neuron makes it on demand and it passes through nearby membranes."
+
+msgid "Adenosina"
+msgstr "Adenosine"
+
+msgid "Reloj del sueño"
+msgstr "Sleep clock"
+
+msgid "Camina despacio con su reloj de arena y contagia la calma: los rivales cercanos se mueven y atacan más lento."
+msgstr "Walks slowly with an hourglass and spreads calm: nearby enemies move and attack more slowly."
+
+msgid "La adenosina es un neuromodulador que se acumula mientras estás despierto y aumenta las ganas de dormir. La cafeína bloquea sus receptores."
+msgstr "Adenosine is a neuromodulator that builds up while you are awake and makes you sleepier. Caffeine blocks its receptors."
+
+msgid "Mielina"
+msgstr "Myelin"
+
+msgid "Relevo veloz"
+msgstr "Swift relay"
+
+msgid "Una corredora acolchada que abre camino. Acelera a los aliados en una zona más amplia que la de Cafeína, pero aguanta pocos golpes."
+msgstr "A padded runner who leads the way. She speeds up allies in a wider area than Caffeine, but cannot take many hits."
+
+msgid "La mielina envuelve muchos axones como el aislante de un cable. Gracias a ella, la señal salta de tramo en tramo y viaja mucho más rápido."
+msgstr "Myelin wraps many axons like the insulation on a cable. Thanks to it, the signal jumps from gap to gap and travels much faster."
+
+msgid "Sustancia P"
+msgstr "Substance P"
+
+msgid "Alarma con púas"
+msgstr "Spiky alarm"
+
+msgid "Una centinela con traje de púas. Quien la golpea cuerpo a cuerpo queda ralentizado un momento."
+msgstr "A sentinel in a spiky suit. Anyone who hits them in melee is slowed for a moment."
+
+msgid "La sustancia P es un neuropéptido que ayuda a transmitir señales de dolor. Ese aviso nos permite proteger la zona dañada."
+msgstr "Substance P is a neuropeptide that helps transmit pain signals. That warning lets us protect the injured area."
+
+msgid "Microglía"
+msgstr "Microglia"
+
+msgid "Patrulla de limpieza"
+msgstr "Clean-up patrol"
+
+msgid "Una célula guardiana que no se rinde. Cuanta más vida pierde, más rápido golpea."
+msgstr "A guardian cell that never gives up. The more health it loses, the faster it strikes."
+
+msgid "La microglía es la defensa del cerebro. Extiende sus brazos para vigilar el tejido y retira restos y células dañadas."
+msgstr "Microglia are the brain's defenders. They extend their arms to survey the tissue and clear away debris and damaged cells."
+
+msgid "Neuropéptido Y"
+msgstr "Neuropeptide Y"
+
+msgid "Cocina de campaña"
+msgstr "Field kitchen"
+
+msgid "Un cocinero robusto que acompaña al grupo. Cada vez que ataca, cura a los aliados cercanos."
+msgstr "A sturdy cook who travels with the group. Every time he attacks, he heals nearby allies."
+
+msgid "El neuropéptido Y es uno de los péptidos más abundantes del cerebro. Estimula el apetito y participa en la respuesta al estrés."
+msgstr "Neuropeptide Y is one of the most abundant peptides in the brain. It stimulates appetite and takes part in the response to stress."
+
+msgid "Astrocito"
+msgstr "Astrocyte"
+
+msgid "Escudo estelar"
+msgstr "Star shield"
+
+msgid "Una estrella protectora que avanza en primera línea. Su escudo reduce el daño que reciben los aliados cercanos."
+msgstr "A protective star that advances on the front line. Its shield reduces the damage taken by nearby allies."
+
+msgid "Los astrocitos son células con forma de estrella. Retiran el glutamato sobrante de la sinapsis y ayudan a alimentar a las neuronas."
+msgstr "Astrocytes are star-shaped cells. They remove excess glutamate from the synapse and help feed neurons."
+
+msgid "Kinesina"
+msgstr "Kinesin"
+
+msgid "Porteadora imparable"
+msgstr "Unstoppable porter"
+
+msgid "Avanza paso a paso con su enorme carga. Ignora a las unidades y va directa a las defensas."
+msgstr "Advances step by step with an enormous load. Ignores units and heads straight for the defenses."
+
+msgid "La kinesina es una proteína motora. Camina por los microtúbulos de la neurona y lleva carga, como vesículas, hacia la sinapsis."
+msgstr "Kinesin is a motor protein. It walks along the neuron's microtubules carrying cargo, such as vesicles, towards the synapse."
+
 msgid "Mini Psilocina"
 msgstr "Mini Psilocin"
 
@@ -1245,3 +1350,21 @@ msgstr "Arachidonia Sprout"
 
 msgid "Eco de Mnemósine"
 msgstr "Echo of Mnemosyne"
+
+msgid "Falta 1 victoria"
+msgstr "1 win to go"
+
+msgid "Faltan %d victorias"
+msgstr "%d wins to go"
+
+msgid "Ya puedes añadirla a tu mazo"
+msgstr "You can now add it to your deck"
+
+msgid "1 victoria más y consigues %s"
+msgstr "1 more win and you get %s"
+
+msgid "%d victorias más y consigues %s"
+msgstr "%d more wins and you get %s"
+
+msgid "Carta nueva: %s"
+msgstr "New card: %s"

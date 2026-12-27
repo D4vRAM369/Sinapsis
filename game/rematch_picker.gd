@@ -10,6 +10,7 @@ const LOSE := Color("ff88b4")
 const COLUMNS := 4
 
 var deck: Array = []
+var available: Array = range(Cards.LIST.size())   # las que tiene el jugador
 var outgoing := -1       # carta elegida para salir y para entrar; -1 = ninguna todavía
 var incoming := -1
 var choosing_in := false # qué hueco se está llenando
@@ -23,7 +24,7 @@ var _list: ScrollContainer
 func _ready() -> void:
 	var layout := build_page("‹ Volver", "REVANCHA")
 	back.pressed.connect(func(): cancelled.emit())
-	var full := deck.size() >= Cards.LIST.size()
+	var full := deck.size() >= available.size()
 	var intro := _label("Ya están todas las cartas en tu mazo. Puedes repetir sin cambiarlo." if full else "Cambia una carta y repite contra el mismo rival.", 26, SOFT)
 	intro.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	layout.add_child(intro)
@@ -74,7 +75,7 @@ func _refresh() -> void:
 		arrow.draw_polyline(PackedVector2Array([Vector2(26, y - 12), Vector2(38, y), Vector2(26, y + 12)]), SOFT, 4.0, true))
 	_slots.add_child(arrow)
 	_slot("ENTRA", incoming, ACTION, true)
-	var ids: Array = range(Cards.LIST.size()).filter(func(id): return not deck.has(id)) if choosing_in else deck
+	var ids: Array = available.filter(func(id): return not deck.has(id)) if choosing_in else deck
 	var shown: Array = grid.get_children().map(func(b): return b.get_meta("card"))
 	if shown != ids:   # solo al cambiar de hueco: así elegir no devuelve la lista al principio
 		_clear(grid)

@@ -6,6 +6,7 @@ class Guest extends RefCounted:
 	var guest_hand := [0, 1, 2, 3]
 	var guest_queue := [4, 5, 6, 7]
 	var guest_elixir := 3.5
+	var guest_swap_wait := 4.0
 class Arena extends Node2D:
 	const ARENA_H := 1080.0
 	var time_left := 80.0
@@ -14,6 +15,7 @@ class Arena extends Node2D:
 	var hand := []
 	var queue := []
 	var elixir := 0.0
+	var swap_wait := 0.0
 	var towers := []
 	var receptors := []
 	var units := []
@@ -88,7 +90,7 @@ func check() -> void:
 	var decoded = bytes_to_var(var_to_bytes(state))
 	view.apply(client, decoded)
 	assert(client.units.size() == 2 and client.hand == host.lan.guest_hand)
-	assert(client.elixir == 3.5 and client.time_left == 80.0 and client.in_overtime)
+	assert(client.swap_wait == 4.0 and client.elixir == 3.5 and client.time_left == 80.0 and client.in_overtime)
 	assert(client.towers[3].hp == 123.0 and client.receptors[6].bound)
 	assert(client.projectiles[0].data.projectile.sprite is Texture2D)
 	assert(view.last_sound == 1)

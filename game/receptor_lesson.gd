@@ -146,12 +146,12 @@ func _show_science() -> void:
 	action.grab_focus()
 
 
-# Mitad rival en rosa oscuro y mitad propia en azul, como el campo de la partida.
+# Mitad rival en rojo oscuro y mitad propia en azul, como el campo de la partida.
 func _draw_field() -> void:
 	var gate_y := 200.0 if defending else 264.0
 	var target := Vector2(FIELD.x / 2, 342 if defending else 122)
 	var font := ThemeDB.fallback_font
-	for half in [[Color("2c0a35"), 0.0, gate_y], [Color("0b1430"), gate_y, FIELD.y]]:
+	for half in [[Color("2a0716"), 0.0, gate_y], [Color("0b1430"), gate_y, FIELD.y]]:
 		var style := StyleBoxFlat.new()
 		style.bg_color = half[0]
 		var top: bool = half[1] == 0.0
@@ -162,7 +162,7 @@ func _draw_field() -> void:
 		field.draw_style_box(style, Rect2(0, half[1], FIELD.x, half[2] - half[1]))
 	var frame := _surface(Color.TRANSPARENT, 24)
 	field.draw_style_box(frame, Rect2(Vector2.ZERO, FIELD))
-	field.draw_string(font, Vector2(20, gate_y + 36 if defending else 36.0), tr("TU RECEPTOR") if defending else tr("RECEPTOR RIVAL"), HORIZONTAL_ALIGNMENT_LEFT, -1, 23, Color("8fd3ff") if defending else Color("ff88b4"))
+	field.draw_string(font, Vector2(20, gate_y + 36 if defending else 36.0), tr("TU RECEPTOR") if defending else tr("RECEPTOR RIVAL"), HORIZONTAL_ALIGNMENT_LEFT, -1, 23, Color("8fd3ff") if defending else Color("ff8a94"))
 	field.draw_dashed_line(Vector2(4, gate_y), Vector2(FIELD.x - 4, gate_y), ACCENT, 5, 18)
 	field.draw_string(font, Vector2(0, gate_y - 12 if defending else gate_y + 32), tr("Compuerta abierta"), HORIZONTAL_ALIGNMENT_CENTER, FIELD.x, 22, ACCENT)
 	var color: Color = Receptor.FAMILY_COLORS[TARGET]

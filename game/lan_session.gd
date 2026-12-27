@@ -9,7 +9,7 @@ const OnlinePeer = preload("res://online_peer.gd")
 # Relay en Render.
 const RELAY_URL := "wss://sinapsis-relay.onrender.com"
 const LOCAL_RELAY_URL := "ws://127.0.0.1:8090"   # el de tools/play_web.sh
-const PROTOCOL := 1
+const PROTOCOL := 2   # 2: cambiar una carta
 const PORT := 24567
 const TIMEOUT_MS := 10000
 # Render puede tardar alrededor de un minuto en despertar tras un periodo sin tráfico.
@@ -24,6 +24,7 @@ var guest_id := 0
 var guest_hand: Array = []
 var guest_queue: Array = []
 var guest_elixir := 5.0
+var guest_swap_wait := 0.0
 var guest_levels: Array = []
 var guest_defense_level := 1
 var active_match := false
@@ -140,6 +141,7 @@ func close() -> void:
 	guest_queue.clear()
 	guest_levels.clear()
 	guest_elixir = 5.0
+	guest_swap_wait = 0.0
 	guest_defense_level = 1
 	_deadline = 0
 	_snapshot_time = 0.0
@@ -222,6 +224,7 @@ func _hello(protocol: int, deck: Array, levels: Array, defense_level: int) -> vo
 	guest_levels.assign(levels)
 	guest_defense_level = defense_level
 	guest_elixir = 5.0
+	guest_swap_wait = 0.0
 	active_match = true
 	_deadline = 0
 	_start_client.rpc_id(guest_id)
@@ -249,6 +252,7 @@ func _start_client() -> void:
 func before_step(delta: float) -> void:
 	if role == "host" and active_match and arena.started and arena.result == "":
 		guest_elixir = minf(guest_elixir + arena.elixir_gain(delta), arena.ELIXIR_MAX)
+		guest_swap_wait = maxf(guest_swap_wait - delta, 0.0)
 
 
 func submit_play(slot: int, pos: Vector2) -> bool:
@@ -281,6 +285,25 @@ func _request_play(slot: int, local_pos: Vector2) -> void:
 	guest_elixir -= card.cost
 	arena.deploy(Progress.scaled(card, guest_levels[index]), pos, 1)
 	Cards.cycle(guest_hand, guest_queue, slot)
+	_send_snapshot()
+
+
+func submit_swap(slot: int) -> bool:
+	if role != "client" or not active_match or not _has_snapshot:
+		return false
+	_request_swap.rpc_id(1, slot)
+	return true
+
+
+# El anfitrión lleva la espera: un invitado modificado no puede cambiar más a menudo.
+@rpc("any_peer", "call_remote", "reliable")
+func _request_swap(slot: int) -> void:
+	if role != "host" or not active_match or multiplayer.get_remote_sender_id() != guest_id:
+		return
+	if not arena.started or arena.result != "" or guest_swap_wait > 0.0 or slot < 0 or slot >= guest_hand.size():
+		return
+	Cards.cycle(guest_hand, guest_queue, slot)
+	guest_swap_wait = arena.SWAP_TIME
 	_send_snapshot()
 
 

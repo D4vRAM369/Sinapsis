@@ -121,6 +121,13 @@ try {
   failed = true;
   console.error("FALLO:", e.message);
 } finally {
-  browser.kill();   // también si algo falla: un navegador huérfano sigue jugando y sonando
+  // También si algo falla: un navegador huérfano sigue jugando y sonando. Se le pide que se cierre él, porque
+  // `brave-browser` es un script y kill() solo mataría el script.
+  const info = await debug("/json/version").catch(() => null);
+  if (info) {
+    const ws = new WebSocket(info.webSocketDebuggerUrl);
+    await new Promise((end) => { ws.onopen = () => ws.send('{"id":1,"method":"Browser.close"}'); ws.onclose = ws.onerror = end; setTimeout(end, 3000); });
+  }
+  browser.kill();
 }
 process.exit(failed ? 1 : 0);

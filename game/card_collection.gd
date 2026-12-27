@@ -36,11 +36,11 @@ func _ready() -> void:
 	caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	caption.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	tools.add_child(caption)
-	all = _pill(tr("Usar las %d cartas") % Cards.LIST.size(), 24)
+	all = _pill("", 24)
 	all.name = "DeckAll"
 	all.custom_minimum_size = Vector2(290, 72)
 	all.pressed.connect(func():
-		deck.assign(range(Cards.LIST.size()))
+		deck.assign(progress.available())
 		show_collection())
 	tools.add_child(all)
 	glow = _halo()
@@ -74,7 +74,8 @@ func show_collection() -> void:
 	caption.text = tr("Mazo · %d cartas") % deck.size()
 	if missing != 0:
 		caption.text += "\n" + tr("Mínimo %d: añade %d") % [Cards.DECK_SIZE, missing]
-	all.visible = deck.size() < Cards.LIST.size()
+	all.text = tr("Usar las %d cartas") % progress.available().size()
+	all.visible = deck.size() < progress.available().size()
 	entries = GridContainer.new()
 	entries.columns = 2
 	entries.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -120,7 +121,11 @@ func _entry(index: int) -> Button:
 	footer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	footer.add_theme_constant_override("separation", 14)
 	content.add_child(footer)
-	_entry_label(footer, "EntryLevel", tr("Niv. %d") % progress.levels[index], 22, Color("c1b4db"), false)
+	var locked: bool = not progress.is_unlocked(index)
+	_entry_label(footer, "EntryLevel", locked_text(index) if locked else tr("Niv. %d") % progress.levels[index], 22, GOLD if locked else Color("c1b4db"), false)
+	if locked:   # por ganar: silueta y victorias que faltan
+		portrait.self_modulate = Color(0.05, 0.02, 0.1, 0.85)
+		button.accessibility_name = tr(card.name) + ". " + locked_text(index)
 	var mark := _entry_label(footer, "DeckMark", "Mazo", 22, ACCENT, false)
 	mark.visible = index in deck
 	mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT   # centrado, Godot no cuenta el hueco de la marca
@@ -138,6 +143,11 @@ func _entry(index: int) -> Button:
 		badge.grow_horizontal = Control.GROW_DIRECTION_BEGIN   # las siglas crecen hacia dentro
 	button.pressed.connect(show_card.bind(index))
 	return button
+
+
+func locked_text(index: int) -> String:
+	var left: int = progress.wins_left(index)
+	return tr("Falta 1 victoria") if left == 1 else tr("Faltan %d victorias") % left
 
 
 func _entry_label(parent: Control, id: String, text: String, font_size: int, color: Color, wrap := true) -> Label:
@@ -193,32 +203,13 @@ func show_card(index: int) -> void:
 		family_text = tr("Receptor de %s · %s") % [tr(card.family), Receptor.FAMILY_LABELS[card.family]]
 	_entry_label(column, "CardFamily", family_text, 24, Receptor.FAMILY_COLORS.get(card.family, MUTED))
 	_entry_label(column, "CardLevel", tr("Nivel %d de %d") % [level, progress.MAX_LEVEL] + (tr(" · +%d %% de vida y daño") % roundi(progress.LEVEL_BONUS * (level - 1) * 100) if level > 1 else ""), 24, Color("d4c6ee"))
-	var price: int = progress.cost(index)
-	var upgrade := _pill("", 28, price >= 0 and progress.coins >= price)
-	upgrade.name = "LevelUp"
-	upgrade.custom_minimum_size.y = 88
-	if price < 0:
-		upgrade.text = "Nivel máximo"
-		upgrade.disabled = true
-	elif progress.coins < price:
-		upgrade.text = tr("Nivel %d: %d monedas · Te faltan %d") % [level + 1, price, price - progress.coins]
-		upgrade.disabled = true
+	if progress.is_unlocked(index):
+		_card_actions(index, level)
 	else:
-		upgrade.text = tr("Mejorar a nivel %d · %d monedas") % [level + 1, price]
-	upgrade.pressed.connect(func():
-		progress.upgrade(index)
-		show_card(index))
-	body.add_child(upgrade)
-	var toggle := _pill("Quitar del mazo" if index in deck else "Añadir al mazo", 28)
-	toggle.name = "DeckToggle"
-	toggle.custom_minimum_size.y = 80
-	toggle.pressed.connect(func():
-		if index in deck:
-			deck.erase(index)
-		else:
-			deck.append(index)
-		show_card(index))
-	body.add_child(toggle)
+		var goal := _label(locked_text(index), 30, GOLD)
+		goal.name = "CardLocked"
+		goal.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		body.add_child(goal)
 	var description := _label(card.description, 28)
 	description.name = "CardDescription"
 	body.add_child(description)
@@ -257,6 +248,36 @@ func show_card(index: int) -> void:
 	body.add_child(_label("Valores por unidad. Cada ataque necesita preparación además de la recarga. Alcance y velocidad usan las unidades del campo.", 22, MUTED))
 	show()
 	back.grab_focus()
+
+
+# Mejorar y poner o quitar del mazo: solo en las cartas que ya son del jugador.
+func _card_actions(index: int, level: int) -> void:
+	var price: int = progress.cost(index)
+	var upgrade := _pill("", 28, price >= 0 and progress.coins >= price)
+	upgrade.name = "LevelUp"
+	upgrade.custom_minimum_size.y = 88
+	if price < 0:
+		upgrade.text = "Nivel máximo"
+		upgrade.disabled = true
+	elif progress.coins < price:
+		upgrade.text = tr("Nivel %d: %d monedas · Te faltan %d") % [level + 1, price, price - progress.coins]
+		upgrade.disabled = true
+	else:
+		upgrade.text = tr("Mejorar a nivel %d · %d monedas") % [level + 1, price]
+	upgrade.pressed.connect(func():
+		progress.upgrade(index)
+		show_card(index))
+	body.add_child(upgrade)
+	var toggle := _pill("Quitar del mazo" if index in deck else "Añadir al mazo", 28)
+	toggle.name = "DeckToggle"
+	toggle.custom_minimum_size.y = 80
+	toggle.pressed.connect(func():
+		if index in deck:
+			deck.erase(index)
+		else:
+			deck.append(index)
+		show_card(index))
+	body.add_child(toggle)
 
 
 # Rebote de entrada: se aplasta desde los pies, se estira y vuelve a su forma.
@@ -342,6 +363,8 @@ func ability_text(card: Dictionary) -> String:
 		lines.append(tr("Pierde %s de vida por segundo ella sola: dura como mucho %d s en el campo.") % [card.decay, roundi(card.hp / card.decay)])
 	if card.get("infiltrate", false):
 		lines.append(tr("Al invocarla aparece delante de la compuerta rival, no donde tocas."))
+	if card.has("gas"):
+		lines.append(tr("Aparece como un gas: durante %s s nadie puede apuntarle, y ella sí ataca.") % card.gas)
 	if card.has("invisible"):
 		lines.append(tr("Se oculta tras %s s sin atacar. Al acercarse a %s del objetivo, salta hasta él y rompe el sigilo al golpear.") % [card.invisible.after, card.invisible.blink])
 	# «3.0 s» se lee «3 s»; \b protege decimales de verdad como 1.05

@@ -4,6 +4,10 @@ var frame := 0
 
 func _initialize() -> void:
 	arena = load("res://main.tscn").instantiate()
+	# el recorte por color se comía el pelo de Miss Dopamina, casi del color del fondo original
+	var sprite: Image = load("res://assets/units/dopamina.png").get_image()
+	assert(sprite.get_pixel(85, 42).a > 0.9, "al pelo de Miss Dopamina le falta un trozo")
+	assert(load("res://assets/miss_dopamina_inicio.png").get_height() > 500, "el retrato del inicio se vería borroso")
 	arena.started = false
 	arena.bot_enabled = false
 	root.add_child(arena)

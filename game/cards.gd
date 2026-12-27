@@ -24,6 +24,7 @@
 #                command (aliados golpean más rápido), cleanse (aliados pierden aturdimiento,
 #                confusión y ralentización)
 #   decay        vida que pierde por segundo ella sola
+#   gas          segundos tras aparecer en los que no se le puede apuntar; ella sí ataca
 #   infiltrate   al invocarla aparece delante de la compuerta rival, no donde se toca
 #   vs_enzyme    multiplicador de daño contra enzimas (la harmina de la Serpiente inhibe la MAO)
 extends RefCounted
@@ -31,42 +32,49 @@ extends RefCounted
 const DECK_SIZE := 8   # mínimo de cartas del mazo del jugador (4 en mano + 4 en cola); el máximo son todas
 const HEAVY_COST := 5  # carta "cara" para la mano garantizada
 const MAX_HEAVY := 2   # caras a la vez en la mano
+const CHEAP_COST := 3  # siempre hay en la mano una carta de este coste o menos
+const HUGE_COST := 6   # nunca dos cartas de este coste o más a la vez
 
 
-# Reparte un mazo ya barajado: 4 a la mano y el resto en cola, con el máximo de caras en mano.
+# Reparte un mazo ya barajado: 4 a la mano y el resto en cola, con las mismas reglas que al jugar.
 static func deal_into(order: Array, hand: Array, queue: Array) -> void:
-	hand.assign(order.slice(0, 4))
-	queue.assign(order.slice(4))
+	hand.clear()
+	queue.assign(order)
 	for i in 4:
-		var cheap := queue.find_custom(func(c): return LIST[c].cost < HEAVY_COST)
-		if cheap >= 0 and LIST[hand[i]].cost >= HEAVY_COST and _heavies(hand) > MAX_HEAVY:
-			var tmp = hand[i]
-			hand[i] = queue[cheap]
-			queue[cheap] = tmp
-	_keep_next_cheap(hand, queue)
+		_choose_next(hand, queue)
+		hand.append(queue.pop_front())
+	_choose_next(hand, queue)
 
 
-static func _heavies(hand: Array) -> int:
-	return hand.filter(func(c): return LIST[c].cost >= HEAVY_COST).size()
+static func _count(hand: Array, from: int, to: int) -> int:
+	return hand.filter(func(c): return LIST[c].cost >= from and LIST[c].cost <= to).size()
 
 
 # La carta jugada va al fondo y entra la siguiente (la que el jugador ve en la vista previa).
 static func cycle(hand: Array, queue: Array, slot: int) -> void:
 	queue.push_back(hand[slot])
 	hand[slot] = queue.pop_front()
-	_keep_next_cheap(hand, queue)
+	_choose_next(hand, queue)
 
 
-# Mano garantizada: con 2 caras en mano, la siguiente pasa a ser la primera barata de la
-# cola. Se decide antes de jugar para que la vista previa nunca mienta.
-static func _keep_next_cheap(hand: Array, queue: Array) -> void:
-	if queue.is_empty() or LIST[queue[0]].cost < HEAVY_COST:
-		return
-	if _heavies(hand) < MAX_HEAVY:
-		return
-	var cheap := queue.find_custom(func(c): return LIST[c].cost < HEAVY_COST)
-	if cheap > 0:
-		queue.push_front(queue.pop_at(cheap))
+# Mano garantizada. Adelanta en la cola la primera carta que cumple:
+# siempre una de CHEAP_COST o menos, nunca dos de HUGE_COST o más y como mucho MAX_HEAVY caras.
+# Se decide antes de jugar, sin saber qué carta saldrá, para que la vista previa nunca mienta:
+# por eso con una sola barata en la mano la siguiente ya tiene que ser barata.
+static func _choose_next(hand: Array, queue: Array) -> void:
+	var limits := []   # de más a menos exigente: si el mazo no puede cumplir una, vale la siguiente
+	if _count(hand, 0, CHEAP_COST) < hand.size() - 2:   # al repartir solo obliga a la cuarta carta
+		limits.append(CHEAP_COST)
+	if _count(hand, HEAVY_COST, 99) >= MAX_HEAVY:
+		limits.append(HEAVY_COST - 1)
+	if _count(hand, HUGE_COST, 99) >= 1:
+		limits.append(HUGE_COST - 1)
+	for limit in limits:
+		var found := queue.find_custom(func(c): return LIST[c].cost <= limit)
+		if found >= 0:
+			queue.push_front(queue.pop_at(found))
+			return
+
 
 const LIST := [
 	{"sprite": preload("res://assets/units/dopamina.png"), "name": "Miss Dopamina", "fact": "La dopamina interviene en la motivación y en la sensación de recompensa.", "role": "Trío veloz", "description": "Un pequeño escuadrón de látigos rápidos que rodea al rival. Su fuerza está en atacar juntos, no en resistir golpes.", "family": "dopamina", "letter": "D", "color": Color("fee440"), "cost": 2,
@@ -134,7 +142,7 @@ const LIST := [
 		"style": "dash", "load": 0.15, "aura": {"radius": 110.0, "kind": "haste", "time": 0.6}},
 	{"sprite": preload("res://assets/units/anandanamius.png"), "name": "Anandanamius", "fact": "La anandamida es un cannabinoide que fabrica el propio cerebro; su nombre viene de «ananda», dicha en sánscrito.", "role": "Mensajero al revés", "description": "No aparece donde tocas: surge delante de la compuerta rival, al alcance de sus defensas. Resistente y lento.", "family": "cannabinoide", "letter": "An", "color": Color("ffb38a"), "cost": 5,
 		"hp": 1100.0, "damage": 80.0, "hit": 1.4, "speed": 50.0, "range": 12.0, "radius": 18.0, "count": 1,
-		"style": "float", "load": 0.5, "infiltrate": true},
+		"style": "float", "load": 0.5, "infiltrate": true, "gas": 2.0},
 	{"sprite": preload("res://assets/units/acetilcolina.png"), "name": "Acetilcolina", "fact": "La acetilcolina da la orden de contraerse a los músculos y participa en la atención y la memoria.", "role": "Orden de ataque", "description": "Dirige desde atrás con disparos ligeros. Los aliados cercanos golpean más rápido mientras ella marca el ritmo.", "family": "", "letter": "Ac", "color": Color("dfff00"), "cost": 2,
 		"hp": 380.0, "damage": 45.0, "hit": 1.1, "speed": 70.0, "range": 110.0, "radius": 13.0, "count": 1,
 		"style": "prism", "load": 0.4, "projectile": {"speed": 440.0, "color": Color("dfff00"), "size": 6.0}, "aura": {"radius": 120.0, "kind": "command", "time": 0.6}},
@@ -217,6 +225,31 @@ const LIST := [
 	{"sprite": preload("res://assets/units/encefalin.png"), "name": "Encefalín", "fact": "Las encefalinas fueron los primeros opioides naturales descubiertos en el cerebro, en 1975. Son péptidos de cinco aminoácidos que atenúan las señales de dolor.", "role": "Coloso protector", "description": "Un gólem de piedra con collar de perlas que aguanta muchísimo castigo. Golpea despacio y escuda a los aliados pegados a él, en un círculo más corto que el de Oleamida.", "family": "opioide", "letter": "Ek", "color": Color("ff8fab"), "cost": 6,
 		"hp": 2400.0, "damage": 110.0, "hit": 1.6, "speed": 45.0, "range": 14.0, "radius": 24.0, "count": 1,
 		"style": "slam", "load": 0.7, "aura": {"radius": 95.0, "kind": "shield", "time": 0.6}},
+	# Cartas 47-54: 4 mensajeros y 4 de combate. Voz y sonidos: SONIDOS.md, sexta tanda.
+	{"sprite": preload("res://assets/units/oxido_nitrico.png"), "name": "Óxido Nítrico", "fact": "El óxido nítrico es un gas. No se guarda en vesículas: la neurona lo fabrica al momento y atraviesa las membranas vecinas.", "role": "Mensaje fugaz", "description": "Una burbuja veloz que surge ante la compuerta rival y se desvanece en pocos segundos. Úsala para distraer o rematar.", "family": "glutamato", "letter": "NO", "color": Color("ef476f"), "cost": 1,
+		"hp": 360.0, "damage": 40.0, "hit": 0.7, "speed": 100.0, "range": 10.0, "radius": 11.0, "count": 1,
+		"style": "dash", "load": 0.1, "infiltrate": true, "gas": 2.0, "decay": 40.0},
+	{"sprite": preload("res://assets/units/adenosina.png"), "name": "Adenosina", "fact": "La adenosina es un neuromodulador que se acumula mientras estás despierto y aumenta las ganas de dormir. La cafeína bloquea sus receptores.", "role": "Reloj del sueño", "description": "Camina despacio con su reloj de arena y contagia la calma: los rivales cercanos se mueven y atacan más lento.", "family": "", "letter": "Ao", "color": Color("5c6bc0"), "cost": 2,
+		"hp": 420.0, "damage": 35.0, "hit": 1.2, "speed": 55.0, "range": 12.0, "radius": 14.0, "count": 1,
+		"style": "yawn", "load": 0.5, "aura": {"radius": 100.0, "kind": "slow", "time": 0.6}},
+	{"sprite": preload("res://assets/units/mielina.png"), "name": "Mielina", "fact": "La mielina envuelve muchos axones como el aislante de un cable. Gracias a ella, la señal salta de tramo en tramo y viaja mucho más rápido.", "role": "Relevo veloz", "description": "Una corredora acolchada que abre camino. Acelera a los aliados en una zona más amplia que la de Cafeína, pero aguanta pocos golpes.", "family": "", "letter": "Ml", "color": Color("f3e9d2"), "cost": 2,
+		"hp": 340.0, "damage": 40.0, "hit": 0.8, "speed": 110.0, "range": 10.0, "radius": 13.0, "count": 1,
+		"style": "dash", "load": 0.15, "aura": {"radius": 150.0, "kind": "haste", "time": 0.6}},
+	{"sprite": preload("res://assets/units/sustancia_p.png"), "name": "Sustancia P", "fact": "La sustancia P es un neuropéptido que ayuda a transmitir señales de dolor. Ese aviso nos permite proteger la zona dañada.", "role": "Alarma con púas", "description": "Una centinela con traje de púas. Quien la golpea cuerpo a cuerpo queda ralentizado un momento.", "family": "", "letter": "SP", "color": Color("f3722c"), "cost": 3,
+		"hp": 800.0, "damage": 50.0, "hit": 1.1, "speed": 70.0, "range": 12.0, "radius": 16.0, "count": 1,
+		"style": "bash", "load": 0.4, "thorns": {"type": "slow", "time": 1.5}},
+	{"sprite": preload("res://assets/units/microglia.png"), "name": "Microglía", "fact": "La microglía es la defensa del cerebro. Extiende sus brazos para vigilar el tejido y retira restos y células dañadas.", "role": "Patrulla de limpieza", "description": "Una célula guardiana que no se rinde. Cuanta más vida pierde, más rápido golpea.", "family": "", "letter": "Mg", "color": Color("e63946"), "cost": 3,
+		"hp": 750.0, "damage": 60.0, "hit": 1.0, "speed": 80.0, "range": 12.0, "radius": 16.0, "count": 1,
+		"style": "smash", "load": 0.3, "rage": {"max": 2.0}},
+	{"sprite": preload("res://assets/units/neuropeptido_y.png"), "name": "Neuropéptido Y", "fact": "El neuropéptido Y es uno de los péptidos más abundantes del cerebro. Estimula el apetito y participa en la respuesta al estrés.", "role": "Cocina de campaña", "description": "Un cocinero robusto que acompaña al grupo. Cada vez que ataca, cura a los aliados cercanos.", "family": "", "letter": "NY", "color": Color("ffca3a"), "cost": 4,
+		"hp": 1000.0, "damage": 45.0, "hit": 1.4, "speed": 55.0, "range": 12.0, "radius": 19.0, "count": 1,
+		"style": "cheer", "load": 0.5, "heal": {"radius": 110.0, "amount": 45.0}},
+	{"sprite": preload("res://assets/units/astrocito.png"), "name": "Astrocito", "fact": "Los astrocitos son células con forma de estrella. Retiran el glutamato sobrante de la sinapsis y ayudan a alimentar a las neuronas.", "role": "Escudo estelar", "description": "Una estrella protectora que avanza en primera línea. Su escudo reduce el daño que reciben los aliados cercanos.", "family": "glutamato", "letter": "At", "color": Color("9b5de5"), "cost": 4,
+		"hp": 1100.0, "damage": 50.0, "hit": 1.4, "speed": 50.0, "range": 12.0, "radius": 19.0, "count": 1,
+		"style": "bash", "load": 0.5, "aura": {"radius": 110.0, "kind": "shield", "time": 0.6}},
+	{"sprite": preload("res://assets/units/kinesina.png"), "name": "Kinesina", "fact": "La kinesina es una proteína motora. Camina por los microtúbulos de la neurona y lleva carga, como vesículas, hacia la sinapsis.", "role": "Porteadora imparable", "description": "Avanza paso a paso con su enorme carga. Ignora a las unidades y va directa a las defensas.", "family": "", "letter": "Kn", "color": Color("c9184a"), "cost": 5,
+		"hp": 2100.0, "damage": 120.0, "hit": 1.7, "speed": 45.0, "range": 12.0, "radius": 23.0, "count": 1,
+		"style": "slam", "load": 0.8, "buildings_only": true},
 ]
 
 # Unidades que no son carta: salen de otras (death_spawn).

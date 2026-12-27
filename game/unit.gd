@@ -8,6 +8,14 @@ const SPRITE_SCALE := 0.5    # sprites guardados al 60 % de la alineación; en j
 const SIGHT := 220.0         # px a los que ve unidades enemigas
 const FALL := 0.3            # s de caída al ser invocada
 const LAND := 0.25           # s de aplastamiento al aterrizar
+const SPREAD_MAX := 55.0     # px que se puede apartar el dibujo de su posición real: medio cuerpo
+const SPREAD_SPEED := 110.0  # px/s a los que se aparta y vuelve
+const SPREAD_WIDTH := 0.9    # parte del ancho del dibujo que debe quedar a la vista entre dos vecinas
+
+const TEAM := [Color("2f9bff"), Color("ff3b4e")]   # azul tú, rojo rival: lo usa todo lo que indica bando
+const OUTLINE := 3.0         # px de contorno alrededor del dibujo
+
+static var _outline_mat: ShaderMaterial   # una para todas: así Godot las dibuja agrupadas
 
 var team := 0
 var arena: Node2D
@@ -60,9 +68,14 @@ var _side := 1.0             # hacia dónde se le ve mirar
 var _turn_t := 0.0
 var _hit_glow := 0.0         # destello de golpe visible
 var _hit_wait := 0.0
+var _shift := 0.0            # px que se aparta el dibujo para no tapar a sus vecinas
 
 
 func setup(card: Dictionary) -> void:
+	if _outline_mat == null:
+		_outline_mat = ShaderMaterial.new()
+		_outline_mat.shader = preload("res://unit_outline.gdshader")
+	material = _outline_mat
 	data = card
 	letter = card.letter
 	color = card.color
@@ -198,6 +211,45 @@ static func stack(order: Array, units: Array) -> Array:
 		z = maxi(int(u.position.y), z + 1)   # sin empates: con la misma altura decidiría el orden de creación
 		u.z_index = z
 	return sorted
+
+
+# Aparta hacia los lados el dibujo de las unidades que se tapan. `position` no cambia: alcances,
+# choques y daño siguen igual. Un muelle las devuelve a su sitio al quedarse solas.
+# ponytail: O(n²), como los choques de main.gd; con > 60 unidades, rejilla espacial.
+static func spread(units: Array, delta: float) -> void:
+	var shown: Array = units.filter(func(u): return not u.invisible)   # una rival invisible no se delata
+	var push := {}
+	for u in units:
+		push[u] = 0.0
+	var crowded := {}
+	for i in shown.size():
+		var a: Node2D = shown[i]
+		var sa: Vector2 = a.body_size()
+		for j in range(i + 1, shown.size()):
+			var b: Node2D = shown[j]
+			var sb: Vector2 = b.body_size()
+			var near := 1.0 - absf(a.position.y - b.position.y) / (minf(sa.y, sb.y) * 0.9)
+			if near <= 0.0:
+				continue
+			crowded[a] = true
+			crowded[b] = true
+			var gap: float = seen(b).x - seen(a).x
+			var need := (sa.x + sb.x) * 0.5 * SPREAD_WIDTH * minf(near * 2.0, 1.0)
+			if absf(gap) < need:
+				var p := (need - absf(gap)) * 0.5 * (1.0 if gap >= 0.0 else -1.0)
+				push[a] -= p
+				push[b] += p
+	for u in units:
+		var spring := 0.05 if crowded.has(u) else 0.5   # sola vuelve en un segundo; acompañada, cede
+		var want: float = u._shift + (push[u] - spring * u._shift) * minf(8.0 * delta, 0.2)
+		var half: float = u.body_size().x / 2.0   # junto al borde de la pantalla, el cuerpo entero queda dentro
+		want = clampf(want, clampf(half - u.position.x, -SPREAD_MAX, SPREAD_MAX), clampf(720.0 - half - u.position.x, -SPREAD_MAX, SPREAD_MAX))
+		u._shift = move_toward(u._shift, want, SPREAD_SPEED * delta)
+
+
+# Dónde se ve algo: las unidades pueden estar apartadas; defensas y receptores, no. Solo para efectos.
+static func seen(n: Node2D) -> Vector2:
+	return n.position + Vector2(n._shift if "_shift" in n else 0.0, 0)
 
 
 # Furia: el ritmo de golpe sube con la vida perdida (1 con vida llena, rage.max casi muerto).
@@ -352,7 +404,22 @@ func sprite_size() -> Vector2:
 	return sprite.get_size() * SPRITE_SCALE * sprite_scale if sprite else Vector2.ZERO
 
 
+func body_size() -> Vector2:
+	return sprite_size() if sprite else Vector2(2.7, 3.1) * radius * sprite_scale
+
+
+# Contorno del bando. Una invisible no lo lleva: la delataría. Una de gas tampoco: taparía la transparencia.
+func has_outline() -> bool:
+	return sprite != null and not invisible and not is_gas()
+
+
+# Recién aparecida, una carta de gas no se deja apuntar. Sale de _t, que el invitado ya recibe en las salas.
+func is_gas() -> bool:
+	return _t < data.get("gas", 0.0)
+
+
 func _draw() -> void:
+	var base := Vector2(_shift, 0)
 	var w := _prep   # preparación 0→1
 	var striking := _strike > 0.0
 	var off := Vector2(0, -absf(sin(_t * 10.0)) * 6.0 * _walk)
@@ -360,7 +427,7 @@ func _draw() -> void:
 	var sx := 1.0 + squash
 	var sy := 1.0 - squash
 	var tilt := sin(_t * 10.0) * 0.07 * _walk
-	var team_col := Color("00f5d4") if team == 0 else Color("f15bb5")
+	var team_col: Color = TEAM[team]
 
 	# Pose de ataque según el estilo de la carta
 	match style:
@@ -430,7 +497,7 @@ func _draw() -> void:
 		sy *= 1.0 - 0.1 * f
 
 	# sombra y aro del bando bajo los pies
-	draw_set_transform(Vector2.ZERO, 0, Vector2(1, 0.4))
+	draw_set_transform(base, 0, Vector2(1, 0.4))
 	draw_circle(Vector2.ZERO, radius * 1.4, Color(0, 0, 0, 0.4))
 	draw_arc(Vector2.ZERO, radius * 1.4, 0, TAU, 32, team_col, 2.5)
 	if w > 0.0:   # aura de carga en el suelo
@@ -450,27 +517,34 @@ func _draw() -> void:
 		tint = Color.WHITE.lerp(Color(0.6, 1, 0.75), _heal_glow / 0.4)   # se desvanece: las auras curan cada 0,5 s
 	elif _slow_t > 0:
 		tint = Color(0.6, 0.8, 1)
+	if is_gas():   # se ve a medias y con un velo de su bando, porque va sin contorno
+		tint = Color(tint.lerp(team_col, 0.35), 0.55 + 0.1 * sin(_t * 8.0))
 	if sprite:
 		var size := sprite_size()
 		h = size.y
-		draw_set_transform(off, tilt, Vector2(sx * _side, sy))
+		draw_set_transform(base + off, tilt, Vector2(sx * _side, sy))
 		if invisible:
 			tint.a = 0.35 if team == 0 else 0.12
-		draw_texture_rect(sprite, Rect2(Vector2(-size.x / 2, -size.y + 4), size), false, tint)
+		var rect := Rect2(Vector2(-size.x / 2, -size.y + 4), size)
+		if has_outline():   # el shader rellena de color las copias marcadas con +8 en rojo
+			var mark := Color(team_col.r + 8.0, team_col.g, team_col.b)
+			for i in 8:
+				draw_texture_rect(sprite, Rect2(rect.position + Vector2.from_angle(i * TAU / 8) * OUTLINE, size), false, mark)
+		draw_texture_rect(sprite, rect, false, tint)
 	else:
 		var r_vis := radius * 1.35 * sprite_scale
 		h = r_vis * 2.3
-		draw_set_transform(off + Vector2(0, -r_vis), tilt, Vector2(sx, sy))
+		draw_set_transform(base + off + Vector2(0, -r_vis), tilt, Vector2(sx, sy))
 		if invisible:
 			tint.a = 0.35 if team == 0 else 0.12
 		var c := tint * color
 		draw_circle(Vector2.ZERO, r_vis, c)
 		draw_arc(Vector2.ZERO, r_vis, 0, TAU, 28, Color(1, 1, 1, 0.75 * c.a), 2.0)
 		draw_string(ThemeDB.fallback_font, Vector2(-r_vis, r_vis * 0.35), letter, HORIZONTAL_ALIGNMENT_CENTER, r_vis * 2.0, maxi(int(r_vis * 0.9), 11), Color(0.07, 0.02, 0.15, c.a))
-	draw_set_transform(Vector2.ZERO)
+	draw_set_transform(base)
 
-	if _shield_t > 0:               # burbuja de escudo
-		draw_arc(Vector2(0, -h * 0.5), h * 0.6, 0, TAU, 28, Color("ff6f91") * Color(1, 1, 1, 0.6), 2.5)
+	if _shield_t > 0:               # burbuja de escudo, blanca: el rojo y el azul son de los bandos
+		draw_arc(Vector2(0, -h * 0.5), h * 0.6, 0, TAU, 28, Color(1, 1, 1, 0.4), 2.0)
 	if charging:                     # líneas de velocidad detrás
 		for i in 3:
 			var y := -h * (0.3 + i * 0.2)

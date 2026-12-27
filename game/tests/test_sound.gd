@@ -13,7 +13,8 @@ func _initialize() -> void:
 	assert(sound.stream_for("attack", "whip").data != sound.stream_for("attack", "zap").data)
 	var with_voice := 0
 	var main_script = load("res://main.gd")
-	for card in preload("res://cards.gd").LIST:
+	var list: Array = preload("res://cards.gd").LIST
+	for card in list:
 		# mismo id que usa la partida: sprite si lo hay, si no el nombre en snake_case
 		var variant: String = main_script._card_id(card)
 		with_voice += 1
@@ -25,12 +26,12 @@ func _initialize() -> void:
 		var voice: AudioStream = sound.stream_for("voice", variant)
 		assert(voice != null and not voice.resource_path.is_empty(), card.name + ": falta voice_" + variant)
 		assert(voice.get_length() > 0.3 and voice.get_length() < 1.2, card.name + ": voz fuera de 0,3-1,2 s")
-	assert(with_voice == 46, "las 46 cartas tienen voz y efectos grabados")
+	assert(with_voice == 54, "las 54 cartas tienen voz y efectos grabados")
 	sound.set_volume(-1)
 	assert(sound.volume == 0)
 	sound.set_volume(2)
 	assert(sound.volume == 1)
 	sound.set_muted(true)
 	assert(sound.muted)
-	print("OK: audio generado, 46 cartas con voz, invocación, ataque e impacto personalizados, cache y volumen")
+	print("OK: audio generado, 54 cartas con voz, invocación, ataque e impacto personalizados, cache y volumen")
 	quit()

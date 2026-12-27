@@ -12,7 +12,7 @@
   <sub><a href="docs/capturas/trailer-es.mp4">Open the MP4 video with sound</a> · 43 s · in Spanish</sub>
 </p>
 
-**Sinapsis** is a real-time card strategy game. Build a deck from 46 characters inspired by molecules and neurotransmitters, fight your way through the enemy defenses and take over their receptors. Play against the bot or challenge someone with a room code.
+**Sinapsis** is a real-time card strategy game. Build a deck from characters inspired by molecules and neurotransmitters (you start with 40 and win 14 more by playing), fight your way through the enemy defenses and take over their receptors. Play against the bot or challenge someone with a room code.
 
 > **Language:** the game is in English and Spanish. It starts in Spanish if your device is in Spanish and in English otherwise. You can change it in **Settings**. The English text has not been reviewed by a native speaker yet: if something sounds odd, please open an issue.
 

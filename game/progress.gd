@@ -14,6 +14,8 @@ const LEVEL_BONUS := 0.10       # +10 % de vida y de daño por nivel por encima 
 const DEFENSE_COST_MULT := 3   # mejorar las defensas cuesta como 3 cartas: sube MAO, COMT y compuerta a la vez
 const BOT_EASY_MATCHES := 3     # partidas con bot suave para un jugador nuevo
 const BOT_EASY_ELIXIR := 0.7    # en ellas, el bot genera elixir al 70 %
+const FREE_CARDS := 40          # las primeras de Cards.LIST son de todos; las demás se ganan
+const WINS_PER_CARD := 2        # victorias por cada carta nueva
 const BOT_FOLLOWS := true       # cartas y defensas del bot van al nivel medio del mazo del jugador (hacia abajo)
 
 var path := ""                  # "" = no se guarda (tests y demos)
@@ -22,6 +24,9 @@ var levels: Array = []          # nivel de cada carta, mismo orden que Cards.LIS
 var defense_level := 1         # nivel de las tres defensas del jugador
 var tutorial_done := false     # la primera partida guiada ya se jugó
 var matches := BOT_EASY_MATCHES   # partidas terminadas; sin guardado nuevo cuenta como veterano
+var wins := 0                   # victorias desde que existen los desbloqueos
+var unlocked: Array = range(FREE_CARDS, Cards.LIST.size())   # ganadas; todas mientras no se lea un guardado (tests y demos)
+var new_card := -1              # la que ha dado la última partida; -1 = ninguna
 var last_tick := 0              # hora (unix) desde la que se cuentan las monedas por tiempo
 var music_on := true            # ajustes del jugador: botón «Música»
 var sound_muted := false        # y botón «Silenciar» efectos
@@ -44,6 +49,7 @@ func load_file() -> void:
 	var cfg := read_safely(path)
 	if cfg == null:
 		matches = 0   # no hay guardado: jugador nuevo, le toca el bot suave
+		unlocked = []
 		return
 	_apply(cfg)
 	var saved_language = cfg.get_value("ajustes", "idioma", "")
@@ -82,6 +88,16 @@ func _apply(cfg: ConfigFile) -> void:
 		for i in mini(saved_levels.size(), levels.size()):
 			if saved_levels[i] is int:
 				levels[i] = clampi(saved_levels[i], 1, MAX_LEVEL)
+	# Un guardado anterior a las cartas por victorias conserva las cartas que ya existían en su versión: tantas como niveles tiene.
+	var had := mini(saved_levels.size(), Cards.LIST.size()) if saved_levels is Array else 0
+	var saved_unlocked = cfg.get_value("cartas", "desbloqueadas", range(FREE_CARDS, had))
+	unlocked = []
+	if saved_unlocked is Array:
+		for i in saved_unlocked:
+			if i is int and i >= FREE_CARDS and i < Cards.LIST.size() and i not in unlocked:
+				unlocked.append(i)
+	var saved_wins = cfg.get_value("cartas", "victorias", 0)
+	wins = maxi(saved_wins, 0) if saved_wins is int else 0
 
 
 func _to_cfg() -> ConfigFile:
@@ -93,6 +109,8 @@ func _to_cfg() -> ConfigFile:
 	cfg.set_value("progreso", "defensas", defense_level)
 	cfg.set_value("progreso", "tutorial", tutorial_done)
 	cfg.set_value("progreso", "partidas", matches)
+	cfg.set_value("cartas", "desbloqueadas", unlocked)
+	cfg.set_value("cartas", "victorias", wins)
 	cfg.set_value("ajustes", "musica", music_on)
 	cfg.set_value("ajustes", "silencio", sound_muted)
 	cfg.set_value("ajustes", "volumen", volume)
@@ -195,8 +213,36 @@ func collect_time(now: int) -> int:
 func reward(result: String) -> int:
 	coins += REWARD[result]
 	matches += 1
+	new_card = -1
+	if result == "win":
+		wins += 1
+		if wins % WINS_PER_CARD == 0 and not pending().is_empty():
+			new_card = pending()[0]
+			unlocked.append(new_card)
 	save()
 	return REWARD[result]
+
+
+# ---------- Cartas por victorias ----------
+
+func is_unlocked(index: int) -> bool:
+	return index < FREE_CARDS or index in unlocked
+
+
+func available() -> Array:
+	return range(Cards.LIST.size()).filter(is_unlocked)
+
+
+# Las que faltan, en el orden en que llegarán: de la más barata a la más cara.
+func pending() -> Array:
+	var left := range(FREE_CARDS, Cards.LIST.size()).filter(func(i): return not is_unlocked(i))
+	left.sort_custom(func(a, b): return [Cards.LIST[a].cost, a] < [Cards.LIST[b].cost, b])
+	return left
+
+
+# Victorias que faltan para esa carta; 0 si ya es tuya.
+func wins_left(index: int) -> int:
+	return 0 if is_unlocked(index) else (pending().find(index) + 1) * WINS_PER_CARD - wins % WINS_PER_CARD
 
 
 # Partida abandonada: cuenta como jugada, pero no da monedas.

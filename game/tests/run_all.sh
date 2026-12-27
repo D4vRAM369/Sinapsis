@@ -4,7 +4,7 @@
 cd "$(dirname "$0")/.." || exit 1
 fail=0
 for t in tests/test_*.gd; do
-	out=$(timeout 90 godot --headless --path . --script "$t" --quit-after 300 2>&1)
+	out=$(timeout 90 godot --headless --path . --script "$t" --quit-after 600 2>&1)
 	if grep -q '^OK:' <<<"$out" && ! grep -q 'SCRIPT ERROR' <<<"$out"; then
 		echo "✔ $(basename "$t" .gd): $(grep '^OK:' <<<"$out")"
 	else

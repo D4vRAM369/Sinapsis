@@ -35,6 +35,7 @@ var _rec_icons: Array[TextureRect] = []
 var _coins_pill := PanelContainer.new()
 var _coins_label := Label.new()
 var _coins_total_label := Label.new()
+var _goal := Label.new()             # carta nueva o victorias que faltan
 var _fact_card := PanelContainer.new()
 var _fact_title := Label.new()
 var _fact_body := Label.new()
@@ -146,6 +147,10 @@ func _ready() -> void:
 	coins_row.add_child(_coins_total_label)
 	_content.add_child(_coins_pill)
 
+	_goal.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_goal.add_theme_font_size_override("font_size", 26)
+	_goal.add_theme_color_override("font_color", GOLD)
+
 	var fact_style := _box(Color("1a0f30ee"), FRAME, 28, 3)
 	fact_style.content_margin_left = 28
 	fact_style.content_margin_right = 28
@@ -166,6 +171,7 @@ func _ready() -> void:
 	fact_box.add_child(_fact_title)
 	fact_box.add_child(_fact_body)
 	_content.add_child(_fact_card)
+	_content.add_child(_goal)
 
 	_actions.mouse_filter = MOUSE_FILTER_IGNORE
 	_actions.add_theme_constant_override("separation", 16)
@@ -202,7 +208,16 @@ func open(info: Dictionary) -> void:
 	_title.add_theme_color_override("font_color", title_color)
 	_title.add_theme_color_override("font_outline_color", Color(title_color.r, title_color.g, title_color.b, 0.35))
 
-	var card: Dictionary = info.get("card", {})
+	# Al ganar una carta, la pantalla es suya: personaje, nombre y dato. Si no, lo que falta para la siguiente.
+	var won: Dictionary = info.get("new_card", {}) if _mode == "win" else {}
+	var next: Dictionary = info.get("next_card", {}) if _mode == "win" else {}
+	_goal.visible = not won.is_empty() or not next.is_empty()
+	if not won.is_empty():
+		_goal.text = "Ya puedes añadirla a tu mazo"
+	elif not next.is_empty():
+		var left := int(info.get("wins_left", 0))
+		_goal.text = (tr("1 victoria más y consigues %s") % tr(next.name)) if left == 1 else tr("%d victorias más y consigues %s") % [left, tr(next.name)]
+	var card: Dictionary = info.get("card", {}) if won.is_empty() else won
 	_has_hero = _mode in ["win", "lose"] and not _abandoned and card.has("sprite")
 	_has_fact = _mode in ["win", "lose"] and not _abandoned and not card.is_empty() and card.has("name") and card.has("fact")
 	_hero.visible = _has_hero
@@ -211,7 +226,7 @@ func open(info: Dictionary) -> void:
 		_hero.queue_redraw()
 	_fact_card.visible = _has_fact
 	if _has_fact:
-		_fact_title.text = (tr("%s fue clave") if _mode == "win" else tr("%s te frenó")) % tr(card.name)
+		_fact_title.text = (tr("Carta nueva: %s") if not won.is_empty() else tr("%s fue clave") if _mode == "win" else tr("%s te frenó")) % tr(card.name)
 		_fact_title.add_theme_color_override("font_color", WIN_COLOR if _mode == "win" else Color("ff9dbd"))
 		_fact_body.text = tr(card.fact)   # traducido ya: _fit_hero mide este texto
 	_fit_hero()
@@ -261,7 +276,7 @@ func _fit_hero() -> void:
 		var font := _fact_body.get_theme_font("font")
 		var height := font.get_multiline_string_size(_fact_body.text, HORIZONTAL_ALIGNMENT_CENTER, size.x - 126, 24).y
 		lines = maxi(2, roundi(height / font.get_height(24)))
-	var missing := 20.0 + (lines - 2) * 38.0 - maxf(0.0, size.y - 1280.0)
+	var missing := 20.0 + (lines - 2) * 38.0 + (60.0 if _goal.visible else 0.0) - maxf(0.0, size.y - 1280.0)
 	_hero.custom_minimum_size = Vector2.ONE * clampf(HERO_SIDE - maxf(0.0, missing), 240.0, HERO_SIDE)
 
 
@@ -418,6 +433,9 @@ func fact_title() -> String:
 
 func fact_body() -> String:
 	return _fact_body.text
+
+func goal_text() -> String:
+	return _goal.text
 
 func lit_receptors() -> int:
 	return _lit_shown

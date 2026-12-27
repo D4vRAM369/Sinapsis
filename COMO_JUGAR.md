@@ -5,11 +5,14 @@ La primera parte es para jugar: reglas, cartas y partidas entre dos personas. La
 ## Controles y objetivo
 
 - Selecciona una carta de la mano inferior y toca o haz clic en tu mitad de la arena para invocarla.
+- **Cambiar una carta:** tócala y pulsa el botón «Cambiar» que aparece en la propia carta. Entra la que se ve en «Sig.». Es gratis y vuelve a estar disponible a los 10 segundos; el botón muestra cuánto falta. En la partida guiada se activa tras jugar la primera carta.
 - Empiezas desplegando entre la hendidura central y tu membrana interior. Derribar una enzima rival amplía el despliegue por ese carril hasta delante de la defensa destruida; el carril contrario sigue bloqueado. Al seleccionar carta se resalta la zona válida.
 - Necesitas elixir suficiente para pagar el coste de la carta. Recuperas 1 cada 2,2 segundos, hasta un máximo de 10; durante el último minuto recuperas 1 cada 1,1 segundos y aparece «x2». El bot usa las mismas reglas.
 - Destruye la compuerta rival para que tus unidades puedan entrar a los receptores de su familia.
 - Activa **3 receptores rivales** para ganar. Al terminar los **5 minutos**, gana quien haya activado más; si hay igualdad se conservan campo y unidades durante una **prórroga de 90 segundos**, con elixir doble. Al acabar gana quien tenga más receptores; si siguen iguales, empatan. Activar tres sigue ganando inmediatamente.
-- Al terminar una partida, toca la pantalla para jugar otra vez.
+- **Cartas nuevas:** empiezas con 40. Las otras 14 se consiguen ganando: una cada 2 victorias, de la más barata a la más cara. En «Ver cartas» salen en silueta, con las victorias que faltan.
+- **Bandos:** lo tuyo es azul y lo del rival, rojo: contorno de los personajes, vida, defensas y marcador.
+- **Gas:** Óxido Nítrico y Anandanamius aparecen ante la compuerta rival medio transparentes. Durante 2 segundos nadie puede apuntarles, y ellos sí atacan.
 
 El botón **⏸** detiene la partida contra el bot. Dentro están el volumen de los efectos (a cero, silencio), la música y **Abandonar partida**, que cuenta como derrota y no da monedas. En Android, Atrás abre y cierra la pausa. En el navegador, el audio se habilita después de tu primera interacción.
 
@@ -17,11 +20,11 @@ Al terminar ves la carta que más influyó: la tuya si ganas, la rival que te fr
 
 ## Consultar las cartas
 
-Antes de empezar una batalla, pulsa **Ver cartas** en el menú. La colección muestra las 46 cartas en dos columnas: coste arriba a la izquierda, siglas del receptor arriba a la derecha, dibujo, nombre, función, nivel y **✓ Mazo** si la llevas en el mazo. **Usar las 46 cartas** las añade todas de una vez y desaparece cuando ya están. Con menos de 8 no se puede salir y la pantalla dice cuántas faltan. Toca cualquiera para abrir su ficha; desliza o desplázate hacia abajo para consultar todas las estadísticas y habilidades.
+Antes de empezar una batalla, pulsa **Ver cartas** en el menú. La colección muestra las 54 cartas en dos columnas: coste arriba a la izquierda, siglas del receptor arriba a la derecha, dibujo, nombre, función, nivel y **✓ Mazo** si la llevas en el mazo. **Usar las 40 cartas** (o las que tengas) las añade todas de una vez y desaparece cuando ya están. Con menos de 8 no se puede salir y la pantalla dice cuántas faltan. Toca cualquiera para abrir su ficha; desliza o desplázate hacia abajo para consultar todas las estadísticas y habilidades.
 
 La vida y el daño se muestran **por unidad**. Recarga y preparación son tiempos distintos: cada golpe necesita ambas fases. La ficha indica el receptor que puede activar la carta; Serpiente no activa ninguno. **‹ Colección** permite elegir otra carta y **‹ Inicio** regresa al menú. El reloj de cinco minutos solo comienza al pulsar **Jugar**.
 
-Abre los **tres puntos** de la esquina superior derecha para acceder a **Copia de seguridad** o **Créditos y licencias**. Esta última página muestra la autoría, las licencias del juego y las de Godot y sus componentes.
+Abre **Ajustes** para elegir el idioma, o para entrar en **Copia de seguridad** y **Créditos y licencias**. Esta última página muestra la autoría, las licencias del juego y las de Godot y sus componentes.
 
 ## Dos jugadores por Internet
 

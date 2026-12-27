@@ -47,7 +47,6 @@ func run(seconds: float) -> void:
 
 
 func _process(_delta: float) -> bool:
-	assert(Cards.LIST.size() == 46, "46 cartas en total")
 	# Las nuevas van al final: los mazos y niveles guardados por índice siguen valiendo
 	assert(Cards.LIST[39].name == "Mnemósine")
 	var letters := {}
@@ -99,9 +98,9 @@ func _process(_delta: float) -> bool:
 	assert(slowed, "2-Araquidon ralentiza al que golpea")
 	assert(shielded, "Encefalín escuda a un aliado cercano")
 
-	# La colección enseña las 46
+	# La colección enseña todas
 	m.find_child("CollectionOpen", true, false).pressed.emit()
-	assert(m.collection.entries.get_child_count() == 46)
-	print("OK: 6 cartas nuevas (46 en total) con coste aprobado, sprite y sonidos propios, aturdir, ralentizar y escudo")
+	assert(m.collection.entries.get_child_count() == Cards.LIST.size())
+	print("OK: cartas 41-46 con coste aprobado, sprite y sonidos propios, aturdir, ralentizar y escudo")
 	quit()
 	return true

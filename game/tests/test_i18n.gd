@@ -142,7 +142,7 @@ func run() -> void:
 	for step in Main.TUTORIAL:
 		check(lines(tr(step), 660, 26) <= 2, "tutorial largo: " + tr(step))
 	check(lines(tr(Main.SOUND_TIP), 660, 26) <= 3, "aviso de sonido largo")
-	check(width(tr("Sig."), 18) <= 90 and width(tr("Tú"), 28) <= 90 and width(tr("Rival"), 28) <= 90, "marcador")
+	check(width(tr("Sig."), 18) <= 90 and width(tr("Cambiar"), 23) <= 124 and width(tr("Tú"), 28) <= 90 and width(tr("Rival"), 28) <= 90, "marcador")
 	# Colección y ficha: ninguna palabra desborda y no queda español a la vista.
 	arena.progress.coins = 98765
 	press(arena, "CollectionOpen")

@@ -66,6 +66,7 @@ func run() -> void:
 		var deployed: Array = arena.deploy_log.filter(func(d): return d[0] == 1)
 		assert(deployed[0][1] == Vector2(180, 280), "reflejo de coordenadas del invitado")
 		assert(arena.lan.guest_elixir < 5.0 and arena.progress.coins == 0)
+		await until(func(): return FileAccess.file_exists(folder.path_join("swapped")), "invitado cambia una carta")
 		arena.time_left = 0.0
 		arena._check_end()
 		assert(arena.in_overtime and arena.time_left == 90.0)
@@ -103,6 +104,20 @@ func run() -> void:
 		assert(arena.play_card(affordable_slot(), Vector2(180, 800)))
 		await until(func(): return arena.hand != old_hand, "mano rota tras jugada aceptada")
 		assert(arena.units.any(func(u): return u.team == 0), "ve sus unidades abajo")
+		# Cambiar una carta: el anfitrión la acepta una vez y rechaza la segunda antes de tiempo.
+		assert(arena.swap_wait == 0.0)
+		var incoming: int = arena.queue[0]
+		var held: float = arena.elixir
+		assert(arena.swap_card(0))
+		await until(func(): return arena.swap_wait > 0.0, "cambio de carta aceptado")
+		assert(arena.hand[0] == incoming and arena.elixir >= held, "entra la siguiente y no cuesta elixir")
+		var kept: Array = arena.hand.duplicate()
+		assert(not arena.swap_card(1), "el invitado espera")
+		arena.lan._request_swap.rpc_id(1, 1)   # saltándose la espera local
+		arena.lan._request_swap.rpc_id(1, 99)
+		await create_timer(0.4).timeout
+		assert(arena.hand == kept, "el anfitrión también exige la espera")
+		mark("swapped")
 		await until(func(): return arena.in_overtime, "recibe prórroga")
 		mark("overtime_seen")
 		if scenario == "finish":

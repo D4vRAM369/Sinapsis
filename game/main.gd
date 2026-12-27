@@ -44,6 +44,7 @@ const CARD_SIZE := Vector2(140, 104)     # mínimo; card_size() la agranda si so
 const CARD_GROW := 56.0                  # tope: a 160 de alto el dibujo ya ocupa todo el ancho
 const CARD_Y := 1168.0
 const CARD_LIFT := 14.0
+const SWAP_TIME := 10.0                 # segundos de partida entre dos cambios de carta
 
 # Primera partida guiada. Cada paso avanza cuando el jugador hace lo que pide.
 const TUTORIAL := [
@@ -105,6 +106,8 @@ var pause_menu: PauseMenu
 var result_screen: ResultScreen
 var abandoned := false          # la partida acabó abandonándola: derrota sin monedas
 var selected := -1               # hueco de la mano seleccionado
+var _selected_at := 0.0          # cuándo se eligió (reloj _anim_t): un doble toque no debe cambiarla
+var swap_wait := 0.0             # lo que falta para poder cambiar otra carta
 var result := ""                 # "" en juego · "win" · "lose" · "draw"
 var draw_order: Array = []       # las mismas unidades, de detrás a delante
 var projectiles: Array = []      # {team, data, target, from, pos, last, t, dur, trail}
@@ -145,6 +148,7 @@ func _ready() -> void:
 	load_deck()
 	progress.path = progress_path
 	progress.load_file()
+	drop_locked()
 	var pending = get_tree().root.get_meta("sinapsis_rematch", {})
 	if pending is Dictionary and not pending.is_empty():
 		get_tree().root.remove_meta("sinapsis_rematch")
@@ -250,6 +254,12 @@ func load_deck() -> void:
 		deck.assign(saved)   # assign y no "=": la colección comparte este mismo array
 
 
+# Un mazo con cartas que este jugador no tiene (guardado de otro sitio) se queda con las suyas.
+func drop_locked() -> void:
+	var own := deck.filter(progress.is_unlocked)
+	deck.assign(own if own.size() >= Cards.DECK_SIZE else range(Cards.DECK_SIZE))
+
+
 func _add_tower(team: int, pos: Vector2, radius: float, hp: float, damage: float, kind: String, label: String) -> void:
 	var t := Tower.new()
 	t.team = team
@@ -265,7 +275,7 @@ func _add_tower(team: int, pos: Vector2, radius: float, hp: float, damage: float
 	t.z_index = int(pos.y)
 	var mat := ShaderMaterial.new()          # blancos del arte → color del equipo
 	mat.shader = TEAM_TINT
-	mat.set_shader_parameter("team_color", Color("00f5d4") if team == 0 else Color("f15bb5"))
+	mat.set_shader_parameter("team_color", Unit.TEAM[team])
 	t.material = mat
 	add_child(t)
 	towers.append(t)
@@ -315,6 +325,7 @@ func step(delta: float) -> void:
 	if bot:
 		bot.step(delta)
 	elixir = minf(elixir + elixir_gain(delta), ELIXIR_MAX)
+	swap_wait = maxf(swap_wait - delta, 0.0)
 	time_left = maxf(time_left - delta, 0.0)
 	_step_heartbeat(delta)
 	for t in towers:
@@ -332,6 +343,7 @@ func step(delta: float) -> void:
 			u.queue_free()
 	units = units.filter(func(u): return u.hp > 0)
 	draw_order = Unit.stack(draw_order, units)
+	Unit.spread(units, delta)
 	_check_end()
 	if result != "":
 		_finish_match()
@@ -382,6 +394,9 @@ func show_result() -> void:
 		"receptor_states": rec_states,
 		"reward": reward,
 		"total_coins": progress.coins,
+		"new_card": Cards.LIST[progress.new_card] if progress.new_card >= 0 else {},
+		"next_card": Cards.LIST[progress.pending()[0]] if not progress.pending().is_empty() else {},
+		"wins_left": progress.wins_left(progress.pending()[0]) if not progress.pending().is_empty() else 0,
 		"in_room": in_room,
 		"can_rematch": not in_room and bot != null,
 		"contextual_practice": contextual,
@@ -468,20 +483,22 @@ func unit_attack(u: Node2D, target: Node2D, mult := 1.0) -> void:
 		for a in units:
 			if a.team == u.team and a.hp > 0 and a.position.distance_to(u.position) <= h:
 				a.heal(d.heal.amount)
-		add_fx("heal", u.position, u.position, d.color, h, 0.5)
-	var muzzle: Vector2 = u.position + Vector2(0, -30)
+		add_fx("heal", Unit.seen(u), Unit.seen(u), d.color, h, 0.5)
+	var muzzle: Vector2 = Unit.seen(u) + Vector2(0, -30)   # solo se ve; el tiempo de vuelo usa la posición real
+	var at: Vector2 = Unit.seen(target)
 	if d.has("projectile"):
-		launch_projectile(u.team, d, target, muzzle, mult)
+		launch_projectile(u.team, d, target, u.position + Vector2(0, -30), mult)
+		projectiles.back().from = muzzle
 		return
 	match u.style:
-		"whip": add_fx("arc", muzzle, target.position + Vector2(0, -10), d.color, 0, 0.18)
-		"bash": add_fx("wave", target.position, target.position, d.color, 45, 0.3)
-		"slam": add_fx("ring", target.position, target.position, d.color, d.get("splash", 50.0), 0.45)
-		"lull": add_fx("crescent", target.position, target.position, d.color, 0, 0.5)
-		"float": add_fx("wave", target.position, target.position, d.color, 35, 0.4)
-		"cheer", "dash", "smash": add_fx("wave", target.position, target.position, d.color, 30 if mult == 1.0 else 55, 0.25)
-		"yawn": add_fx("crescent", target.position, target.position, d.color, 0, 0.5)
-		"phase": add_fx("portal", target.position, target.position, d.color, 22, 0.3)
+		"whip": add_fx("arc", muzzle, at + Vector2(0, -10), d.color, 0, 0.18)
+		"bash": add_fx("wave", at, at, d.color, 45, 0.3)
+		"slam": add_fx("ring", at, at, d.color, d.get("splash", 50.0), 0.45)
+		"lull": add_fx("crescent", at, at, d.color, 0, 0.5)
+		"float": add_fx("wave", at, at, d.color, 35, 0.4)
+		"cheer", "dash", "smash": add_fx("wave", at, at, d.color, 30 if mult == 1.0 else 55, 0.25)
+		"yawn": add_fx("crescent", at, at, d.color, 0, 0.5)
+		"phase": add_fx("portal", at, at, d.color, 22, 0.3)
 	apply_hit(d, u.team, target, target.position, muzzle, mult, u)
 
 
@@ -506,8 +523,8 @@ func apply_hit(d: Dictionary, team: int, target: Node2D, at: Vector2, src: Vecto
 	var prev := src
 	for v in victims:
 		if d.get("style") == "zap":
-			add_fx("bolt", prev, v.position + Vector2(0, -20), d.color, 0, 0.2)
-			prev = v.position + Vector2(0, -20)
+			add_fx("bolt", prev, Unit.seen(v) + Vector2(0, -20), d.color, 0, 0.2)
+			prev = Unit.seen(v) + Vector2(0, -20)
 		var dmg: float = d.damage * mult
 		if v.get("kind") == "enzyme":
 			dmg *= d.get("vs_enzyme", 1.0)
@@ -543,7 +560,7 @@ func _separate_units() -> void:
 func launch_projectile(team: int, d: Dictionary, target: Node2D, from: Vector2, mult := 1.0) -> void:
 	var dist := from.distance_to(target.position)
 	projectiles.append({"team": team, "data": d, "target": target, "from": from, "pos": from,
-		"last": target.position, "t": 0.0, "dur": maxf(dist / d.projectile.speed, 0.05), "trail": [], "mult": mult})
+		"last": target.position, "t": 0.0, "dur": maxf(dist / d.projectile.speed, 0.05), "trail": [], "mult": mult, "shift": 0.0})
 
 
 func _step_projectiles(delta: float) -> void:
@@ -551,16 +568,17 @@ func _step_projectiles(delta: float) -> void:
 		p.t += delta
 		if is_instance_valid(p.target) and p.target.hp > 0:
 			p.last = p.target.position + Vector2(0, -15)   # persigue al objetivo
+			p.shift = Unit.seen(p.target).x - p.target.position.x   # y vuela hacia donde se le ve
 		var k := minf(p.t / p.dur, 1.0)
 		var arc: float = p.data.projectile.get("arc", 0.0)
-		p.pos = p.from.lerp(p.last, k) + Vector2(0, -arc * 4.0 * k * (1.0 - k))   # parábola
+		p.pos = p.from.lerp(p.last + Vector2(p.shift, 0), k) + Vector2(0, -arc * 4.0 * k * (1.0 - k))   # parábola
 		p.trail.append(p.pos)   # todo proyectil deja estela, se lee mejor de dónde viene
 		if p.trail.size() > 8:
 			p.trail.pop_front()
 		if k >= 1.0:   # un objetivo liberado no se puede pasar a un parámetro Node2D
 			apply_hit(p.data, p.team, p.target if is_instance_valid(p.target) else null, p.last, p.last, p.mult)
 			if p.data.get("style") == "missile":
-				add_fx("impact", p.last, p.last, p.data.projectile.color, 30, 0.3)
+				add_fx("impact", p.pos, p.pos, p.data.projectile.color, 30, 0.3)
 	projectiles = projectiles.filter(func(p): return p.t < p.dur)
 
 
@@ -577,17 +595,17 @@ func apply_aura(u: Node2D) -> void:
 				if a.kind == "bond" and ally == u:
 					continue
 				ally.apply_status(a.kind, a.time, u)
-	add_fx("aura", u.position, u.position, u.color, a.radius, 0.5)
+	add_fx("aura", Unit.seen(u), Unit.seen(u), u.color, a.radius, 0.5)
 
 
 func _on_death(u: Node2D) -> void:
 	if not u.bound:
 		sound.play_event("death")
-		add_fx("poof", u.position, u.position, u.color, 34, 0.45)
+		add_fx("poof", Unit.seen(u), Unit.seen(u), u.color, 34, 0.45)
 	var ds: Dictionary = u.data.get("death_spawn", {})
 	if ds.is_empty() or u.bound:
 		return
-	add_fx("burst", u.position, u.position, u.color, 40, 0.4)
+	add_fx("burst", Unit.seen(u), Unit.seen(u), u.color, 40, 0.4)
 	for i in ds.count:
 		var a: float = i * TAU / ds.count
 		spawn_unit(u.position + Vector2(cos(a), sin(a) * 0.6) * 18, u.team, Progress.scaled(Cards.MINIS[ds.card], u.data.get("level", 1)))
@@ -761,6 +779,36 @@ func play_card(slot: int, pos: Vector2, team := 0) -> bool:
 	return true
 
 
+# Cambiar una carta: la elegida va al fondo de la cola y entra la siguiente. Gratis, cada SWAP_TIME.
+func can_swap() -> bool:
+	return started and result == "" and swap_wait <= 0.0 and not _guided()
+
+
+func _guided() -> bool:   # primeros pasos del tutorial: la primera carta se juega, no se cambia
+	return tutorial == 0 or tutorial == 1
+
+
+# Zona del botón «Cambiar»: la mitad de abajo de la carta elegida, más alta que lo pintado para acertar con el dedo.
+func swap_rect(slot: int) -> Rect2:
+	var size := card_size()
+	return Rect2(HAND_X + slot * CARD_STEP, CARD_Y - CARD_LIFT + size.y * 0.5, size.x, size.y * 0.5 + CARD_LIFT)
+
+
+func swap_card(slot: int) -> bool:
+	if not can_swap() or slot < 0 or slot >= hand.size():
+		sound.play_event("error")
+		return false
+	if lan.role == "client":
+		if not lan.submit_swap(slot):
+			return false
+	else:
+		Cards.cycle(hand, queue, slot)
+		swap_wait = SWAP_TIME
+	sound.play_event("select")
+	selected = -1
+	return true
+
+
 # Vida y daño de las defensas según su nivel: las del jugador, el que ha comprado; las del bot,
 # el mismo que sus cartas. Se llama al crear la arena y otra vez al pulsar Jugar, porque en el
 # menú se pueden comprar mejoras.
@@ -818,9 +866,9 @@ func enemy_towers(team: int) -> Array:
 	return towers.filter(func(t): return t.team != team and t.hp > 0)
 
 
-# Los invisibles no se pueden apuntar.
+# A los invisibles y a los que aún son gas no se les puede apuntar.
 func enemy_units(team: int) -> Array:
-	return units.filter(func(u): return u.team != team and u.hp > 0 and not u.invisible)
+	return units.filter(func(u): return u.team != team and u.hp > 0 and not u.invisible and not u.is_gas())
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -835,9 +883,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		return   # franja libre bajo la mano, junto al gesto de inicio
 	if p.y >= CARD_Y - CARD_LIFT:
 		var slot := int((p.x - HAND_X) / CARD_STEP)
-		if p.x >= HAND_X and slot < 4:
+		if selected >= 0 and not _guided() and swap_rect(selected).has_point(p):
+			if _anim_t - _selected_at > 0.25:
+				swap_card(selected)
+		elif p.x >= HAND_X and slot < 4:
 			sound.play_event("select")
 			selected = -1 if selected == slot else slot
+			_selected_at = _anim_t
+		elif p.x < HAND_X and selected >= 0:
+			swap_card(selected)
 	elif selected >= 0 and p.y < SCORE_RECT.position.y:
 		play_card(selected, p)
 
@@ -872,8 +926,8 @@ const TRANSMITTERS := [Color("fee440"), Color("3dffb0"), Color("00bbf9"), Color(
 func _draw_synapse() -> void:
 	var t := _anim_t
 	draw_rect(Rect2(0, 0, 720, ARENA_H), Color("05010c"))           # hendidura (fondo)
-	_draw_terminal(1, RIVER_Y - RIVER_H / 2 - 4, Color("22082f"), Color("f15bb5"))
-	_draw_terminal(0, RIVER_Y + RIVER_H / 2 + 4, Color("0c1430"), Color("00f5d4"))
+	_draw_terminal(1, RIVER_Y - RIVER_H / 2 - 4, Color("2a0716"), Unit.TEAM[1])
+	_draw_terminal(0, RIVER_Y + RIVER_H / 2 + 4, Color("0c1430"), Unit.TEAM[0])
 	for i in 36:   # neurotransmisores a la deriva por la hendidura
 		var dir := 1.0 if i % 2 == 0 else -1.0
 		var x := fposmod(i * 53.0 + t * (18.0 + (i % 5) * 7.0) * dir, 720.0)
@@ -883,7 +937,7 @@ func _draw_synapse() -> void:
 		draw_circle(Vector2(x, y), 2.5, c)
 	for team in [1, 0]:   # membrana interior: zona activa con los receptores, se cruza por la compuerta
 		var my: float = MEMBRANE[team]
-		var col := Color("f15bb5") if team == 1 else Color("00f5d4")
+		var col: Color = Unit.TEAM[team]
 		var inside := Rect2(0, 0, 720, my) if team == 1 else Rect2(0, my, 720, ARENA_H - my)
 		draw_rect(inside, col * Color(1, 1, 1, 0.05))
 		for off in [-4.0, 4.0]:
@@ -941,7 +995,7 @@ func _draw_score(font: Font) -> void:
 	var clock := ("+" if in_overtime else "") + "%d:%02d" % [secs / 60, secs % 60]
 	draw_string(font, Vector2(228, 1102), clock, HORIZONTAL_ALIGNMENT_CENTER, 180, 34, Color("fee440") if in_overtime else Color.WHITE)
 	for team in 2:
-		var col := Color("68ffe0") if team == 0 else Color("ff88b4")
+		var col := (Unit.TEAM[team] as Color).lightened(0.35)
 		var x := 10 if team == 0 else 538
 		draw_string(font, Vector2(x, 1100), tr("Tú") if team == 0 else tr("Rival"), HORIZONTAL_ALIGNMENT_CENTER, 90, 28, col)
 		var slots := score_slots(team)
@@ -1061,13 +1115,37 @@ func card_size() -> Vector2:
 	return CARD_SIZE + Vector2(0, clampf(screen_off.y - 24.0, 0.0, CARD_GROW))
 
 
+func next_rect() -> Rect2:
+	return Rect2(14, CARD_Y + 22, 80, 80)
+
+
 func _draw_hand(font: Font) -> void:
-	# Siguiente carta, en pequeño
-	draw_string(font, Vector2(14, CARD_Y + 14), tr("Sig."), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, COL_TEXT)
-	_draw_card(font, Cards.LIST[queue[0]], Rect2(14, CARD_Y + 22, 80, 80), false)
+	# Siguiente carta, en pequeño. Se ilumina cuando puede entrar en lugar de la elegida.
+	var next := next_rect()
+	var offer := selected >= 0 and can_swap()
+	draw_string(font, Vector2(8, CARD_Y + 14), tr("Sig."), HORIZONTAL_ALIGNMENT_CENTER, 92, 18, Color("fee440") if offer else COL_TEXT)
+	_draw_card(font, Cards.LIST[queue[0]], next, false)
+	if offer:
+		draw_rect(next.grow(3), Color(1, 0.894, 0.251, 0.75 + 0.25 * sin(_anim_t * 5.0)), false, 4.0)
 	for i in 4:
 		var y := CARD_Y - (CARD_LIFT if selected == i else 0.0)
 		_draw_card(font, Cards.LIST[hand[i]], Rect2(Vector2(HAND_X + i * CARD_STEP, y), card_size()), selected == i, progress.levels[hand[i]])
+	if selected >= 0 and not _guided():
+		_draw_swap_button(font)
+
+
+# Botón al pie de la carta elegida, donde ya está el dedo. En la espera se va llenando y dice los segundos.
+func _draw_swap_button(font: Font) -> void:
+	var card := Rect2(Vector2(HAND_X + selected * CARD_STEP, CARD_Y - CARD_LIFT), card_size())
+	var r := Rect2(card.position.x + 4, card.end.y - 42, card.size.x - 8, 38)
+	var ready := can_swap()
+	_tube(r, Color("fee440") if ready else Color("21113c"))
+	if not ready:
+		var done := r.size.x * (1.0 - swap_wait / SWAP_TIME)
+		if done >= r.size.y:
+			_tube(Rect2(r.position, Vector2(done, r.size.y)), Color("7a2fd0"))
+		_tube(r, Color.TRANSPARENT, Color("8154ba"), 2)
+	draw_string(font, r.position + Vector2(0, 27), tr("Cambiar") if ready else tr("%d s") % ceili(swap_wait), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 23, Color("10081f") if ready else Color.WHITE)
 
 
 func _draw_card(font: Font, card: Dictionary, r: Rect2, is_selected: bool, level := 1) -> void:
@@ -1089,7 +1167,7 @@ func _draw_card(font: Font, card: Dictionary, r: Rect2, is_selected: bool, level
 	if s > 0.9:
 		draw_string(font, r.position + Vector2(0, r.size.y - 7), tr(card.name), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 16, COL_TEXT)
 	if is_selected and card.family != "":
-		Receptor.draw_family_badge(self, card.family, Rect2(r.position + Vector2(70, r.size.y - 48), Vector2(66, 23)))
+		Receptor.draw_family_badge(self, card.family, Rect2(r.position + Vector2(70, r.size.y - 69), Vector2(66, 23)))
 	draw_circle(r.position + Vector2(16, 16) * s, 15 * s, Color("9b5de5"))
 	draw_string(font, r.position + Vector2(1, 23 * s), str(card.cost), HORIZONTAL_ALIGNMENT_CENTER, 30 * s, int(20 * s), Color.WHITE)
 	if level > 1:   # nivel de la carta, arriba a la derecha
@@ -1282,7 +1360,7 @@ func _home_portrait(box: VBoxContainer) -> void:
 		var radius := minf(190, center.y)
 		portrait.draw_texture_rect(halo, Rect2(center - Vector2.ONE * radius * 2, Vector2.ONE * radius * 4), false)
 		portrait.draw_circle(center, radius, Color("8fffea"), false, 3.0, true)
-		var texture := preload("res://assets/units/dopamina.png")
+		var texture := preload("res://assets/miss_dopamina_inicio.png")   # arte grande: el de la partida se vería borroso
 		var extent := texture.get_size() * (radius / texture.get_height())
 		portrait.draw_texture_rect(texture, Rect2(center - extent, extent * 2), false))
 
@@ -1559,6 +1637,7 @@ func backup_page(on_close: Callable, safe_top: int = -1) -> Control:
 			status.text = tr("Ese código no es válido. Cópialo entero: empieza por %s") % Progress.CODE_PREFIX
 			return
 		deck.assign(restored)   # assign: la colección comparte este array
+		drop_locked()
 		save_deck()
 		deal()
 		pause_menu.refresh()
@@ -1670,6 +1749,7 @@ func _open_rematch() -> void:
 	add_child(swap_layer)
 	swap_picker = RematchPicker.new()
 	swap_picker.deck = deck.duplicate()
+	swap_picker.available = progress.available()
 	swap_picker.cancelled.connect(func():
 		swap_layer.queue_free()
 		swap_layer = null
@@ -1694,6 +1774,7 @@ func start_lan_match() -> void:
 	time_left = MATCH_TIME
 	in_overtime = false
 	elixir = 5.0
+	swap_wait = 0.0
 	result = ""
 	reward = 0
 	lan_match_played = true

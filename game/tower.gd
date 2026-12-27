@@ -5,6 +5,7 @@
 # Apunta girando hacia la unidad enemiga más cercana en su alcance.
 extends Node2D
 
+const Unit := preload("res://unit.gd")
 const A := "res://assets/defensas/"
 const TEX := {
 	"MAO": [preload(A + "mao_base.png"), preload(A + "mao_canon.png"), preload(A + "mao_rota.png")],
@@ -66,13 +67,13 @@ func step(delta: float) -> void:
 	_cd = attack_cooldown
 	var muzzle := position + Vector2.from_angle(_aim) * (radius + 6)
 	if weapon() == "missile" and kind == "enzyme":
-		var col := Color("00f5d4") if team == 0 else Color("f15bb5")
+		var col: Color = Unit.TEAM[team]
 		var d := {"damage": damage, "style": "missile",
 			"projectile": {"speed": 420.0, "color": col, "size": 5.0, "trail": true, "sprite": MISIL}}
 		arena.launch_projectile(team, d, target, muzzle)
 	else:
 		target.take_damage(damage)
-		_shot_to = target.position + Vector2(0, -15) - position
+		_shot_to = arena.Unit.seen(target) + Vector2(0, -15) - position
 		_shot_t = 0.15
 
 
@@ -100,7 +101,7 @@ func take_damage(amount: float) -> void:
 
 # Arte del escenario:. Las zonas blancas las tiñe team_tint.gdshader.
 func _draw() -> void:
-	var col := Color("00f5d4") if team == 0 else Color("f15bb5")
+	var col: Color = Unit.TEAM[team]
 	_sh = Vector2(sin(_t * 90.0) * 3.0 * _hit_t / 0.15, 0) if hp > 0 else Vector2.ZERO   # temblor del golpe
 	draw_set_transform(_sh)
 	if kind == "gate":
