@@ -665,6 +665,9 @@ msgstr "As it loses health, its recharge and wind-up speed up by as much as %s×
 msgid "Pierde %s de vida por segundo ella sola: dura como mucho %d s en el campo."
 msgstr "Loses %s health per second on its own: lasts at most %d s on the field."
 
+msgid "Mientras es gas no activa receptores."
+msgstr "While it is a gas, it cannot activate receptors."
+
 msgid "Aparece como un gas: durante %s s nadie puede apuntarle, y ella sí ataca."
 msgstr "Appears as a gas: for %s s nobody can target it, while it can still attack."
 

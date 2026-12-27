@@ -96,6 +96,27 @@ func _process(_delta: float) -> bool:
 		for i in 6:
 			m.step(0.05)
 		assert(cloud in m.enemy_units(1) and cloud.has_outline(), cname + ": deja de ser gas a los 2 s")
+	# Siendo gas no activa receptores: sin nadie delante llega, y con una defensa invocada a tiempo no
+	for t in m.towers:
+		if t.team == 1:
+			t.hp = 0.0
+	for defended in [false, true]:
+		m.units.clear()
+		m.deploy(card("Óxido Nítrico"), Vector2(360, 1000), 0)
+		var burst = m.units[-1]
+		var bound_at := -1.0
+		for i in 160:
+			if defended and i == 30:   # 1,5 s para verlo y responder
+				m.deploy(card("Miss Dopamina"), Vector2(360, 240), 1)
+			m.step(0.05)
+			if bound_at < 0.0 and m.crowns(0) > 0:
+				bound_at = (i + 1) * 0.05
+		if defended:
+			assert(bound_at < 0.0, "Miss Dopamina a los 1,5 s no frena a Óxido Nítrico")
+		else:
+			assert(bound_at >= 2.0, "activa un receptor siendo gas, a los %.1f s" % bound_at)
+			for r in m.receptors:
+				r.bound = false
 	print("OK: 8 cartas nuevas (54 en total) con sus números, textos en dos idiomas y efectos")
 	quit()
 	return true

@@ -97,6 +97,7 @@ func _process(_delta: float) -> bool:
 		disabled = disabled or enzyme._stun_t > 0
 	assert(disabled and decoy.hp == 9999.0, "su disparo desconecta la defensa y no toca a la unidad")
 
+	assert(card("Anandanamius").cost == 3, "Anandanamius: coste aprobado")
 	m = scenes[5]       # Anandanamius: aparece delante de la compuerta rival
 	m.deploy(card("Anandanamius"), Vector2(360, 800), 0)
 	var monk = m.units[0]

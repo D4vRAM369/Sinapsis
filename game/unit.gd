@@ -373,11 +373,13 @@ func _waypoint(target: Node2D) -> Vector2:
 func _through_gate(side: int, leaving: bool) -> Vector2:
 	var m: float = arena.MEMBRANE[side]
 	var out := 1.0 if side == 1 else -1.0           # dirección "hacia fuera" de esa neurona
-	var a := Vector2(arena.GATE_X, m - out * arena.GATE_PASS)   # punto dentro
-	var b := Vector2(arena.GATE_X, m + out * arena.GATE_PASS)   # punto fuera
+	# Cada uno cruza por su sitio dentro del hueco. Con un único punto, los empujones no dejaban pasar a nadie.
+	var x := clampf(position.x, arena.GATE_X - arena.GATE_HALF, arena.GATE_X + arena.GATE_HALF)
+	var a := Vector2(x, m - out * arena.GATE_PASS)   # punto dentro
+	var b := Vector2(x, m + out * arena.GATE_PASS)   # punto fuera
 	var first := a if leaving else b
 	var second := b if leaving else a
-	var on_line := absf(position.x - arena.GATE_X) < 1.0 and (position.y - a.y) * (position.y - b.y) <= 0.0
+	var on_line := absf(position.x - x) < 1.0 and (position.y - a.y) * (position.y - b.y) <= 0.0
 	return second if on_line else first
 
 

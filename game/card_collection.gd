@@ -365,6 +365,8 @@ func ability_text(card: Dictionary) -> String:
 		lines.append(tr("Al invocarla aparece delante de la compuerta rival, no donde tocas."))
 	if card.has("gas"):
 		lines.append(tr("Aparece como un gas: durante %s s nadie puede apuntarle, y ella sí ataca.") % card.gas)
+	if card.has("condense"):
+		lines.append(tr("Mientras es gas no activa receptores."))
 	if card.has("invisible"):
 		lines.append(tr("Se oculta tras %s s sin atacar. Al acercarse a %s del objetivo, salta hasta él y rompe el sigilo al golpear.") % [card.invisible.after, card.invisible.blink])
 	# «3.0 s» se lee «3 s»; \b protege decimales de verdad como 1.05

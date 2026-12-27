@@ -32,6 +32,7 @@ const OVERTIME_TIME := 90.0
 const MEMBRANE := {0: 940.0, 1: 140.0}   # membrana interior de cada neurona (la compuerta está en GATE_X)
 const GATE_X := 360.0
 const GATE_PASS := 24.0                  # px a cada lado de la membrana para cruzar la compuerta
+const GATE_HALF := 30.0                  # medio hueco: se cruza por todo él, no por una línea
 const RECEPTOR_Y := {0: 1018.0, 1: 62.0}
 const FAMILIES := ["dopamina", "serotonina", "gaba", "glutamato", "opioide", "cannabinoide"]
 const RECEPTOR_X := [70.0, 186.0, 302.0, 418.0, 534.0, 650.0]
@@ -667,7 +668,7 @@ func inside_side(y: float) -> int:
 func objective_for(u: Node2D) -> Node2D:
 	var enemy: int = 1 - u.team
 	var fam: String = u.data.get("family", "")
-	if gate_of(enemy).hp <= 0 and fam != "":
+	if gate_of(enemy).hp <= 0 and fam != "" and not (u.is_gas() and u.data.has("condense")):
 		var best: Node2D = null
 		for r in receptors:
 			if r.accepts(u.team, fam):

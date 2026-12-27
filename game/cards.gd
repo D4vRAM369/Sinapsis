@@ -25,6 +25,7 @@
 #                confusión y ralentización)
 #   decay        vida que pierde por segundo ella sola
 #   gas          segundos tras aparecer en los que no se le puede apuntar; ella sí ataca
+#   condense     siendo gas no va a los receptores: da tiempo a pararla
 #   infiltrate   al invocarla aparece delante de la compuerta rival, no donde se toca
 #   vs_enzyme    multiplicador de daño contra enzimas (la harmina de la Serpiente inhibe la MAO)
 extends RefCounted
@@ -140,7 +141,7 @@ const LIST := [
 	{"sprite": preload("res://assets/units/cafeina.png"), "name": "Cafeína", "fact": "La cafeína bloquea los receptores de adenosina, la molécula que acumula la sensación de sueño.", "role": "Prisa para el grupo", "description": "Pequeña y rápida. Los aliados cercanos se mueven más deprisa y dejan de estar ralentizados.", "family": "", "letter": "Cf", "color": Color("b5651d"), "cost": 2,
 		"hp": 300.0, "damage": 35.0, "hit": 0.6, "speed": 105.0, "range": 10.0, "radius": 12.0, "count": 1,
 		"style": "dash", "load": 0.15, "aura": {"radius": 110.0, "kind": "haste", "time": 0.6}},
-	{"sprite": preload("res://assets/units/anandanamius.png"), "name": "Anandanamius", "fact": "La anandamida es un cannabinoide que fabrica el propio cerebro; su nombre viene de «ananda», dicha en sánscrito.", "role": "Mensajero al revés", "description": "No aparece donde tocas: surge delante de la compuerta rival, al alcance de sus defensas. Resistente y lento.", "family": "cannabinoide", "letter": "An", "color": Color("ffb38a"), "cost": 5,
+	{"sprite": preload("res://assets/units/anandanamius.png"), "name": "Anandanamius", "fact": "La anandamida es un cannabinoide que fabrica el propio cerebro; su nombre viene de «ananda», dicha en sánscrito.", "role": "Mensajero al revés", "description": "No aparece donde tocas: surge delante de la compuerta rival, al alcance de sus defensas. Resistente y lento.", "family": "cannabinoide", "letter": "An", "color": Color("ffb38a"), "cost": 3,
 		"hp": 1100.0, "damage": 80.0, "hit": 1.4, "speed": 50.0, "range": 12.0, "radius": 18.0, "count": 1,
 		"style": "float", "load": 0.5, "infiltrate": true, "gas": 2.0},
 	{"sprite": preload("res://assets/units/acetilcolina.png"), "name": "Acetilcolina", "fact": "La acetilcolina da la orden de contraerse a los músculos y participa en la atención y la memoria.", "role": "Orden de ataque", "description": "Dirige desde atrás con disparos ligeros. Los aliados cercanos golpean más rápido mientras ella marca el ritmo.", "family": "", "letter": "Ac", "color": Color("dfff00"), "cost": 2,
@@ -228,7 +229,7 @@ const LIST := [
 	# Cartas 47-54: 4 mensajeros y 4 de combate. Voz y sonidos: SONIDOS.md, sexta tanda.
 	{"sprite": preload("res://assets/units/oxido_nitrico.png"), "name": "Óxido Nítrico", "fact": "El óxido nítrico es un gas. No se guarda en vesículas: la neurona lo fabrica al momento y atraviesa las membranas vecinas.", "role": "Mensaje fugaz", "description": "Una burbuja veloz que surge ante la compuerta rival y se desvanece en pocos segundos. Úsala para distraer o rematar.", "family": "glutamato", "letter": "NO", "color": Color("ef476f"), "cost": 1,
 		"hp": 360.0, "damage": 40.0, "hit": 0.7, "speed": 100.0, "range": 10.0, "radius": 11.0, "count": 1,
-		"style": "dash", "load": 0.1, "infiltrate": true, "gas": 2.0, "decay": 40.0},
+		"style": "dash", "load": 0.1, "infiltrate": true, "gas": 2.0, "condense": true, "decay": 40.0},
 	{"sprite": preload("res://assets/units/adenosina.png"), "name": "Adenosina", "fact": "La adenosina es un neuromodulador que se acumula mientras estás despierto y aumenta las ganas de dormir. La cafeína bloquea sus receptores.", "role": "Reloj del sueño", "description": "Camina despacio con su reloj de arena y contagia la calma: los rivales cercanos se mueven y atacan más lento.", "family": "", "letter": "Ao", "color": Color("5c6bc0"), "cost": 2,
 		"hp": 420.0, "damage": 35.0, "hit": 1.2, "speed": 55.0, "range": 12.0, "radius": 14.0, "count": 1,
 		"style": "yawn", "load": 0.5, "aura": {"radius": 100.0, "kind": "slow", "time": 0.6}},

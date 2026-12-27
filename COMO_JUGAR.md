@@ -12,7 +12,7 @@ La primera parte es para jugar: reglas, cartas y partidas entre dos personas. La
 - Activa **3 receptores rivales** para ganar. Al terminar los **5 minutos**, gana quien haya activado más; si hay igualdad se conservan campo y unidades durante una **prórroga de 90 segundos**, con elixir doble. Al acabar gana quien tenga más receptores; si siguen iguales, empatan. Activar tres sigue ganando inmediatamente.
 - **Cartas nuevas:** empiezas con 40. Las otras 14 se consiguen ganando: una cada 2 victorias, de la más barata a la más cara. En «Ver cartas» salen en silueta, con las victorias que faltan.
 - **Bandos:** lo tuyo es azul y lo del rival, rojo: contorno de los personajes, vida, defensas y marcador.
-- **Gas:** Óxido Nítrico y Anandanamius aparecen ante la compuerta rival medio transparentes. Durante 2 segundos nadie puede apuntarles, y ellos sí atacan.
+- **Gas:** Óxido Nítrico y Anandanamius aparecen ante la compuerta rival medio transparentes. Durante 2 segundos nadie puede apuntarles, y ellos sí atacan. Óxido Nítrico no activa receptores hasta que deja de ser gas.
 
 El botón **⏸** detiene la partida contra el bot. Dentro están el volumen de los efectos (a cero, silencio), la música y **Abandonar partida**, que cuenta como derrota y no da monedas. En Android, Atrás abre y cierra la pausa. En el navegador, el audio se habilita después de tu primera interacción.
 
