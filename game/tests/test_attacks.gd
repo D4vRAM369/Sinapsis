@@ -65,6 +65,9 @@ func _process(_delta: float) -> bool:
 	var e2 = dummy(m, Vector2(410, 640))
 	run(m, 3.0)
 	_check(e1.hp < e1.max_hp and e2.hp < e2.max_hp, "Glutamato daña a 2 objetivos en cadena")
+	var blows := [e1.max_hp - e1.hp, e2.max_hp - e2.hp]
+	blows.sort()
+	_check(is_equal_approx(blows[0] * 2.0, blows[1]), "el segundo golpe del rayo hace la mitad: %s" % [blows])
 
 	# 4 · Psilocina: proyectil en parábola con daño en área
 	m = scenes[3]
@@ -92,7 +95,7 @@ func _process(_delta: float) -> bool:
 	p.take_damage(99999)
 	m.step(0.05)
 	var minis: int = m.units.filter(func(u): return u.data.name == "Mini Psilocina").size()
-	_check(minis == 3, "Psilocina suelta 3 minis al morir (%d)" % minis)
+	_check(minis == 2, "Psilocina suelta 2 minis al morir (%d)" % minis)
 
 	# 7 · Hongo Sabio ignora unidades y va a por torres
 	m = scenes[6]

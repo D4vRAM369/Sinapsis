@@ -111,9 +111,12 @@ func run() -> void:
 	var target: int = arena.progress.pending()[0]
 	var page = arena.collection
 	page.show_collection()
-	assert(page.all.text.contains("40"), "el atajo usa las disponibles")
-	page.all.pressed.emit()
-	assert(arena.deck == range(40) and not page.all.visible)
+	page.find_child("TabDecks", true, false).pressed.emit()
+	page.find_child("DeckAll", true, false).pressed.emit()
+	assert(arena.deck == range(40), "«Todas» usa las disponibles")
+	page.entries.get_child(target).pressed.emit()
+	assert(arena.deck.size() == 40 and page.caption.text.contains("Falta 1 victoria"), "una bloqueada no entra y dice por qué")
+	page.find_child("TabCards", true, false).pressed.emit()
 	var entry: Button = page.entries.get_child(target)
 	assert(entry.find_child("EntryLevel", true, false).text == "Falta 1 victoria")
 	assert(page.entries.get_child(arena.progress.pending()[1]).find_child("EntryLevel", true, false).text == "Faltan 3 victorias")
@@ -146,6 +149,16 @@ func run() -> void:
 		assert(arena.deck == case[1], str(arena.deck))
 		arena.queue_free()
 		await process_frame
+	_clean()
+	# la app de pruebas las trae todas; el guardado sigue contando las ganadas de verdad.
+	arena = _arena()
+	assert(arena.progress.available().size() == 40)
+	arena.progress.all_cards = true
+	assert(arena.progress.available().size() == Cards.LIST.size() and arena.progress.pending().is_empty())
+	arena.collection.show_collection()
+	assert(arena.collection.entries.get_child(53).find_child("EntryLevel", true, false).text == "Niv. 1", "sin candado")
+	assert(arena.progress.reward("win") > 0 and arena.progress.reward("win") > 0 and arena.progress.new_card == -1, "ganar sigue funcionando")
+	assert(arena.progress.unlocked.is_empty(), "al quitar la marca se vuelve al progreso real")
 	_clean()
 	print("OK: una carta cada 2 victorias, en orden, sin quitar nada a quien ya jugaba")
 	quit()

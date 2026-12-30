@@ -96,9 +96,9 @@ try {
     else if (cmd === "shot") {
       const { data } = await send("Page.captureScreenshot", { format: "png" });
       writeFileSync(join(out, a + ".png"), Buffer.from(data, "base64"));
-    } else if (cmd === "click") {
+    } else if (cmd === "click" || cmd === "hold") {   // hold: mantener pulsado
       await mouse("mousePressed", +a * scale, +b * scale + offY);
-      await sleep(80);
+      await sleep(cmd === "hold" ? 1200 : 80);
       await mouse("mouseReleased", +a * scale, +b * scale + offY);
       await sleep(500);
     } else if (cmd === "drag") {

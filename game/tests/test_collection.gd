@@ -55,6 +55,8 @@ func check_gallery(collection: PanelContainer) -> void:
 			assert(label.get_line_count() == label.get_visible_line_count(), "%s: %s no se recorta" % [card.name, id])
 		var mark := entry.find_child("DeckMark", true, false) as Label
 		assert(mark != null and mark.visible == (i in arena.deck), "la marca dice si %s está en el mazo" % card.name)
+		var look := entry.get_theme_stylebox("normal") as StyleBoxFlat   # se distingue de lejos, sin leer
+		assert((look.border_color == collection.ACTION and look.border_width_left >= 5) == (i in arena.deck), "el marco destaca si %s está en el mazo" % card.name)
 		var labels := entry.find_children("*", "Label", true, false).filter(func(l): return l.is_visible_in_tree())
 		var portrait: Control = entry.find_child("EntryPortrait", true, false)
 		for label in labels:
@@ -141,6 +143,64 @@ func check_position(collection: PanelContainer) -> void:
 	assert(collection.scroll.scroll_vertical == 0, "desde el inicio se empieza por la primera carta")
 
 
+# en Mazos, un toque añade, mantener pulsada quita y deslizar no hace ninguna de las dos cosas.
+func check_gestures(collection: PanelContainer) -> void:
+	var deck: Array = arena.deck.duplicate()
+	collection.find_child("TabDecks", true, false).pressed.emit()
+	collection.choose_size(16)   # el que más sitio pide
+	var area: Vector2 = collection.page_size
+	collection.fill(Vector2(720, 1280))
+	for language in ["en", "es"]:
+		TranslationServer.set_locale(language)
+		collection.show_collection()
+		await process_frame
+		await process_frame
+		for part in collection.tabs.get_children() + collection.sizes.get_children() + collection.strip.get_children() + [collection.caption]:
+			assert(collection.get_global_rect().encloses(part.get_global_rect()), "%s cabe" % part.name)
+		assert(collection.size.x == 720 and collection.scroll.size.y > collection.ENTRY_HEIGHT * 1.5, "queda sitio para las cartas")
+	var at := func(node: Control) -> Vector2: return node.get_global_transform_with_canvas().origin + node.size / 2.0
+	var first: Button = collection.entries.get_child(0)
+	var place: Vector2 = at.call(first)
+	pointer_motion(place)
+	pointer_button(place, true)
+	pointer_button(place, false)
+	await create_timer(collection.HOLD + 0.2).timeout
+	assert(0 in arena.deck and first.modulate.a == 1.0, "un toque corto no quita")
+	pointer_button(place, true)
+	pointer_motion(place - Vector2(0, 72), Vector2(0, -72), true)
+	await create_timer(collection.HOLD + 0.2).timeout
+	pointer_button(place - Vector2(0, 72), false)
+	assert(0 in arena.deck and first.modulate.a == 1.0, "deslizar no quita")
+	collection.scroll.scroll_vertical = 0
+	await process_frame
+	pointer_motion(place)
+	pointer_button(place, true)
+	await create_timer(collection.HOLD + 0.2).timeout
+	assert(not 0 in arena.deck, "mantener pulsada quita")
+	pointer_button(place, false)
+	assert(not 0 in arena.deck, "soltar después no la vuelve a meter")
+	pointer_motion(place - Vector2(0, 60), Vector2(0, -60))
+	assert(collection.scroll.scroll_vertical == 0, "sin dedo, la lista no se queda enganchada")
+	pointer_motion(place)
+	pointer_button(place, true)
+	pointer_button(place, false)
+	assert(0 in arena.deck and collection.selected_index == -1, "tocar añade sin abrir la ficha")
+	var slot: Button = collection.strip.get_child(0)
+	var gone: int = arena.deck[0]
+	place = at.call(slot)
+	await process_frame
+	pointer_motion(place)
+	pointer_button(place, true)
+	await create_timer(collection.HOLD + 0.2).timeout
+	pointer_button(place, false)
+	assert(not gone in arena.deck, "también se quita desde la fila del mazo")
+	collection.fill(area)
+	collection.choose_size(8)
+	arena.deck.assign(deck)
+	collection.building = false
+	collection.show_collection()
+
+
 func run() -> void:
 	var open_button := arena.find_child("CollectionOpen", true, false) as Button
 	assert(open_button != null, "el menú permite abrir las fichas")
@@ -190,6 +250,7 @@ func run() -> void:
 		await check_gallery(collection)
 		await check_sheet(collection)
 	await check_position(collection)
+	await check_gestures(collection)
 	collection.set_safe_top(0)
 	for i in Cards.LIST.size():
 		var card: Dictionary = Cards.LIST[i]
@@ -212,7 +273,7 @@ func run() -> void:
 		assert(not abilities.is_empty())
 		assert(not ".0 " in abilities and not ".0." in abilities and not ".0×" in abilities, "habilidades sin decimales de sobra: " + abilities)
 		var family: String = collection.find_child("CardFamily", true, false).text
-		assert(family.contains(card.family) if card.family != "" else family.contains("No activa receptores"))
+		assert(family.contains(card.family) if card.family != "" else family.contains("No activa los receptores de la partida"))
 		var text_color: Color = collection.find_child("CardFamily", true, false).get_theme_color("font_color")
 		if card.family != "":
 			assert(family.contains(Receptor.FAMILY_LABELS[card.family]))
@@ -224,10 +285,11 @@ func run() -> void:
 	# Valores sensibles: cadena total, ataque especial y unidades al morir.
 	collection.show_card(3)
 	assert(collection.find_child("CardAbilities", true, false).text.contains("2 objetivos"))
+	assert(collection.find_child("CardAbilities", true, false).text.contains("50 %"), "la ficha dice cuánto daño hace el salto")
 	collection.show_card(6)
 	assert(collection.find_child("CardAbilities", true, false).text.contains("260"))
 	collection.show_card(5)
-	assert(collection.find_child("CardAbilities", true, false).text.contains("3 Mini Psilocina"))
+	assert(collection.find_child("CardAbilities", true, false).text.contains("2 Mini Psilocina"))
 	collection.show_card(4)
 	assert(collection.find_child("CardAbilities", true, false).text.contains("también puede alcanzar unidades"))
 	collection.back.pressed.emit()

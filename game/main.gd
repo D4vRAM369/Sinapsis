@@ -2,6 +2,20 @@
 # Un solo reloj: step(delta) mueve todo (torres y unidades), así el test puede simular la partida.
 extends Node2D
 
+const SynergyFx = preload("res://synergy_fx.gd")
+const SynergyPage = preload("res://synergy_page.gd")
+const SynergyTour = preload("res://synergy_tour.gd")
+const WelcomePage = preload("res://welcome_page.gd")
+const Nmda = preload("res://nmda.gd")
+var nmda := Nmda.new()
+const Synergies = preload("res://synergies.gd")
+var synergies := Synergies.new()
+var synergy_page: NeonPage       # lecciones, recorrido o bienvenida: solo una a la vez
+var notice := {}                 # paso de SynergyTour que se está nombrando en la partida
+var notice_t := 0.0
+var met := []                 # sinergias ya nombradas en esta partida; la escena nueva la vacía
+const NOTICE_TIME := 5.0
+
 const SoundBank = preload("res://sound_bank.gd")
 const Tower = preload("res://tower.gd")
 const Receptor = preload("res://receptor.gd")
@@ -36,7 +50,7 @@ const GATE_HALF := 30.0                  # medio hueco: se cruza por todo él, n
 const RECEPTOR_Y := {0: 1018.0, 1: 62.0}
 const FAMILIES := ["dopamina", "serotonina", "gaba", "glutamato", "opioide", "cannabinoide"]
 const RECEPTOR_X := [70.0, 186.0, 302.0, 418.0, 534.0, 650.0]
-const FIRE_THRESHOLD := 3                # receptores activados para que la neurona dispare
+const FIRE_THRESHOLD := Receptor.FIRE_THRESHOLD   # receptores activados para que la neurona dispare
 const ELIXIR_MAX := 10.0
 const ELIXIR_RATE := 1.0 / 2.2   # doble durante los últimos 60 s
 const HAND_X := 110.0
@@ -92,6 +106,8 @@ const SCORE_OFFSET := 312.0   # distancia de un punto al mismo punto del otro ba
 var hand: Array = []             # índices de Cards.LIST en la mano (4)
 var queue: Array = []            # el resto del mazo; queue[0] es la siguiente
 var deck: Array = range(Cards.DECK_SIZE)   # índices de Cards.LIST que forman el mazo del jugador
+var deck_size := Cards.DECK_SIZE   # 8, 12, 16 o 0 = todas
+var decks := {}                    # tamaño → último mazo montado con ese tamaño; lo comparte la colección
 var deck_path := "" if ephemeral else "user://mazo.cfg"
 var progress := Progress.new()   # monedas y niveles de cartas
 var progress_path := "" if ephemeral else "user://progreso.cfg"
@@ -170,6 +186,8 @@ func _ready() -> void:
 	time_bonus = progress.collect_time(int(Time.get_unix_time_from_system()))
 	apply_language()
 	_build_controls()
+	if not started and not ephemeral:
+		_first_steps()
 	fit_screen()
 	# team 0 = jugador (abajo), team 1 = bot (arriba)
 	for team in [1, 0]:   # enzimas, compuerta y receptores de cada neurona
@@ -242,6 +260,8 @@ func save_deck() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("guardado", "formato", Progress.FORMAT)
 	cfg.set_value("mazo", "cartas", deck)
+	cfg.set_value("mazo", "tamano", deck_size)
+	cfg.set_value("mazo", "mazos", decks)
 	Progress.write_safely(cfg, deck_path)
 
 
@@ -253,6 +273,17 @@ func load_deck() -> void:
 	var saved = cfg.get_value("mazo", "cartas", [])
 	if Progress.valid_deck(saved):
 		deck.assign(saved)   # assign y no "=": la colección comparte este mismo array
+		deck_size = Cards.deck_size_for(deck.size())
+		var size = cfg.get_value("mazo", "tamano", deck_size)
+		if size is int and (size == 0 or (size in Cards.DECK_SIZES and deck.size() <= size)):
+			deck_size = size
+	decks.clear()
+	var others = cfg.get_value("mazo", "mazos", {})
+	if others is Dictionary:
+		for size in Cards.DECK_SIZES:
+			var other = others.get(size)
+			if Progress.valid_deck(other) and other.size() <= size:
+				decks[size] = other
 
 
 # Un mazo con cartas que este jugador no tiene (guardado de otro sitio) se queda con las suyas.
@@ -310,6 +341,7 @@ func step(delta: float) -> void:
 		if tutorial == 0 or tutorial == 1:   # la partida espera a tu primera carta: solo sube el elixir
 			elixir = minf(elixir + elixir_gain(delta), ELIXIR_MAX)
 			return
+	notice_t = maxf(notice_t - delta, 0.0)
 	var previous_second := int(ceil(time_left))
 	lan.before_step(delta)
 	if bot_enabled and bot == null:
@@ -329,6 +361,8 @@ func step(delta: float) -> void:
 	swap_wait = maxf(swap_wait - delta, 0.0)
 	time_left = maxf(time_left - delta, 0.0)
 	_step_heartbeat(delta)
+	nmda.advance(delta)
+	synergies.advance()
 	for t in towers:
 		t.step(delta)
 	for u in units.duplicate():
@@ -432,7 +466,9 @@ func _leave_match() -> void:
 
 # Botón o gesto Atrás de Android: vuelve a la pantalla anterior; en partida abre o cierra la pausa.
 func go_back() -> void:
-	if practice_layer:
+	if synergy_page:
+		synergy_page.back.pressed.emit()
+	elif practice_layer:
 		practice_layer.get_node("ReceptorLesson").closed.emit()
 	elif swap_layer:
 		swap_picker.cancelled.emit()
@@ -511,9 +547,10 @@ func apply_hit(d: Dictionary, team: int, target: Node2D, at: Vector2, src: Vecto
 		victims.append(target)
 	var chain: int = d.get("chain", 0)
 	if chain > 1 and not victims.is_empty():
-		var others := enemy_units(team).filter(func(e): return e != target and e.position.distance_to(at) <= 140.0)
+		var others := enemy_units(team).filter(func(e): return e != target and e.position.distance_to(at) <= Nmda.RANGE)
 		others.sort_custom(func(a, b): return a.position.distance_to(at) < b.position.distance_to(at))
 		victims.append_array(others.slice(0, chain - 1))
+		synergies.stop_ray(self, d, victims)
 	var splash: float = d.get("splash", 0.0)
 	if splash > 0.0:
 		for e in enemy_units(team) + enemy_towers(team):
@@ -521,12 +558,17 @@ func apply_hit(d: Dictionary, team: int, target: Node2D, at: Vector2, src: Vecto
 				victims.append(e)
 		if d.get("style") == "lob":
 			add_fx("burst", at, at, d.color, splash, 0.4)
+	nmda.resolve(self, d, team, victims, at, mult)
 	var prev := src
 	for v in victims:
 		if d.get("style") == "zap":
 			add_fx("bolt", prev, Unit.seen(v) + Vector2(0, -20), d.color, 0, 0.2)
 			prev = Unit.seen(v) + Vector2(0, -20)
+		if d.get("name") == "Glutamato" and synergies.feed(self, v, src):
+			continue
 		var dmg: float = d.damage * mult
+		if v != target:
+			dmg *= d.get("chain_damage", 1.0)
 		if v.get("kind") == "enzyme":
 			dmg *= d.get("vs_enzyme", 1.0)
 		var key := _impact_key(d)
@@ -534,7 +576,17 @@ func apply_hit(d: Dictionary, team: int, target: Node2D, at: Vector2, src: Vecto
 			impact[team][key] = impact[team].get(key, 0.0) + dmg
 		v.take_damage(dmg)
 		if d.has("buff"):
-			v.apply_buff(d.buff.type, d.buff.time)
+			var duration: float = d.buff.time
+			if d.get("name") == "GABA" and v in units and v.team != team:
+				for ally in units:
+					if ally.team == team and ally.hp > 0 and ally.data.get("name") == "Diazepino" and ally.position.distance_to(v.position) <= ally.data.aura.radius:
+						duration += ally.data.aura.gaba_bonus
+						v.brake_t = duration
+						meet("gaba_brake", team)
+						add_fx("gaba_brake", Unit.seen(v), Unit.seen(v), Color.WHITE, 0, SynergyFx.DURATION)
+						break  # varias auras no acumulan el bonus
+			if not synergies.blocks_stun(self, d, v, src):
+				v.apply_buff(d.buff.type, duration)
 		var vd = v.get("data")          # espinas de sueño (Oppiunman): duerme a quien le pega cuerpo a cuerpo
 		if vd is Dictionary and vd.has("thorns") and is_instance_valid(attacker) and attacker.attack_range <= 20.0:
 			attacker.apply_buff(vd.thorns.type, vd.thorns.time)
@@ -590,12 +642,18 @@ func apply_aura(u: Node2D) -> void:
 		for e in enemy_units(u.team):
 			if e.position.distance_to(u.position) <= a.radius:
 				e.apply_buff("slow", a.time)
+				if u.data.get("name") == "Adenosina":
+					e.adenosine_t = a.time
 	else:
 		for ally in units:
 			if ally.team == u.team and ally.hp > 0 and ally.position.distance_to(u.position) <= a.radius:
 				if a.kind == "bond" and ally == u:
 					continue
+				if u.data.get("name") == "Cafeína" and ally.adenosine_t > 0.0:
+					meet("wake_clock", u.team)
+					add_fx("wake_clock", Unit.seen(ally), Unit.seen(ally), Color.WHITE, 0, SynergyFx.DURATION)
 				ally.apply_status(a.kind, a.time, u)
+				synergies.protect(u, ally)
 	add_fx("aura", Unit.seen(u), Unit.seen(u), u.color, a.radius, 0.5)
 
 
@@ -609,7 +667,40 @@ func _on_death(u: Node2D) -> void:
 	add_fx("burst", Unit.seen(u), Unit.seen(u), u.color, 40, 0.4)
 	for i in ds.count:
 		var a: float = i * TAU / ds.count
-		spawn_unit(u.position + Vector2(cos(a), sin(a) * 0.6) * 18, u.team, Progress.scaled(Cards.MINIS[ds.card], u.data.get("level", 1)))
+		var child := spawn_unit(u.position + Vector2(cos(a), sin(a) * 0.6) * 18, u.team, Progress.scaled(Cards.MINIS[ds.card], u.data.get("level", 1)))
+		if i == 0:
+			synergies.remember(self, u, child)
+
+
+# En cada partida, la primera vez que el jugador logra una sinergia se la nombra sin parar el juego.
+# La partida guiada ya tiene sus carteles: ahí no avisa.
+# ponytail: si coincide con otro aviso no se apunta y saldrá la próxima vez que ocurra. En sala solo avisa al anfitrión.
+func meet(kind: String, team: int) -> void:
+	if team != 0 or notice_t > 0.0 or tutorial >= 0 or kind in met:
+		return
+	for data in SynergyTour.STEPS:
+		if data.fx == kind:
+			notice = data
+			notice_t = NOTICE_TIME
+			met.append(kind)
+
+
+const NOTICE_BOX := Rect2(20, 400, 680, 124)
+const NOTICE_TEXT := 540.0
+
+
+func draw_notice(on: CanvasItem) -> void:
+	if notice_t <= 0.0:
+		return
+	var opacity := minf(minf(notice_t, (NOTICE_TIME - notice_t) * 4.0), 1.0)
+	on.draw_rect(NOTICE_BOX, Color(0.05, 0.02, 0.12, 0.92 * opacity))
+	on.draw_rect(NOTICE_BOX, Color(1, 0.894, 0.251, opacity), false, 2.0)
+	var art: Texture2D = Cards.LIST[notice.card].sprite
+	var extent := art.get_size() * (100.0 / maxf(art.get_width(), art.get_height()))
+	on.draw_texture_rect(art, Rect2(NOTICE_BOX.position + Vector2(64, 62) - extent / 2, extent), false, Color(1, 1, 1, opacity))
+	var font := ThemeDB.fallback_font
+	on.draw_string(font, NOTICE_BOX.position + Vector2(126, 36), tr("Sinergia: %s") % tr(notice.title), HORIZONTAL_ALIGNMENT_LEFT, NOTICE_TEXT, 26, Color(1, 0.855, 0.447, opacity))
+	on.draw_multiline_string(font, NOTICE_BOX.position + Vector2(126, 70), tr(notice.win), HORIZONTAL_ALIGNMENT_LEFT, NOTICE_TEXT, 24, -1, Color(1, 1, 1, opacity))
 
 
 func add_fx(kind: String, pos: Vector2, to: Vector2, col: Color, r: float, dur: float) -> void:
@@ -815,7 +906,7 @@ func swap_card(slot: int) -> bool:
 # menú se pueden comprar mejoras.
 func level_defenses() -> void:
 	for t in towers:
-		var enemy_level: int = lan.guest_defense_level if lan.role == "host" and lan.active_match else bot_level()
+		var enemy_level: int = lan.guest_defense_level if lan.role == "host" and lan.active_match else Progress.bot_follow(progress.defense_level)
 		var mult: float = Progress.mult(progress.defense_level if t.team == 0 else enemy_level)
 		var base: Array = t.get_meta("base")
 		t.max_hp = base[0] * mult
@@ -823,16 +914,14 @@ func level_defenses() -> void:
 		t.damage = base[1] * mult
 
 
-# Nivel al que juega el bot: el nivel medio del mazo del jugador, hacia abajo.
+# Nivel de las cartas del bot: sigue al nivel medio del mazo del jugador, hacia abajo.
 func bot_level() -> int:
 	if rematch_bot_level > 0:
 		return rematch_bot_level
-	if not Progress.BOT_FOLLOWS:
-		return 1
 	var total := 0
 	for i in deck:
 		total += progress.levels[i]
-	return total / deck.size()
+	return Progress.bot_follow(total / deck.size())
 
 
 # Invoca las unidades de una carta (enjambres en fila). Lo usan el jugador y el bot.
@@ -1279,7 +1368,7 @@ func fit_screen(size := Vector2.ZERO) -> void:
 			page.fill(screen_size)
 	if ui_layer:
 		ui_layer.offset = screen_off
-		for panel in [start_panel, collection, defense_info, lan_lobby, pause_menu, result_screen]:
+		for panel in [start_panel, collection, defense_info, lan_lobby, pause_menu, result_screen, synergy_page]:
 			if panel:
 				panel.position = -screen_off
 				if panel is NeonPage:
@@ -1364,6 +1453,56 @@ func _home_portrait(box: VBoxContainer) -> void:
 		var texture := preload("res://assets/miss_dopamina_inicio.png")   # arte grande: el de la partida se vería borroso
 		var extent := texture.get_size() * (radius / texture.get_height())
 		portrait.draw_texture_rect(texture, Rect2(center - extent, extent * 2), false))
+
+
+# Quién ve qué al abrir: jugador nuevo, la bienvenida; tras su primera partida, las sinergias.
+func _first_steps() -> void:
+	if progress.matches == 0 and not progress.tutorial_done:
+		_open_welcome()
+	elif progress.matches > 0 and not progress.tour_done:
+		_open_tour()
+
+
+func _open_page(page: NeonPage, id: String, focus: String) -> void:
+	start_panel.hide()
+	synergy_page = page
+	page.name = id
+	ui_layer.add_child(page)
+	page.closed.connect(func():
+		synergy_page = null
+		page.hide()
+		page.queue_free()
+		start_panel.show()
+		start_panel.find_child(focus, true, false).grab_focus())
+	fit_screen(screen_size)
+
+
+func _open_synergies() -> void:
+	if not synergy_page:
+		_open_page(SynergyPage.new(), "SynergyTutorial", "SynergyOpen")
+
+
+func _open_tour() -> void:
+	_open_page(SynergyTour.new(), "SynergyTour", "StartGame")
+	synergy_page.closed.connect(func():
+		progress.tour_done = true
+		progress.save())
+
+
+func _open_welcome(again := false) -> void:
+	var page := WelcomePage.new()
+	page.again = again
+	_open_page(page, "Welcome", "StartGame")
+	page.known.connect(func():
+		progress.tutorial_done = true
+		progress.save()
+		page.closed.emit())
+	page.play.connect(func():
+		page.closed.emit()
+		start_panel.find_child("StartGame", true, false).pressed.emit())
+	page.tour.connect(func():
+		page.closed.emit()
+		_open_tour())
 
 
 func _build_controls() -> void:
@@ -1477,6 +1616,8 @@ func _build_controls() -> void:
 	var browse := _home_button(learning_row, "CollectionOpen", "Ver cartas", 86, 30)
 	var practice := _home_button(learning_row, "PracticeOpen", "Practicar", 86, 30)
 	practice.pressed.connect(_open_practice.bind(practice))
+	var synergy := _home_button(learning_row, "SynergyOpen", "Sinergias", 86, 30)
+	synergy.pressed.connect(_open_synergies)
 	var fort := _home_button(box, "DefenseUp", "", 118, 27)
 	var refresh := func():
 		purse.text = tr("Monedas: %d") % progress.coins
@@ -1510,6 +1651,8 @@ func _build_controls() -> void:
 		learn_defenses.grab_focus())
 	collection = CardCollection.new()
 	collection.deck = deck
+	collection.decks = decks
+	collection.deck_size = deck_size
 	collection.progress = progress
 	collection.sound = sound
 	layer.add_child(collection)
@@ -1518,6 +1661,7 @@ func _build_controls() -> void:
 		collection.show_collection()
 		sound.play_event("select"))
 	collection.closed.connect(func():
+		deck_size = collection.deck_size
 		save_deck()
 		deal()
 		refresh.call()
@@ -1559,6 +1703,7 @@ func _build_controls() -> void:
 				return
 			set_language(option[2])
 			get_tree().reload_current_scene())
+	var guide := _home_button(menu, "GuideOpen", "Cómo se juega", 88, 30)
 	var backup_open := _home_button(menu, "BackupOpen", "Copia de seguridad", 88, 30)
 	var credits_open := _home_button(menu, "CreditsOpen", "Créditos y licencias", 88, 30)
 	var back := _home_button(menu, "HomeMoreBack", "Volver al inicio", 88, 30)
@@ -1570,6 +1715,11 @@ func _build_controls() -> void:
 		menu.hide()
 		home.show()
 		more.grab_focus())
+	guide.pressed.connect(func():
+		menu.hide()
+		home.show()
+		_open_welcome(true)
+		sound.play_event("select"))
 	backup_open.pressed.connect(func():
 		menu.hide()
 		start_panel.add_child(backup_page(func():
@@ -1639,6 +1789,8 @@ func backup_page(on_close: Callable, safe_top: int = -1) -> Control:
 			return
 		deck.assign(restored)   # assign: la colección comparte este array
 		drop_locked()
+		deck_size = Cards.deck_size_for(deck.size())
+		collection.deck_size = deck_size
 		save_deck()
 		deal()
 		pause_menu.refresh()
@@ -1649,7 +1801,7 @@ func backup_page(on_close: Callable, safe_top: int = -1) -> Control:
 
 # Créditos. La licencia MIT de Godot y las de sus componentes de terceros deben acompañar
 # a todo juego exportado; Engine las da completas y en sincronía con la versión que se exporta.
-const CREDITS := "Código GPL-3.0. Arte, sonidos, música y personajes: todos los derechos reservados.\n\nVoces, efectos y música generados con IA (ElevenLabs); ilustraciones, con ayuda de IA."
+const CREDITS := "Código GPL-3.0. Arte, sonidos, música y personajes: todos los derechos reservados.\n\nVoces, efectos y música generados con IA (ElevenLabs); ilustraciones, con ayuda de IA.\n\nLetra: Lexend, © 2018 The Lexend Project Authors, licencia OFL 1.1."
 
 
 # Volver cierra la página, devuelve el foco al menú y suena.
@@ -1779,6 +1931,7 @@ func start_lan_match() -> void:
 	result = ""
 	reward = 0
 	lan_match_played = true
+	met.clear()
 	level_defenses()
 	if is_instance_valid(start_panel):
 		start_panel.hide()

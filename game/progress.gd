@@ -16,15 +16,16 @@ const BOT_EASY_MATCHES := 3     # partidas con bot suave para un jugador nuevo
 const BOT_EASY_ELIXIR := 0.7    # en ellas, el bot genera elixir al 70 %
 const FREE_CARDS := 40          # las primeras de Cards.LIST son de todos; las demás se ganan
 const WINS_PER_CARD := 2        # victorias por cada carta nueva
-const BOT_FOLLOWS := true       # cartas y defensas del bot van al nivel medio del mazo del jugador (hacia abajo)
 
 var path := ""                  # "" = no se guarda (tests y demos)
 var coins := 0
 var levels: Array = []          # nivel de cada carta, mismo orden que Cards.LIST
 var defense_level := 1         # nivel de las tres defensas del jugador
+var tour_done := false        # ya vio el recorrido por las sinergias
 var tutorial_done := false     # la primera partida guiada ya se jugó
 var matches := BOT_EASY_MATCHES   # partidas terminadas; sin guardado nuevo cuenta como veterano
 var wins := 0                   # victorias desde que existen los desbloqueos
+var all_cards := OS.has_feature("todas_las_cartas")   # solo la app de pruebas; no se guarda
 var unlocked: Array = range(FREE_CARDS, Cards.LIST.size())   # ganadas; todas mientras no se lea un guardado (tests y demos)
 var new_card := -1              # la que ha dado la última partida; -1 = ninguna
 var last_tick := 0              # hora (unix) desde la que se cuentan las monedas por tiempo
@@ -67,6 +68,8 @@ func _apply(cfg: ConfigFile) -> void:
 	var saved_tick = cfg.get_value("progreso", "ultima_hora", 0)
 	if saved_tick is int and saved_tick > 0:
 		last_tick = saved_tick
+	var saved_tour = cfg.get_value("progreso", "recorrido", false)
+	tour_done = saved_tour is bool and saved_tour
 	var saved_tutorial = cfg.get_value("progreso", "tutorial", false)
 	if saved_tutorial is bool:
 		tutorial_done = saved_tutorial
@@ -108,6 +111,7 @@ func _to_cfg() -> ConfigFile:
 	cfg.set_value("progreso", "niveles", levels)
 	cfg.set_value("progreso", "defensas", defense_level)
 	cfg.set_value("progreso", "tutorial", tutorial_done)
+	cfg.set_value("progreso", "recorrido", tour_done)
 	cfg.set_value("progreso", "partidas", matches)
 	cfg.set_value("cartas", "desbloqueadas", unlocked)
 	cfg.set_value("cartas", "victorias", wins)
@@ -226,7 +230,7 @@ func reward(result: String) -> int:
 # ---------- Cartas por victorias ----------
 
 func is_unlocked(index: int) -> bool:
-	return index < FREE_CARDS or index in unlocked
+	return all_cards or index < FREE_CARDS or index in unlocked
 
 
 func available() -> Array:
@@ -283,6 +287,11 @@ func upgrade_defense() -> bool:
 	defense_level += 1
 	save()
 	return true
+
+
+# Nivel del bot según el tuyo: sube la mitad, a 1, 1, 2, 2 y 3, para que mejorar se note.
+static func bot_follow(level: int) -> int:
+	return (level + 1) / 2
 
 
 # Multiplicador de vida y daño de un nivel; lo comparten cartas y defensas.

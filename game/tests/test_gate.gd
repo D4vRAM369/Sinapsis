@@ -3,7 +3,7 @@ extends SceneTree
 
 const Cards = preload("res://cards.gd")
 const DT := 1.0 / 60.0
-const GROUP := ["Psilocina", "Glutamato", "Melatonina", "Miss Dopamina", "Morfeo", "Cannabyll", "Roxy"]
+const GROUP := ["Psilocina", "Glutamato", "Taurina", "Miss Dopamina", "Morfeo", "Cannabyll", "Roxy"]
 var done := false
 
 

@@ -32,6 +32,8 @@ Abre cualquier captura para verla a tamaño completo.
 2. **Abre paso.** Derriba una de las dos enzimas rivales para desplegar más lejos por ese carril. Rompe la compuerta para que tus unidades puedan alcanzar los receptores compatibles con su familia.
 3. **Activa tres receptores** para ganar al instante. Si se agotan los cinco minutos, gana quien haya activado más. Si vais igualados, jugáis 90 segundos de prórroga.
 
+Algunas cartas forman **sinergias** basadas en cómo se relacionan sus moléculas en el cerebro. Hay siete, y el juego te las enseña tras tu primera partida.
+
 En **Ver cartas** puedes consultar habilidades, editar tu mazo y mejorar cartas con las monedas que ganas jugando. Encontrarás los detalles en el [manual de juego](COMO_JUGAR.md).
 
 ## Cómo probarlo

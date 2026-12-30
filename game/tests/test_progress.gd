@@ -103,14 +103,29 @@ func _process(_delta: float) -> bool:
 
 	arena.start_panel.find_child("StartGame", true, false).pressed.emit()
 	assert(is_equal_approx(arena.towers[3].max_hp, 1400 * 1.1) and is_equal_approx(arena.towers[5].damage, 70 * 1.1), "tus defensas pelean con su nivel")
-	assert(is_equal_approx(arena.towers[0].max_hp, 1400 * 1.2) and is_equal_approx(arena.towers[2].hp, 2400 * 1.2), "las defensas del bot siguen el nivel de tu mazo")
+	assert(is_equal_approx(arena.towers[0].max_hp, 1400) and is_equal_approx(arena.towers[2].hp, 2400), "subir cartas no refuerza las defensas del bot")
 	arena.hand[0] = 0
 	arena.elixir = 10.0
 	assert(arena.play_card(0, Vector2(360, 900)))
 	assert(is_equal_approx(arena.units[0].max_hp, 220 * 1.2) and is_equal_approx(arena.units[0].damage, 60 * 1.2), "la carta pelea con su nivel")
-	assert(arena.bot_level() == 3, "el bot sigue el nivel medio del mazo")
+	assert(arena.bot_level() == 2, "con el mazo a 3, el bot juega a 2")
 	arena.progress.levels[0] = 5
-	assert(arena.bot_level() == 3, "una sola carta alta no sube al bot")
+	assert(arena.bot_level() == 2, "una sola carta alta no sube al bot")
+	# El bot sube la mitad que tú: cartas según tus cartas y defensas según tus defensas.
+	var kept: Array = arena.progress.levels.duplicate()
+	for level in range(1, 6):
+		var bot_at: int = [1, 1, 2, 2, 3][level - 1]
+		arena.progress.levels.fill(level)
+		arena.progress.defense_level = 1
+		arena.level_defenses()
+		assert(arena.bot_level() == bot_at and is_equal_approx(arena.towers[0].max_hp, 1400), "cartas del bot con las tuyas a %d" % level)
+		arena.progress.levels.fill(1)
+		arena.progress.defense_level = level
+		arena.level_defenses()
+		assert(arena.bot_level() == 1 and is_equal_approx(arena.towers[0].max_hp, 1400 * arena.Progress.mult(bot_at)), "defensas del bot con las tuyas a %d" % level)
+	arena.progress.levels = kept
+	arena.progress.defense_level = 2
+	arena.level_defenses()
 
 	var bound := 0
 	for r in arena.receptors:

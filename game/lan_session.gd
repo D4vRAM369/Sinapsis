@@ -9,7 +9,7 @@ const OnlinePeer = preload("res://online_peer.gd")
 # Relay en Render.
 const RELAY_URL := "wss://sinapsis-relay.onrender.com"
 const LOCAL_RELAY_URL := "ws://127.0.0.1:8090"   # el de tools/play_web.sh
-const PROTOCOL := 2   # 2: cambiar una carta
+const PROTOCOL := 5   # Astrocito, Naloxono, Neurotrofina y el gas en ambos dispositivos
 const PORT := 24567
 const TIMEOUT_MS := 10000
 # Render puede tardar alrededor de un minuto en despertar tras un periodo sin tráfico.

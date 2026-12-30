@@ -21,7 +21,7 @@ func run_all() -> void:
 		assert(TranslationServer.get_locale() == language)
 		arena.queue_free()
 		await process_frame
-	print("OK: las seis pantallas neón caben en 720×1280 y en móvil alto, en español y en inglés, y Atrás las cierra")
+	print("OK: las pantallas neón caben en 720×1280 y en móvil alto, en español y en inglés, y Atrás las cierra")
 	quit()
 
 
@@ -58,11 +58,82 @@ func in_list(node: Node, page: Node) -> bool:
 	return false
 
 
+func language_is_es() -> bool:
+	return TranslationServer.get_locale() == "es"
+
+
 func run() -> void:
 	await process_frame
 	arena.progress.coins = 98765
 	for extra in [0, 320]:
 		arena.fit_screen(Vector2(720, 1280 + extra))
+		for again in [false, true]:   # quien estrena el juego y quien la abre desde Ajustes
+			arena._open_welcome(again)
+			await check_page(arena.synergy_page, "bienvenida")
+			assert(arena.synergy_page.back.visible == again and (arena.synergy_page.find_child("WelcomeSkip", true, false) == null) == again)
+			press("WelcomeNext")
+			await check_page(arena.synergy_page, "ciencia real")
+			arena.go_back()
+			assert(not arena.synergy_page.science, "Atrás vuelve a la primera hoja")
+			arena.go_back()
+			assert(arena.synergy_page == null and arena.start_panel.visible)
+			await process_frame
+		arena._open_tour()
+		await check_page(arena.synergy_page, "recorrido, antes de jugar la carta")
+		press("TourCard")
+		press("TourDrop")
+		for i in arena.synergy_page.STEPS.size():
+			await check_page(arena.synergy_page, "recorrido %d" % i)
+			assert(arena.synergy_page.step == i)
+			press("TourNext")
+		assert(arena.synergy_page == null)
+		await process_frame
+		press("SynergyOpen")
+		await check_page(arena.synergy_page, "tutorial NMDA")
+		var lesson_page = arena.synergy_page
+		var first_fact: String = lesson_page.science.text
+		assert(first_fact.contains("NMDA") and first_fact.contains("D-serin"))
+		assert(first_fact.contains("cerraduras" if language_is_es() else "locks"))
+		press("SynergyGlycine")
+		assert(lesson_page.partner == 25)
+		assert(lesson_page.science.text != first_fact)
+		# Cada ficha se lee suelta: las dos deben contar qué es NMDA, no solo la de D-Serina.
+		assert(lesson_page.science.text.contains("dos cerraduras" if language_is_es() else "two locks"))
+		assert(lesson_page.science.text.contains("glicina o D-serina" if language_is_es() else "glycine or D-serine"))
+		await check_page(lesson_page, "NMDA con Glicina")
+		for tab in [1, 2, 0]:
+			press("SynergyTab%d" % tab)
+			await check_page(lesson_page, "sinergia %d" % tab)
+			assert(lesson_page.lesson == tab and lesson_page.mark.visible == (tab == 0))
+			assert(lesson_page.options[0].is_visible_in_tree() == (tab == 0))
+			var fact: String = lesson_page.science.text
+			var cue := ["NMDA", "sueño", "freno"] if language_is_es() else ["NMDA", "sleep", "brake"]
+			assert(fact.contains(cue[tab]) and fact.length() <= 150)
+			lesson_page._process(1.95)
+			await process_frame
+			assert(lesson_page.mark.linked == (tab == 0))
+		assert(lesson_page.tabs.size() == 4, "las ideas que aún no se juegan no se enseñan")
+		for case in [[3, 4]]:   # Nuevas, que ya se juegan
+			press("SynergyTab%d" % case[0])
+			var seen := {}
+			assert(lesson_page.ideas.size() == case[1] and lesson_page.idea == 0)
+			for i in case[1]:
+				await check_page(lesson_page, "sinergia %d-%d" % [case[0], i])
+				assert(lesson_page.sketch.is_visible_in_tree() and not lesson_page.mark.visible and not lesson_page.options[0].is_visible_in_tree())
+				assert(lesson_page.science.text.length() <= 165 and lesson_page.prompt.text.contains("%d" % (i + 1)))
+				assert(lesson_page.prompt.text.contains("funciona" if language_is_es() else "works") == (case[0] == 3), "avisa de si ya se juega")
+				for step in lesson_page.ideas[i].steps:
+					assert(ThemeDB.fallback_font.get_string_size(lesson_page.tr(step), HORIZONTAL_ALIGNMENT_LEFT, -1, 27).x <= 640, step)
+				seen[lesson_page.title.text + lesson_page.rule.text + lesson_page.science.text] = true
+				press("IdeaNext")
+			assert(seen.size() == case[1] and lesson_page.idea == 0, "todas distintas y vuelta a la primera")
+			press("IdeaPrevious")
+			assert(lesson_page.idea == case[1] - 1)
+		press("SynergyTab0")
+		assert(lesson_page.mark.visible and not lesson_page.sketch.visible)
+		assert(lesson_page.partner == 25)
+		press("SynergyClose")
+		assert(arena.synergy_page == null and arena.start_panel.visible)
 		press("DefenseInfoOpen")
 		await check_page(arena.defense_info, "defensas")
 		arena.go_back()

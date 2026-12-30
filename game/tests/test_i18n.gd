@@ -11,6 +11,7 @@ const SAVE := "user://test_i18n.cfg"
 const NOT_TEXT := ["SINAPSIS", "English", "Español", "Godot Engine\n\n", "Copyright", "github.com/D4vRAM369/Sinapsis",
 	"COMT", "Glu", "Opi", "SINAPSIS1-", "hacia fuera",   # siglas, prefijo de la copia y un comentario
 	"OnlineTab", "WifiTab", "BackupBack", "CreditsBack", "HomeMoreBack", "StartGame", "LanOpen", "DefenseUp",   # nombres de nodos
+	"SynergyTour", "Welcome", "SynergyTutorial", "SynergyOpen", "SynergyGlycine", "IdeaNext",   # nombres de nodos de las dos páginas NMDA
 	"HomeMore", "DefenseInfoOpen", "Halo", "Portrait", "SlotOut", "LanguageEs", "LanguageEn"]
 # Nombre inglés con tilde a propósito: el único que no cuenta como español olvidado.
 const ACCENTED := "Catecholamín"
@@ -39,10 +40,10 @@ func translated(key: String) -> bool:
 func sources() -> Dictionary:
 	var out := {}
 	var ids := RegEx.create_from_string("(name = |name == |get_node\\(|find_child\\(|play_event\\(|get\\(|Color\\(|preload\\(|load\\(|has_feature\\(|_VALUE\\()\"[^\"]*\"")
-	var made := RegEx.create_from_string("(_button|_action|_entry_label|_cost_disc)\\((\\w+), \"[^\"]*\"")
+	var made := RegEx.create_from_string("(_button|_action|_entry_label|_cost_disc|_choice)\\((\\w+), \"[^\"]*\"")
 	var comment := RegEx.create_from_string("(^|\\s)#[^\"]*$")
 	var literal := RegEx.create_from_string("\"((?:[^\"\\\\]|\\\\.)*)\"")
-	var phrase := RegEx.create_from_string("[áéíóúñÁÉÍÓÚÑ¿¡‹]|[a-záéíóúñ]{2,} [a-z%0-9]|^[A-ZÁÉÍÓÚ][a-záéíóúñ.]{2,}|^[A-ZÁÉÍÓÚÑ]{4,}|%d [a-z]")
+	var phrase := RegEx.create_from_string("[áéíóúñÁÉÍÓÚÑ¿¡‹]|[a-záéíóúñ]{2,} [a-z%0-9]|^[A-ZÁÉÍÓÚ][a-záéíóúñ.]{2,}|^[A-Z][a-z] [a-z]|^[A-ZÁÉÍÓÚÑ]{4,}|%d [a-z]")
 	for file in DirAccess.get_files_at("res://"):
 		if not file.ends_with(".gd") or file in SKIP:
 			continue

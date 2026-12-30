@@ -4,16 +4,22 @@ signal closed
 
 const Cards = preload("res://cards.gd")
 const Receptor = preload("res://receptor.gd")
+const HOLD := 0.45                # segundos con el dedo puesto para quitar una carta
 const ENTRY_HEIGHT := 336         # retrato, nombre, función en dos líneas y nivel
 
 var progress: RefCounted   # progress.gd: monedas y niveles
 var deck: Array = []   # el mismo array que main.gd: aquí se edita, allí se guarda y se baraja
+var decks := {}        # tamaño → último mazo de ese tamaño; también es de main.gd
+var deck_size: int = Cards.DECK_SIZE
+var building := false  # pestaña Mazos: tocar añade y mantener quita; en Cartas, tocar abre la ficha
+var tabs: HBoxContainer
+var sizes: HBoxContainer
+var strip: GridContainer   # el mazo de un vistazo, con sus huecos libres
 var selected_index := -1
 var list_scroll := 0       # por dónde iba la lista al abrir una ficha
 var pending_scroll := 0    # posición por recuperar en cuanto la lista vuelva a tener altura
 var entries: GridContainer
 var caption: Label
-var all: Button            # atajo al mazo completo
 var glow: GradientTexture2D
 var scroll: ScrollContainer
 var body: VBoxContainer
@@ -26,23 +32,20 @@ func _ready() -> void:
 		if selected_index >= 0:
 			show_collection()
 		else:
+			building = false
 			hide()
 			closed.emit())
 	purse.name = "CollectionCoins"
-	var tools := HBoxContainer.new()
-	tools.add_theme_constant_override("separation", 12)
-	layout.add_child(tools)
+	tabs = _row(layout)
+	sizes = _row(layout)
+	strip = GridContainer.new()
+	strip.name = "DeckStrip"
+	strip.columns = 8
+	strip.add_theme_constant_override("h_separation", 8)
+	strip.add_theme_constant_override("v_separation", 8)
+	layout.add_child(strip)
 	caption = _label("", 24, MUTED)
-	caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	caption.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	tools.add_child(caption)
-	all = _pill("", 24)
-	all.name = "DeckAll"
-	all.custom_minimum_size = Vector2(290, 72)
-	all.pressed.connect(func():
-		deck.assign(progress.available())
-		show_collection())
-	tools.add_child(all)
+	layout.add_child(caption)
 	glow = _halo()
 	scroll = _scroll()
 	layout.add_child(scroll)
@@ -68,14 +71,9 @@ func show_collection() -> void:
 	selected_index = -1
 	back.text = "‹ Inicio"
 	heading.text = "COLECCIÓN"
-	var missing: int = maxi(Cards.DECK_SIZE - deck.size(), 0)
-	back.disabled = missing != 0   # no se vuelve al inicio con el mazo incompleto
 	purse.text = tr("%d monedas") % progress.coins
-	caption.text = tr("Mazo · %d cartas") % deck.size()
-	if missing != 0:
-		caption.text += "\n" + tr("Mínimo %d: añade %d") % [Cards.DECK_SIZE, missing]
-	all.text = tr("Usar las %d cartas") % progress.available().size()
-	all.visible = deck.size() < progress.available().size()
+	_fill_tabs()
+	_refresh_deck()
 	entries = GridContainer.new()
 	entries.columns = 2
 	entries.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -95,9 +93,7 @@ func _entry(index: int) -> Button:
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.custom_minimum_size = Vector2(300, ENTRY_HEIGHT)
 	button.mouse_filter = Control.MOUSE_FILTER_PASS
-	button.tooltip_text = tr("Ver ficha de %s") % tr(card.name)
-	button.accessibility_name = tr("%s, coste %d, nivel %d") % [tr(card.name), card.cost, progress.levels[index]] + (tr(", en el mazo") if index in deck else "")
-	_frame(button, Color("1d1036"), 24)
+	button.tooltip_text = "Toca para añadir. Mantén pulsada para quitar." if building else tr("Ver ficha de %s") % tr(card.name)
 	var content := VBoxContainer.new()
 	content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 14)
 	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -125,24 +121,192 @@ func _entry(index: int) -> Button:
 	_entry_label(footer, "EntryLevel", locked_text(index) if locked else tr("Niv. %d") % progress.levels[index], 22, GOLD if locked else Color("c1b4db"), false)
 	if locked:   # por ganar: silueta y victorias que faltan
 		portrait.self_modulate = Color(0.05, 0.02, 0.1, 0.85)
-		button.accessibility_name = tr(card.name) + ". " + locked_text(index)
-	var mark := _entry_label(footer, "DeckMark", "Mazo", 22, ACCENT, false)
-	mark.visible = index in deck
+	var mark := _entry_label(footer, "DeckMark", "En tu mazo", 22, INK, false)
 	mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT   # centrado, Godot no cuenta el hueco de la marca
 	# La fuente del juego no trae «✓» y en Web no hay fuentes del sistema: la marca se dibuja.
-	var room := StyleBoxEmpty.new()
-	room.content_margin_left = 30
+	var room := StyleBoxFlat.new()
+	room.bg_color = ACTION
+	room.set_corner_radius_all(12)
+	room.content_margin_left = 36
+	room.content_margin_right = 10
 	mark.add_theme_stylebox_override("normal", room)
 	mark.draw.connect(func():
 		var y := mark.size.y / 2
-		mark.draw_polyline(PackedVector2Array([Vector2(2, y), Vector2(8, y + 7), Vector2(19, y - 7)]), ACCENT, 4.0, true))
+		mark.draw_polyline(PackedVector2Array([Vector2(10, y), Vector2(16, y + 7), Vector2(27, y - 7)]), INK, 4.0, true))
 	_cost_disc(button, "EntryCost", card.cost, 44)
 	if card.family != "":
 		var badge := _entry_label(button, "FamilyBadge", Receptor.FAMILY_LABELS[card.family], 24, Receptor.FAMILY_COLORS[card.family], false)
 		badge.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 16)
 		badge.grow_horizontal = Control.GROW_DIRECTION_BEGIN   # las siglas crecen hacia dentro
-	button.pressed.connect(show_card.bind(index))
+	_paint(button, index)
+	if building:
+		_hold(button, index)
+	button.pressed.connect(func():
+		if not building:
+			show_card(index)
+		elif button.get_meta("held", false):   # el dedo se levanta después de quitarla: no cuenta como toque
+			button.set_meta("held", false)
+		else:
+			_tap(index))
 	return button
+
+
+# Las del mazo se distinguen de un vistazo, sin leer la etiqueta.
+func _paint(button: Button, index: int) -> void:
+	var card: Dictionary = Cards.LIST[index]
+	var chosen := index in deck
+	_frame(button, Color("3a2068") if chosen else SURFACE, 24, ACTION if chosen else FRAME)
+	if chosen:
+		for state in ["normal", "hover", "pressed", "focus"]:
+			(button.get_theme_stylebox(state) as StyleBoxFlat).set_border_width_all(6)
+	(button.find_child("DeckMark", true, false) as Label).visible = chosen
+	button.accessibility_name = tr("%s, coste %d, nivel %d") % [tr(card.name), card.cost, progress.levels[index]] + (tr(", en el mazo") if chosen else "")
+	if not progress.is_unlocked(index):
+		button.accessibility_name = tr(card.name) + ". " + locked_text(index)
+
+
+# ---------- Mazos ----------
+
+func _row(parent: Control) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	parent.add_child(row)
+	return row
+
+
+func _empty(box: Control) -> void:
+	for child in box.get_children():
+		box.remove_child(child)
+		child.queue_free()
+
+
+func _choice(row: HBoxContainer, id: String, text: String, chosen: bool, action: Callable) -> void:
+	var button := _pill(text, 24, chosen)
+	button.name = id
+	button.custom_minimum_size.y = 68
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.pressed.connect(action)
+	row.add_child(button)
+
+
+func _fill_tabs() -> void:
+	_empty(tabs)
+	_empty(sizes)
+	_choice(tabs, "TabCards", "Cartas", not building, _open_tab.bind(false))
+	_choice(tabs, "TabDecks", "Mazos", building, _open_tab.bind(true))
+	for number in Cards.DECK_SIZES:
+		_choice(sizes, "DeckSize%d" % number, tr("%d cartas") % number, deck_size == number, choose_size.bind(number))
+	_choice(sizes, "DeckAll", "Todas", deck_size == 0, choose_size.bind(0))
+	tabs.show()
+	sizes.visible = building
+
+
+func _open_tab(decks_tab: bool) -> void:
+	building = decks_tab
+	show_collection()
+
+
+# Cada tamaño recuerda su mazo. La primera vez se parte del que hay: se recorta o queda con huecos.
+func choose_size(number: int) -> void:
+	if deck_size != 0:
+		decks[deck_size] = deck.duplicate()
+	var next: Array = progress.available()
+	if number != 0:
+		next = decks.get(number, deck).filter(progress.is_unlocked).slice(0, number)
+	deck_size = number
+	deck.assign(next)
+	show_collection()
+
+
+func is_full() -> bool:
+	return deck_size != 0 and deck.size() >= deck_size
+
+
+func _tap(index: int) -> void:
+	if not progress.is_unlocked(index):
+		_refresh_deck(locked_text(index))
+	elif index in deck:
+		_refresh_deck("Mantén pulsada la carta para quitarla.")
+	elif is_full():
+		_refresh_deck("Mazo lleno: quita una carta para meter otra.")
+	else:
+		deck.append(index)
+		_changed(index)
+
+
+func _remove(index: int) -> void:
+	deck.erase(index)
+	_changed(index)
+
+
+# Se repinta solo la carta tocada: la lista no se mueve y el dedo sigue sobre el mismo botón.
+func _changed(index: int) -> void:
+	if sound:
+		sound.play_event("select")
+	_paint(entries.get_child(index), index)
+	_refresh_deck()
+
+
+# Mantener pulsada: la carta se apaga poco a poco y al final sale del mazo. Soltar o deslizar lo cancela.
+func _hold(button: Button, index: int) -> void:
+	button.button_down.connect(func():
+		button.set_meta("held", false)
+		if not index in deck:
+			return
+		var tween := button.create_tween()
+		tween.tween_method(func(amount: float):
+			if button.get_draw_mode() != BaseButton.DRAW_PRESSED:
+				button.modulate.a = 1.0
+				tween.kill()
+			elif amount < 1.0:
+				button.modulate.a = 1.0 - amount * 0.7
+			else:
+				button.modulate.a = 1.0
+				button.set_meta("held", true)
+				_remove(index), 0.0, 1.0, HOLD))
+
+
+func _refresh_deck(notice := "") -> void:
+	var missing: int = maxi(Cards.DECK_SIZE - deck.size(), 0)
+	back.disabled = missing != 0   # no se vuelve al inicio con el mazo incompleto
+	caption.show()
+	caption.text = tr("Mazo · %d cartas") % deck.size()
+	if building and deck_size != 0:
+		caption.text = tr("Mazo · %d de %d cartas") % [deck.size(), deck_size]
+	caption.add_theme_color_override("font_color", MUTED)
+	var families := {}
+	for index in deck:
+		families[Cards.LIST[index].family] = true
+	families.erase("")
+	if notice != "":
+		caption.text += "\n" + tr(notice)
+		caption.add_theme_color_override("font_color", GOLD)
+	elif missing != 0:
+		caption.text += "\n" + tr("Mínimo %d: añade %d") % [Cards.DECK_SIZE, missing]
+	elif families.size() < Receptor.FIRE_THRESHOLD:
+		caption.text += "\n" + tr("Receptores posibles · %d/%d") % [families.size(), Receptor.FIRE_THRESHOLD]
+		caption.add_theme_color_override("font_color", GOLD)
+	elif building:
+		caption.text += "\n" + tr("Toca para añadir. Mantén pulsada para quitar.")
+	_empty(strip)
+	strip.visible = building and deck_size != 0
+	if not strip.visible:
+		return
+	for slot in deck_size:
+		if slot >= deck.size():
+			var hole := Panel.new()
+			hole.custom_minimum_size = Vector2(72, 72)
+			hole.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			hole.add_theme_stylebox_override("panel", _surface(Color("160a2c"), 16))
+			strip.add_child(hole)
+			continue
+		var card := _card_button(Cards.LIST[deck[slot]], 72)
+		_frame(card, Color("3a2068"), 16, ACTION)
+		for image in card.get_children():
+			image.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 5)
+		_hold(card, deck[slot])
+		card.pressed.connect(_refresh_deck.bind("Mantén pulsada la carta para quitarla."))
+		strip.add_child(card)
 
 
 func locked_text(index: int) -> String:
@@ -172,8 +336,10 @@ func show_card(index: int) -> void:
 	back.disabled = false
 	heading.text = "FICHA"
 	purse.text = tr("%d monedas") % progress.coins
+	caption.add_theme_color_override("font_color", MUTED)
 	caption.text = "%02d / %02d · %s" % [index + 1, Cards.LIST.size(), tr(card.role)]
-	all.hide()
+	for part in [tabs, sizes, strip]:
+		part.hide()
 	var hero := PanelContainer.new()   # la carta en grande: mismo marco, halo y esquinas que en la galería
 	hero.name = "CardHero"
 	hero.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -198,7 +364,9 @@ func show_card(index: int) -> void:
 		sound.play_event("voice", card.sprite.resource_path.get_file().get_basename())
 	_cost_disc(stage, "CardCost", card.cost, 60)
 	_entry_label(column, "CardName", card.name, 42, TEXT)
-	var family_text := "No activa receptores · Especialista contra enzimas"
+	var family_text := "No activa los receptores de la partida"
+	if card.has("vs_enzyme"):
+		family_text = "No activa los receptores de la partida · Especialista contra enzimas"
 	if card.family != "":
 		family_text = tr("Receptor de %s · %s") % [tr(card.family), Receptor.FAMILY_LABELS[card.family]]
 	_entry_label(column, "CardFamily", family_text, 24, Receptor.FAMILY_COLORS.get(card.family, MUTED))
@@ -271,6 +439,9 @@ func _card_actions(index: int, level: int) -> void:
 	var toggle := _pill("Quitar del mazo" if index in deck else "Añadir al mazo", 28)
 	toggle.name = "DeckToggle"
 	toggle.custom_minimum_size.y = 80
+	if is_full() and not index in deck:
+		toggle.text = tr("Mazo lleno · %d cartas") % deck_size
+		toggle.disabled = true
 	toggle.pressed.connect(func():
 		if index in deck:
 			deck.erase(index)
@@ -331,6 +502,8 @@ func ability_text(card: Dictionary) -> String:
 		lines.append(tr("Al atacar, cura %s de vida a aliados en un radio de %s.") % [card.heal.amount, card.heal.radius])
 	if card.has("chain"):
 		lines.append(tr("Su rayo alcanza hasta %d objetivos en total.") % card.chain)
+	if card.has("chain_damage"):
+		lines.append(tr("Al saltar, el rayo hace el %d %% del daño.") % roundi(card.chain_damage * 100))
 	if card.has("splash"):
 		lines.append(tr("Golpe en área con radio de %s.") % card.splash)
 	if card.get("buildings_only", false):
@@ -366,7 +539,7 @@ func ability_text(card: Dictionary) -> String:
 	if card.has("gas"):
 		lines.append(tr("Aparece como un gas: durante %s s nadie puede apuntarle, y ella sí ataca.") % card.gas)
 	if card.has("condense"):
-		lines.append(tr("Mientras es gas no activa receptores."))
+		lines.append(tr("Mientras es gas no activa los receptores de la partida."))
 	if card.has("invisible"):
 		lines.append(tr("Se oculta tras %s s sin atacar. Al acercarse a %s del objetivo, salta hasta él y rompe el sigilo al golpear.") % [card.invisible.after, card.invisible.blink])
 	# «3.0 s» se lee «3 s»; \b protege decimales de verdad como 1.05

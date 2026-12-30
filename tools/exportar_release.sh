@@ -2,18 +2,22 @@
 # Exporta una release: APK firmada con la clave de publicación y ZIP de la Web.
 # Uso: bash tools/exportar_release.sh v1.1.0-beta
 # La contraseña de la clave se pide al ejecutar y no se guarda en ningún archivo.
-# Clave por defecto: ~/.local/share/sinapsis/sinapsis-release.keystore, alias «sinapsis».
+# Busca sinapsis-release.keystore en ~/.local/share/sinapsis, ~/keystore y ~ (en ese orden); alias «sinapsis».
 # Otra ruta o alias: SINAPSIS_KEYSTORE=/ruta SINAPSIS_ALIAS=alias bash tools/exportar_release.sh ...
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 TAG="${1:?Uso: bash tools/exportar_release.sh vX.Y.Z-beta}"
-KEYSTORE="${SINAPSIS_KEYSTORE:-$HOME/.local/share/sinapsis/sinapsis-release.keystore}"
+KEYSTORE="${SINAPSIS_KEYSTORE:-}"
+for dir in "$HOME/.local/share/sinapsis" "$HOME/keystore" "$HOME"; do
+  [ -z "$KEYSTORE" ] && [ -f "$dir/sinapsis-release.keystore" ] && KEYSTORE="$dir/sinapsis-release.keystore"
+done
 ALIAS="${SINAPSIS_ALIAS:-sinapsis}"
 OUT="build/release-publica-$TAG"
 APKSIGNER="$(ls "$HOME"/Android/Sdk/build-tools/*/apksigner | sort -V | tail -1)"
 
-[ -f "$KEYSTORE" ] || { echo "No encuentro la clave en $KEYSTORE"; exit 1; }
+[ -f "$KEYSTORE" ] || { echo "No encuentro la clave ${KEYSTORE:-sinapsis-release.keystore}. Indica dónde está con SINAPSIS_KEYSTORE=/ruta"; exit 1; }
+echo "Clave: $KEYSTORE"
 read -rsp "Contraseña de la clave de publicación: " PASS; echo
 
 rm -rf "$OUT" build/web_release && mkdir -p "$OUT" build/web_release

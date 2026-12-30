@@ -12,6 +12,7 @@ const TEX := {
 	"COMT": [preload(A + "comt_base.png"), preload(A + "comt_canon.png"), preload(A + "comt_rota.png")],
 }
 const GATE_TEX := [preload(A + "gate_l.png"), preload(A + "gate_r.png"), preload(A + "gate_l_rota.png"), preload(A + "gate_r_rota.png")]
+const GATE_H := 74.0         # alto de la compuerta en pantalla
 const RAYO := preload(A + "rayo.png")
 const IMPACTO := preload(A + "impacto.png")
 const MISIL := preload(A + "misil.png")
@@ -22,7 +23,11 @@ var label := ""              # MAO | COMT | ""
 var arena: Node2D
 var radius := 28.0
 var max_hp := 1400.0
-var hp := 1400.0
+var hp := 1400.0:
+	set(value):   # aquí y no en step(): el invitado de una sala recibe la vida por red y no simula
+		hp = value
+		_life.visible = hp > 0
+		_life.queue_redraw()
 var damage := 50.0
 var attack_range := 200.0    # px desde el centro
 var attack_cooldown := 0.8   # s entre disparos
@@ -36,6 +41,15 @@ var _aim := 0.0              # ángulo del cañón
 var _t := 0.0
 var _hit_t := 0.0            # temblor al recibir daño
 var _sh := Vector2.ZERO      # desplazamiento del temblor en este dibujo
+var _life := Node2D.new()    # barra de vida: capa propia para que el grupo que ataca no la tape
+
+
+func _ready() -> void:
+	_life.name = "Life"
+	_life.z_as_relative = false
+	_life.z_index = 3999     # sobre los personajes (z = su altura) y bajo los efectos (4000)
+	_life.draw.connect(_draw_life)
+	add_child(_life)
 
 
 func weapon() -> String:
@@ -104,6 +118,7 @@ func _draw() -> void:
 	var col: Color = Unit.TEAM[team]
 	_sh = Vector2(sin(_t * 90.0) * 3.0 * _hit_t / 0.15, 0) if hp > 0 else Vector2.ZERO   # temblor del golpe
 	draw_set_transform(_sh)
+	_life.position = _sh
 	if kind == "gate":
 		_draw_gate(col)
 		return
@@ -139,7 +154,6 @@ func _draw() -> void:
 		draw_line(from, _shot_to, Color(1, 1, 1, 0.9 * a), 3 * a + 1)
 		var isz := Vector2.ONE * (24 + 20 * (1 - a))
 		draw_texture_rect(IMPACTO, Rect2(_shot_to - isz / 2, isz), false, Color(1, 1, 1, a))
-	_draw_hp(col, bsize.y * 0.5)
 	var badge := Rect2(-31, bsize.y * 0.5 + 21, 62, 24)
 	draw_rect(badge, Color("120525"))
 	draw_rect(badge, col, false, 2)
@@ -150,7 +164,7 @@ func _draw() -> void:
 func _draw_gate(col: Color) -> void:
 	var tl: Texture2D = GATE_TEX[0 if hp > 0 else 2]
 	var tr: Texture2D = GATE_TEX[1 if hp > 0 else 3]
-	var k := 74.0 / tl.get_height()
+	var k := GATE_H / tl.get_height()
 	var size := tl.get_size() * k
 	var gap := 2.0 if hp > 0 else 26.0
 	draw_texture_rect(tl, Rect2(Vector2(-gap - size.x, -size.y / 2), size), false, Color.WHITE if hp > 0 else Color(0.6, 0.6, 0.65))
@@ -163,11 +177,19 @@ func _draw_gate(col: Color) -> void:
 		draw_set_transform(_sh + Vector2.ZERO, _shot_to.angle())
 		draw_texture_rect(RAYO, Rect2(0, -8 * a - 3, _shot_to.length(), 16 * a + 6), false, Color(1, 1, 1, a))
 		draw_set_transform(_sh + Vector2.ZERO)
-	_draw_hp(col, size.y * 0.5)
 
 
-func _draw_hp(col: Color, half_h: float) -> void:
+# Mitad de la altura del dibujo de la defensa: la barra va justo fuera de él.
+func half_height() -> float:
+	if kind == "gate":
+		return GATE_H * 0.5
+	var base: Texture2D = TEX[label][0]
+	return radius * 1.45 * base.get_height() / base.get_width()
+
+
+func _draw_life() -> void:
 	var w := radius * 2.2
-	var bar_y := half_h + 6 if team == 0 else -half_h - 12
-	draw_rect(Rect2(-w / 2, bar_y, w, 6), Color(0, 0, 0, 0.6))
-	draw_rect(Rect2(-w / 2, bar_y, w * hp / max_hp, 6), col)
+	var bar := Rect2(-w / 2, half_height() + 6 if team == 0 else -half_height() - 12, w, 6)
+	_life.draw_rect(bar.grow(2), Color("120525"))   # fondo opaco: se lee sobre cualquier personaje
+	bar.size.x *= hp / max_hp
+	_life.draw_rect(bar, Unit.TEAM[team])

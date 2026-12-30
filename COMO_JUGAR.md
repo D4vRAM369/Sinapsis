@@ -18,9 +18,17 @@ El botón **⏸** detiene la partida contra el bot. Dentro están el volumen de 
 
 Al terminar ves la carta que más influyó: la tuya si ganas, la rival que te frenó si pierdes. **Jugar otra vez** empieza otra partida con el mismo mazo y **Volver al inicio** sale al menú. Un toque salta la animación.
 
+## Sinergias
+
+Dos cartas pueden ayudarse o frenarse: eso es una sinergia. Tras tu primera partida, el juego te enseña las siete, y la primera la haces tú. La primera vez que consigas cada una en cada partida contra el bot, un cartel te dirá cuál es. Para repasarlas: **Ajustes › Cómo se juega**, o **Sinergias** en el menú.
+
+¿Ves un dato científico que corregir? En **Cómo se juega** hay un botón para avisar en GitHub.
+
 ## Consultar las cartas
 
-Antes de empezar una batalla, pulsa **Ver cartas** en el menú. La colección muestra las 54 cartas en dos columnas: coste arriba a la izquierda, siglas del receptor arriba a la derecha, dibujo, nombre, función, nivel y **✓ Mazo** si la llevas en el mazo. **Usar las 40 cartas** (o las que tengas) las añade todas de una vez y desaparece cuando ya están. Con menos de 8 no se puede salir y la pantalla dice cuántas faltan. Toca cualquiera para abrir su ficha; desliza o desplázate hacia abajo para consultar todas las estadísticas y habilidades.
+Antes de empezar una batalla, pulsa **Ver cartas** en el menú. La colección muestra las 54 cartas en dos columnas: coste arriba a la izquierda, siglas del receptor arriba a la derecha, dibujo, nombre, función, nivel y marco turquesa con **✓ En tu mazo** si la llevas. Toca cualquiera para abrir su ficha; desliza o desplázate hacia abajo para consultar todas las estadísticas y habilidades.
+
+Para montar el mazo, entra en la pestaña **Mazos** de la misma pantalla. Elige **8**, **12** o **16 cartas**, o **Todas**. Arriba ves tu mazo y sus huecos libres. Toca una carta para añadirla y mantenla pulsada para quitarla. Cada tamaño recuerda su propio mazo y se juega con el que dejes elegido. Puedes salir con huecos libres, pero necesitas al menos 8 cartas.
 
 La vida y el daño se muestran **por unidad**. Recarga y preparación son tiempos distintos: cada golpe necesita ambas fases. La ficha indica el receptor que puede activar la carta; Serpiente no activa ninguno. **‹ Colección** permite elegir otra carta y **‹ Inicio** regresa al menú. El reloj de cinco minutos solo comienza al pulsar **Jugar**.
 

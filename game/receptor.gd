@@ -2,6 +2,7 @@
 # hasta él se une (desaparece) y lo activa. Tres receptores activados = la neurona dispara.
 extends Node2D
 
+const FIRE_THRESHOLD := 3
 const FAMILY_COLORS := {
 	"dopamina": Color("fee440"), "serotonina": Color("3dffb0"), "gaba": Color("00bbf9"),
 	"glutamato": Color("ff7b00"), "opioide": Color("ff6f91"), "cannabinoide": Color("17c3b2"),

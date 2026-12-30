@@ -32,6 +32,8 @@ Open any screenshot to see it full size. They show the Spanish version.
 2. **Clear the way.** Destroy one of the two enemy enzymes to deploy further forward in that lane. Break the gate so your units can reach the receptors that match their family.
 3. **Activate three receptors** to win instantly. If the five minutes run out, whoever has activated more wins. If you are tied, you play 90 seconds of overtime.
 
+Some cards form **synergies** based on how their molecules relate in the brain. There are seven, and the game teaches them after your first match.
+
 In **View cards** you can look up abilities, edit your deck and upgrade cards with the coins you earn by playing. The full details are in the [game manual](COMO_JUGAR.md) (in Spanish).
 
 ## How to try it

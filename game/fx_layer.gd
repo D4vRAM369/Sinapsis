@@ -1,6 +1,9 @@
 # Capa por encima de las unidades: dibuja proyectiles y efectos de golpe que guarda la arena.
 extends Node2D
 
+const SynergyFx = preload("res://synergy_fx.gd")
+const IdeaFx = preload("res://idea_fx.gd")
+const NmdaFx = preload("res://nmda_fx.gd")
 const IMPACTO := preload("res://assets/defensas/impacto.png")
 const CHISPA := preload("res://assets/defensas/chispa.png")
 
@@ -24,6 +27,9 @@ func _draw() -> void:
 		if u._bond_t > 0 and is_instance_valid(u._bond_src):
 			var c: Color = u._bond_src.color * Color(1, 1, 1, 0.5)
 			draw_line(arena.Unit.seen(u) + Vector2(0, -20), arena.Unit.seen(u._bond_src) + Vector2(0, -20), c, 2)
+	for u in arena.units:   # eco reforzado: el aro dorado dura toda su vida, también en salas
+		if u.data.name == "Eco de Mnemósine" and u.max_hp > u.data.hp:
+			draw_arc(arena.Unit.seen(u) + Vector2(0, -38), 42, 0, TAU, 40, IdeaFx.GOLD, 3, true)
 	for p in arena.projectiles:
 		var c: Color = p.data.projectile.color
 		if p.data.projectile.get("rainbow", false):
@@ -48,6 +54,15 @@ func _draw() -> void:
 		var k: float = f.t / f.dur            # 0 → 1 a lo largo del efecto
 		var c: Color = f.col * Color(1, 1, 1, 1.0 - k)
 		match f.kind:
+			"wake_clock", "gaba_brake":
+				SynergyFx.draw(self, f.kind, f.pos + Vector2.UP * 98, k)
+			"captacion", "desalojo", "recuerdo", "gas":
+				IdeaFx.live(self, f.kind, f.pos, f.to, k)
+			"nmda_key", "nmda":
+				var linked: bool = f.kind == "nmda"
+				draw_set_transform(f.pos + Vector2.UP * 20)
+				NmdaFx.paint(self, "Glutamato" if f.get("glu", false) else "Glicina", f.t, linked, f.to - f.pos if linked else Vector2.ZERO)
+				draw_set_transform(Vector2.ZERO)
 			"arc":      # latigazo: curva del atacante al objetivo
 				var mid: Vector2 = (f.pos + f.to) / 2 + Vector2(0, -40)
 				var pts := PackedVector2Array()
@@ -119,6 +134,7 @@ func _draw() -> void:
 				draw_arc(f.pos + Vector2(0, -20), 22 + 10 * k, -PI * 0.85, -PI * 0.15, 16, c, 6)
 	if arena.result == "" and arena.tutorial >= 0:
 		arena.draw_tutorial(self)
+	arena.draw_notice(self)
 
 
 # Punto s (0-1) del camino del destello: recta del receptor al marcador con una onda lateral.

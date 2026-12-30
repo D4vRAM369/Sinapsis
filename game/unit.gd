@@ -8,6 +8,7 @@ const SPRITE_SCALE := 0.5    # sprites guardados al 60 % de la alineación; en j
 const SIGHT := 220.0         # px a los que ve unidades enemigas
 const FALL := 0.3            # s de caída al ser invocada
 const LAND := 0.25           # s de aplastamiento al aterrizar
+const REST := 1.0           # s despierto asegurados entre un sueño y el siguiente
 const SPREAD_MAX := 55.0     # px que se puede apartar el dibujo de su posición real: medio cuerpo
 const SPREAD_SPEED := 110.0  # px/s a los que se aparta y vuelve
 const SPREAD_WIDTH := 0.9    # parte del ancho del dibujo que debe quedar a la vista entre dos vecinas
@@ -48,8 +49,15 @@ var _t := 0.0
 var _flash := 0.0
 var _heal_glow := 0.0
 var _face := 1.0
+const SLOWED := 0.6     # ritmo de quien va frenado, al andar y al golpear
+const BRAKED := 0.45    # con el freno reforzado
+const HURRIED := 1.35   # con prisa
 var _slow_t := 0.0
+var brake_t := 0.0           # freno reforzado: GABA junto a Diazepino
+var adenosine_t := 0.0   # qué parte de la lentitud puede señalar el reloj de Cafeína
 var _stun_t := 0.0
+var roxy_guard_t := 0.0  # s que le queda de protección de Naloxono contra Roxy
+var _rest_t := 0.0           # hasta que llegue a 0 no se le puede dormir
 var _confuse_t := 0.0
 var _shield_t := 0.0
 var _bond_t := 0.0
@@ -57,6 +65,7 @@ var _bond_src: Node2D
 var _bond_regen := 0.0
 var _haste_t := 0.0          # prisa de Cafeína: se mueve más rápido
 var _command_t := 0.0        # orden de Acetilcolina: golpea más rápido
+var gas_t := 0.0             # gas de Óxido Nítrico: golpea más rápido; no se suma a la orden
 var _aura_cd := 0.0
 var _run_dist := 0.0
 var _since_attack := 999.0
@@ -99,12 +108,17 @@ func step(delta: float) -> void:
 	_heal_glow = maxf(_heal_glow - delta, 0.0)
 	_strike = maxf(_strike - delta, 0.0)
 	_slow_t = maxf(_slow_t - delta, 0.0)
+	brake_t = maxf(brake_t - delta, 0.0)
+	adenosine_t = maxf(adenosine_t - delta, 0.0)
 	_stun_t = maxf(_stun_t - delta, 0.0)
+	roxy_guard_t = maxf(roxy_guard_t - delta, 0.0)
+	_rest_t = maxf(_rest_t - delta, 0.0)
 	_confuse_t = maxf(_confuse_t - delta, 0.0)
 	_shield_t = maxf(_shield_t - delta, 0.0)
 	_bond_t = maxf(_bond_t - delta, 0.0)
 	_haste_t = maxf(_haste_t - delta, 0.0)
 	_command_t = maxf(_command_t - delta, 0.0)
+	gas_t = maxf(gas_t - delta, 0.0)
 	_since_attack += delta
 	animate(delta)
 	if hp <= 0:
@@ -128,9 +142,9 @@ func step(delta: float) -> void:
 		charging = false
 		_run_dist = 0.0
 		return
-	var rate := (0.6 if _slow_t > 0 else 1.0)
-	var hit_rate := rate * rage_factor() * (1.4 if _command_t > 0 else 1.0)
-	var walk_rate := rate * (1.35 if _haste_t > 0 else 1.0)
+	var rate := 1.0 if _slow_t <= 0 else (BRAKED if brake_t > 0 else SLOWED)
+	var hit_rate := rate * rage_factor() * (1.4 if _command_t > 0 else (HURRIED if gas_t > 0 else 1.0))
+	var walk_rate := rate * (HURRIED if _haste_t > 0 else 1.0)
 	_cd = maxf(_cd - delta * hit_rate, 0.0)
 	var target := _pick_target()
 	target_ref = target
@@ -302,7 +316,9 @@ func apply_buff(kind: String, time: float) -> void:
 	if kind == "slow":
 		_slow_t = maxf(_slow_t, time)
 	elif kind == "stun":
-		_stun_t = maxf(_stun_t, time)
+		if _rest_t <= 0:                # dormido o recién despierto, no cuenta
+			_stun_t = time
+			_rest_t = time + REST
 	elif kind == "confuse":
 		_confuse_t = maxf(_confuse_t, time)
 
@@ -315,12 +331,17 @@ func apply_status(kind: String, time: float, src: Node2D) -> void:
 		_shield_t = maxf(_shield_t, time)
 	elif kind == "haste":
 		_haste_t = maxf(_haste_t, time)
+		adenosine_t = 0.0
 		_slow_t = 0.0
+		brake_t = 0.0
 	elif kind == "command":
 		_command_t = maxf(_command_t, time)
 	elif kind == "cleanse":
+		adenosine_t = 0.0
 		_slow_t = 0.0
+		brake_t = 0.0
 		_stun_t = 0.0
+		_rest_t = minf(_rest_t, REST)   # el respiro cuenta desde que le despiertan
 		_confuse_t = 0.0
 	elif kind == "bond":
 		_bond_t = maxf(_bond_t, time)
