@@ -7,9 +7,9 @@
 <p align="center"><strong>Break the enemy gate. Activate three receptors. Win the battle.</strong></p>
 
 <p align="center">
-  <a href="docs/capturas/trailer-en.mp4"><img src="docs/capturas/trailer-en.webp" width="720" alt="Sinapsis v1.3.1-beta trailer: 54-card collection, real combat, breaking through the gate and victory"></a>
+  <a href="docs/capturas/trailer-en.mp4"><img src="docs/capturas/trailer-en.webp" width="720" alt="Sinapsis v1.4.0-beta trailer: seven synergies, new welcome, 8-, 12- and 16-card decks, real combat and victory"></a>
   <br>
-  <sub><a href="docs/capturas/trailer-en.mp4">Watch the MP4 trailer with sound</a> · v1.3.1-beta · 47 s · 1080p</sub>
+  <sub><a href="docs/capturas/trailer-en.mp4">Watch the MP4 trailer with sound</a> · v1.4.0-beta · 52 s · 1080p</sub>
 </p>
 
 **Sinapsis** is a real-time card strategy game. Build a deck from characters inspired by molecules and neurotransmitters (you start with 40 and win 14 more by playing), fight your way through the enemy defenses and take over their receptors. Play against the bot or challenge someone with a room code.

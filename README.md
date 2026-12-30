@@ -7,9 +7,9 @@
 <p align="center"><strong>Rompe la compuerta rival. Activa tres receptores. Gana la batalla.</strong></p>
 
 <p align="center">
-  <a href="docs/capturas/trailer-es.mp4"><img src="docs/capturas/trailer-es.webp" width="720" alt="Tráiler de Sinapsis v1.3.1-beta: colección de 54 cartas, combate real, paso por la compuerta y victoria"></a>
+  <a href="docs/capturas/trailer-es.mp4"><img src="docs/capturas/trailer-es.webp" width="720" alt="Tráiler de Sinapsis v1.4.0-beta: siete sinergias, nueva bienvenida, mazos de 8, 12 y 16 cartas, combate real y victoria"></a>
   <br>
-  <sub><a href="docs/capturas/trailer-es.mp4">Ver el tráiler en MP4 con sonido</a> · v1.3.1-beta · 47 s · 1080p</sub>
+  <sub><a href="docs/capturas/trailer-es.mp4">Ver el tráiler en MP4 con sonido</a> · v1.4.0-beta · 52 s · 1080p</sub>
 </p>
 
 **Sinapsis** es un juego de cartas y estrategia en tiempo real. Construye un mazo con personajes inspirados en moléculas y neurotransmisores (empiezas con 40 y ganas otros 14 jugando), abre paso entre las defensas rivales y conquista sus receptores. Juega contra el bot o reta a alguien con un código de sala.
